@@ -135,7 +135,7 @@ async function saveWeeklyXpRows(
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true },
+    select: { name: true, hideFromLeaderboard: true },
   });
   if (!user) return;
 
@@ -144,23 +144,39 @@ async function saveWeeklyXpRows(
   // round trips deep before the first write.
   const existingRows = await prisma.weeklyXp.findMany({
     where: { userId, week: { in: weeks } },
-    select: { id: true, week: true, xp: true, name: true },
+    select: { id: true, week: true, xp: true, name: true, hidden: true },
   });
   const existingByWeek = new Map(existingRows.map((row) => [row.week, row]));
 
   for (const week of weeks) {
     const xp = weeklyXp[week];
     const existing = existingByWeek.get(week);
+    // `hidden` mirrors the leaderboard opt-out, so a row written while the
+    // learner was hidden is corrected the moment they opt back in.
     if (existing) {
-      if (existing.name !== user.name || xp > existing.xp) {
+      if (
+        existing.name !== user.name ||
+        existing.hidden !== user.hideFromLeaderboard ||
+        xp > existing.xp
+      ) {
         await prisma.weeklyXp.update({
           where: { id: existing.id },
-          data: { xp: Math.max(existing.xp, xp), name: user.name },
+          data: {
+            xp: Math.max(existing.xp, xp),
+            name: user.name,
+            hidden: user.hideFromLeaderboard,
+          },
         });
       }
     } else {
       await prisma.weeklyXp.create({
-        data: { userId, name: user.name, week, xp },
+        data: {
+          userId,
+          name: user.name,
+          week,
+          xp,
+          hidden: user.hideFromLeaderboard,
+        },
       });
     }
   }

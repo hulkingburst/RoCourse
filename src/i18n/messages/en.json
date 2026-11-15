@@ -2109,6 +2109,12 @@
     "usernameErrorSite": "That name looks like a website. Please choose another.",
     "usernameErrorSame": "That's already your username.",
     "usernameErrorCooldown": "You can change your username again on {date}.",
+    "leaderboardTitle": "Leaderboard",
+    "leaderboardHint": "Choose whether other learners can see your weekly XP.",
+    "leaderboardShowLabel": "Show me on the weekly leaderboard",
+    "leaderboardShowHint": "When this is off, your name and XP are hidden from the everyone and friends boards, and you can't finish a week in first place.",
+    "leaderboardSaved": "Leaderboard setting saved.",
+    "leaderboardError": "Couldn't save that. Try again.",
     "comingSoon": "More settings are coming soon."
   },
   "review": {
@@ -2285,6 +2291,8 @@
     "empty": "No XP earned yet this week — be the first!",
     "you": "You",
     "yourXp": "Your XP this week: {xp}",
+    "optedOut": "You're hidden from the leaderboard.",
+    "optedOutLink": "Change in Settings",
     "guestNameLabel": "Join the leaderboard",
     "guestNameHint": "Pick a name and your XP will be posted anonymously under it. You can change it anytime.",
     "guestNamePlaceholder": "e.g. LuauRookie",

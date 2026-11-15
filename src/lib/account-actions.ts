@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { auth, unstable_update } from "@/lib/auth";
 import { MAX_NAME_LENGTH, NAME_CHANGE_INTERVAL_MS } from "@/lib/account";
 import { cleanStatus, STATUS_MAX_LENGTH } from "@/lib/status";
@@ -7,7 +8,10 @@ import { isValidAvatar } from "@/lib/avatar";
 import { isValidTitle } from "@/lib/titles";
 import { getUnlockedTitleIds } from "@/lib/title-data";
 import { prisma } from "@/lib/prisma";
-import { renameUserWithLeaderboardName } from "@/lib/db/atomic-writes";
+import {
+  renameUserWithLeaderboardName,
+  setUserLeaderboardHidden,
+} from "@/lib/db/atomic-writes";
 import { prohibitedNameReason } from "@/lib/profanity";
 import { moderatePublicText } from "@/lib/moderation";
 
@@ -227,4 +231,50 @@ export async function setStatus(
   await unstable_update({ user: { status: next } });
 
   return { status: next };
+}
+
+export interface SetLeaderboardHiddenResult {
+  /** i18n key suffix under the `settings` namespace when the change fails. */
+  error?: "unauthorized";
+  hidden?: boolean;
+}
+
+/**
+ * Hides or shows the signed-in learner on the weekly leaderboard. The setting
+ * lives on the user and is mirrored onto their weekly rows: the shared board
+ * filters on that plain column because the Workers data layer cannot filter on
+ * a relation, so both have to be written. Hidden learners are also skipped by
+ * the weekly-first settlement (see src/lib/weekly-first.ts). The cached board
+ * is expired immediately, so opting out takes effect on the next request
+ * instead of up to a minute later.
+ */
+export async function setLeaderboardHidden(
+  hidden: boolean
+): Promise<SetLeaderboardHiddenResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { error: "unauthorized" };
+  }
+
+  const next = hidden === true;
+  // One statement for the user and their weekly rows (see atomic-writes.ts): a
+  // half-applied pair would leave the page and the board disagreeing. Rows
+  // created later by a sync read the flag straight from the user.
+  const saved = await setUserLeaderboardHidden(userId, next);
+  if (!saved) {
+    return { error: "unauthorized" };
+  }
+
+  try {
+    // The shared board is cached for a minute; expire it now so a learner who
+    // just opted out is gone on the next request, not in a stale copy.
+    revalidateTag("leaderboard", { expire: 0 });
+  } catch (error) {
+    // The choice is stored either way; a failed purge only means the board
+    // keeps its cached copy until it refreshes on its own.
+    console.error("Failed to revalidate the leaderboard cache", error);
+  }
+
+  return { hidden: next };
 }

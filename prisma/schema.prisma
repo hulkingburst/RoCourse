@@ -18,6 +18,10 @@ model User {
   avatar          String?
   title           String?
   status          String?
+  // When true the learner is left off the weekly leaderboard entirely: their
+  // rows are hidden from both views and they are not eligible for a weekly
+  // first place. Guests opt in by naming themselves instead (see guest-store).
+  hideFromLeaderboard Boolean        @default(false)
   passwordHash    String
   createdAt       DateTime           @default(now())
   progress        ProgressProfile?
@@ -112,6 +116,10 @@ model WeeklyXp {
   name      String
   week      String // Monday YYYY-MM-DD
   xp        Int
+  // Denormalized copy of the owner's User.hideFromLeaderboard. The Workers
+  // data layer cannot filter on a relation, so the shared board filters on this
+  // plain column; the sync and the settings action keep it in step.
+  hidden    Boolean  @default(false)
   updatedAt DateTime @updatedAt
 
   @@unique([week, userId])

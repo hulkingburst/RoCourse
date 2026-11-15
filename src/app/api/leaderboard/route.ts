@@ -42,14 +42,34 @@ type LedgerRow = Prisma.WeeklyXpGetPayload<{ select: typeof select }>;
 const getPublicRows = unstable_cache(
   async (week: string): Promise<LedgerRow[]> =>
     prisma.weeklyXp.findMany({
-      where: { week },
+      // `hidden` is the denormalized copy of the owner's opt-out. It is a plain
+      // column so both database layers can filter on it; the settings action
+      // expires this cache entry the moment the choice changes.
+      where: { week, hidden: false },
       orderBy,
       take: ROWS_PER_PAGE,
       select,
     }),
   ["leaderboard-week"],
-  { revalidate: BOARD_REVALIDATE_SECONDS }
+  { revalidate: BOARD_REVALIDATE_SECONDS, tags: ["leaderboard"] }
 );
+
+/** Whether the signed-in caller has opted out of the board themselves. */
+async function viewerHasHidden(userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { hideFromLeaderboard: true },
+    });
+    return user?.hideFromLeaderboard === true;
+  } catch (error) {
+    // This only decides whether to show the "you're hidden" note; failing to
+    // read it must not take a board that already loaded down with it.
+    console.error("Failed to read leaderboard visibility", error);
+    return false;
+  }
+}
 
 /**
  * The board cannot be read at all — the database is over its quota, refusing
@@ -135,6 +155,10 @@ export async function GET(request: Request) {
     request.headers.get(GUEST_TOKEN_HEADER)
   );
 
+  // Signed-in viewers are told when it is their own choice that keeps them off
+  // the board, so an empty "you" row doesn't read as a bug.
+  const viewerOptedOut = await viewerHasHidden(sessionUserId);
+
   let rows: LedgerRow[] = [];
 
   try {
@@ -146,7 +170,7 @@ export async function GET(request: Request) {
       const following = await getFollowingUserIds(session.user.id);
       const userIds = Array.from(new Set([session.user.id, ...following]));
       rows = await prisma.weeklyXp.findMany({
-        where: { week, userId: { in: userIds } },
+        where: { week, userId: { in: userIds }, hidden: false },
         orderBy,
         take: ROWS_PER_PAGE,
         select,
@@ -183,6 +207,7 @@ export async function GET(request: Request) {
       // token it issued — the signal a stale-token device refreshes on.
       guestTokenStale:
         sessionUserId === null && guestOwner === null && requestedGuestId !== null,
+      viewerOptedOut,
     },
     // The marker makes this response caller-specific: never cached, and any
     // shared cache that keeps it must key on the session cookie.

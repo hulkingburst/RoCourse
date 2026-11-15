@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  EyeOff,
   Loader2,
   Pencil,
   Zap,
@@ -60,6 +61,8 @@ export function LeaderboardClient() {
     rows: LeaderboardRow[];
   } | null>(null);
   const [error, setError] = React.useState(false);
+  // The signed-in viewer's own opt-out, so the missing "you" row is explained.
+  const [viewerOptedOut, setViewerOptedOut] = React.useState(false);
   // The server could not read the board at all (database over quota or down).
   // A separate state from `error` because there is nothing to retry into and
   // the honest message is "temporarily disabled", not "couldn't load".
@@ -96,6 +99,7 @@ export function LeaderboardClient() {
         return (await response.json()) as {
           rows: LeaderboardRow[];
           guestTokenStale?: boolean;
+          viewerOptedOut?: boolean;
         };
       })
       .then(
@@ -108,6 +112,7 @@ export function LeaderboardClient() {
             return;
           }
           setData({ week, rows: next.rows });
+          setViewerOptedOut(next.viewerOptedOut === true);
           setError(false);
           // The server did not recognise the token we presented, which is what
           // an aged-out one looks like. Ask for a fresh one — only its owner can
@@ -234,6 +239,19 @@ export function LeaderboardClient() {
           <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
             <Zap className="h-3.5 w-3.5 text-amber-500" />
             {t("yourXp", { xp: myWeeklyXp })}
+          </p>
+        )}
+
+        {status === "authenticated" && viewerOptedOut && (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            <EyeOff className="h-3.5 w-3.5" />
+            {t("optedOut")}
+            <Link
+              href="/settings"
+              className="font-medium text-primary hover:underline"
+            >
+              {t("optedOutLink")}
+            </Link>
           </p>
         )}
 

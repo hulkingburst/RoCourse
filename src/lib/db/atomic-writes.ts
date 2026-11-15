@@ -46,6 +46,39 @@ export async function renameUserWithLeaderboardName(
   `;
 }
 
+/**
+ * Hides or shows a learner on the weekly leaderboard: the setting on the user
+ * and the denormalized copy on every one of their weekly rows, in one
+ * statement. A half-applied pair is exactly the bug this prevents — the
+ * settings page would say "hidden" while the board still listed them (or the
+ * reverse) until the next sync happened to correct it.
+ *
+ * `updatedAt` is deliberately left alone: it is the board's tie-breaker, and
+ * changing visibility is not a new XP result.
+ *
+ * Returns false when the user no longer exists.
+ */
+export async function setUserLeaderboardHidden(
+  userId: string,
+  hidden: boolean
+): Promise<boolean> {
+  const rows = await prisma.$queryRaw<{ users: number }[]>`
+    WITH updated AS (
+      UPDATE "User"
+      SET "hideFromLeaderboard" = ${hidden}
+      WHERE "id" = ${userId}
+      RETURNING "id"
+    ), mirrored AS (
+      UPDATE "WeeklyXp"
+      SET "hidden" = ${hidden}
+      WHERE "userId" IN (SELECT "id" FROM updated)
+      RETURNING 1
+    )
+    SELECT (SELECT count(*)::int FROM updated) AS "users"
+  `;
+  return Number(rows[0]?.users ?? 0) > 0;
+}
+
 export interface FeedbackTicketWrite {
   userId: string;
   repo: string;

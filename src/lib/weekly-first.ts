@@ -18,8 +18,10 @@ function latestCompletedWeek(now = new Date()): string {
  *
  * Idempotent & cheap in steady state — a single unique lookup on `week` short
  * circuits before any leaderboard scan. Only rows with a userId are eligible
- * (guests have no profile to hold a lasting badge). Ties resolve the same way
- * the leaderboard does: highest XP, then earliest updated row.
+ * (guests have no profile to hold a lasting badge), and rows hidden by their
+ * owner's opt-out are skipped so an invisible account can never take the week.
+ * Ties resolve the same way the leaderboard does: highest XP, then earliest
+ * updated row.
  */
 export async function settleCompletedWeeks(now = new Date()): Promise<void> {
   const week = latestCompletedWeek(now);
@@ -28,7 +30,7 @@ export async function settleCompletedWeeks(now = new Date()): Promise<void> {
   if (settled) return;
 
   const top = await prisma.weeklyXp.findFirst({
-    where: { week, userId: { not: null } },
+    where: { week, userId: { not: null }, hidden: false },
     orderBy: [{ xp: "desc" }, { updatedAt: "asc" }],
     select: { userId: true },
   });

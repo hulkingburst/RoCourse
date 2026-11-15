@@ -10,6 +10,8 @@ export interface UsernameChangeInfo {
   nextChangeAt: string | null;
   /** Curated avatar seed, or null when no profile picture is set. */
   avatar: string | null;
+  /** True when the learner has opted out of the weekly leaderboard. */
+  hideFromLeaderboard: boolean;
 }
 
 /** Whether a username change is allowed given the user's last change date. */
@@ -33,9 +35,20 @@ export async function getUsernameChangeInfo(
 ): Promise<UsernameChangeInfo | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { name: true, nameChangedAt: true, avatar: true },
+    select: {
+      name: true,
+      nameChangedAt: true,
+      avatar: true,
+      hideFromLeaderboard: true,
+    },
   });
   if (!user) return null;
   const { canChange, nextChangeAt } = canChangeUsername(user.nameChangedAt);
-  return { name: user.name, canChange, nextChangeAt, avatar: user.avatar };
+  return {
+    name: user.name,
+    canChange,
+    nextChangeAt,
+    avatar: user.avatar,
+    hideFromLeaderboard: user.hideFromLeaderboard,
+  };
 }

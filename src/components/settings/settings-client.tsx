@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
-import { Download, Languages, Loader2, Palette, PenLine, Sparkles, Upload, UserCircle2 } from "lucide-react";
+import { Download, Languages, Loader2, Palette, PenLine, Sparkles, Trophy, Upload, UserCircle2 } from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
 import { ThemePicker } from "@/components/settings/theme-picker";
@@ -18,7 +18,11 @@ import {
   parseProgressImport,
   progressExportFilename,
 } from "@/lib/export";
-import { changeUsername, type ChangeUsernameResult } from "@/lib/account-actions";
+import {
+  changeUsername,
+  setLeaderboardHidden as saveLeaderboardHidden,
+  type ChangeUsernameResult,
+} from "@/lib/account-actions";
 import type { UsernameChangeInfo } from "@/lib/account";
 import { waitForHydration } from "@/lib/sync";
 
@@ -75,6 +79,12 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
   const [usernameSubmitting, setUsernameSubmitting] = React.useState(false);
   const [usernameError, setUsernameError] = React.useState<string | null>(null);
   const [usernameSaved, setUsernameSaved] = React.useState(false);
+  const [leaderboardHidden, setLeaderboardHidden] = React.useState(
+    account?.hideFromLeaderboard ?? false
+  );
+  const [leaderboardStatus, setLeaderboardStatus] = React.useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
 
   const handleImportFile = React.useCallback(
     (file: File) => {
@@ -117,6 +127,20 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
     setUsernameSaved(true);
     await update();
     router.refresh();
+  };
+
+  const handleLeaderboardVisibility = async (visible: boolean) => {
+    const nextHidden = !visible;
+    const previous = leaderboardHidden;
+    setLeaderboardHidden(nextHidden);
+    setLeaderboardStatus("saving");
+    const result = await saveLeaderboardHidden(nextHidden);
+    if (result.error) {
+      setLeaderboardHidden(previous);
+      setLeaderboardStatus("error");
+      return;
+    }
+    setLeaderboardStatus("saved");
   };
 
   return (
@@ -203,6 +227,51 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
                 </div>
               </div>
             )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {account ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Trophy className="h-5 w-5 text-primary" />
+              {t("leaderboardTitle")}
+            </CardTitle>
+            <CardDescription>{t("leaderboardHint")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <label
+              htmlFor="leaderboard-visible"
+              className="flex cursor-pointer items-start gap-3"
+            >
+              <input
+                id="leaderboard-visible"
+                type="checkbox"
+                checked={!leaderboardHidden}
+                disabled={leaderboardStatus === "saving"}
+                onChange={(event) => handleLeaderboardVisibility(event.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium">
+                  {t("leaderboardShowLabel")}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("leaderboardShowHint")}
+                </span>
+              </span>
+            </label>
+            {leaderboardStatus === "saved" ? (
+              <p aria-live="polite" className="text-sm font-medium text-success">
+                {t("leaderboardSaved")}
+              </p>
+            ) : null}
+            {leaderboardStatus === "error" ? (
+              <p aria-live="polite" className="text-sm font-medium text-destructive">
+                {t("leaderboardError")}
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       ) : null}
