@@ -2,10 +2,14 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isRetractedNotification } from "@/lib/notification-retractions";
+import {
+  isNotificationBeforeCutoff,
+  isRetractedNotification,
+} from "@/lib/notification-retractions";
 import type { AppNotification, NotificationType } from "@/lib/notification-types";
 
 const nowIso = () => new Date().toISOString();
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 interface NotificationsState {
   /** hydration flag: prevents SSR/client mismatch on first render */
@@ -77,6 +81,12 @@ interface NotificationsState {
    * `src/lib/notification-retractions.ts` for which ids belong here and why.
    */
   retractNotifications: (ids: readonly string[]) => void;
+  /**
+   * Drops every notification older than the 2026-12-01 cutoff and records its
+   * id as deleted, so a seed, badge award or server merge cannot bring it back.
+   * The learner's earned-badge keys and seen lists are left intact.
+   */
+  purgeBeforeCutoff: () => void;
   /** Queues a badge id for the celebration popup (deduped, FIFO). */
   enqueueCelebration: (badgeId: string) => void;
   /** Dequeues a badge id once its celebration has been shown. */
@@ -100,6 +110,35 @@ function sameItem(a: AppNotification, b: AppNotification): boolean {
     a.createdAt === b.createdAt &&
     a.read === b.read
   );
+}
+
+/**
+ * The one removal transition shared by retractions and the 2026-12-01 reset:
+ * drop the given ids from the bell, record them as permanently deleted (so no
+ * seed, badge award or server merge can bring them back), and forget their
+ * backup markers so a later push cannot recreate the server row.
+ *
+ * Returns null when there is nothing to change — an id already missing and
+ * already recorded as deleted — so callers can leave the store untouched.
+ */
+function forgetNotifications(
+  state: NotificationsState,
+  ids: ReadonlySet<string>
+): Partial<NotificationsState> | null {
+  const notifications = state.notifications.filter((n) => !ids.has(n.id));
+  const newlyDeleted = [...ids].filter((id) => !state.deletedIds.includes(id));
+  if (
+    notifications.length === state.notifications.length &&
+    newlyDeleted.length === 0
+  ) {
+    return null;
+  }
+  return {
+    notifications,
+    deletedIds: Array.from(new Set([...state.deletedIds, ...ids])),
+    backedUpIds: state.backedUpIds.filter((id) => !ids.has(id)),
+    lastUpdated: nowIso(),
+  };
 }
 
 /**
@@ -260,7 +299,9 @@ export const useNotificationsStore = create<NotificationsState>()(
       mergeServer: (server) =>
         set((state) => {
           const deleted = new Set(state.deletedIds);
-          const incoming = server.filter((n) => !deleted.has(n.id));
+          const incoming = server.filter(
+            (n) => !deleted.has(n.id) && !isNotificationBeforeCutoff(n.createdAt)
+          );
           if (incoming.length === 0) return state;
           const notifications = incoming.reduce(replaceIncoming, state.notifications);
           if (notifications === state.notifications) {
@@ -299,29 +340,24 @@ export const useNotificationsStore = create<NotificationsState>()(
         }),
 
       retractNotifications: (ids) =>
+        set((state) => forgetNotifications(state, new Set(ids)) ?? state),
+
+      purgeBeforeCutoff: () =>
         set((state) => {
-          const retracted = new Set(ids);
-          const notifications = state.notifications.filter(
-            (n) => !retracted.has(n.id)
+          const removed = state.notifications.filter((n) => {
+            // Dev poll fixtures exist only to exercise voting; keep them
+            // usable after the reset instead of purging the smoke tests.
+            const keepDevPoll =
+              !IS_PRODUCTION && n.id.startsWith("poll:dev-");
+            return isNotificationBeforeCutoff(n.createdAt) && !keepDevPoll;
+          });
+          if (removed.length === 0) return state;
+          return (
+            forgetNotifications(
+              state,
+              new Set(removed.map((notification) => notification.id))
+            ) ?? state
           );
-          // Nothing stored and every id already recorded as deleted: leave the
-          // state object alone so this doesn't re-render on every visit.
-          if (
-            notifications.length === state.notifications.length &&
-            ids.every((id) => state.deletedIds.includes(id))
-          ) {
-            return state;
-          }
-          return {
-            notifications,
-            // Same set `removeNotification` writes: a retraction is permanent,
-            // so it must survive reloads and any later server merge.
-            deletedIds: Array.from(new Set([...state.deletedIds, ...ids])),
-            // The server rows for these are deleted on read; dropping them
-            // here means a later backup push can't recreate one.
-            backedUpIds: state.backedUpIds.filter((id) => !retracted.has(id)),
-            lastUpdated: nowIso(),
-          };
         }),
 
       enqueueCelebration: (badgeId) =>

@@ -16,8 +16,8 @@ export const useFeedbackUiStore = create<FeedbackUiState>((set) => ({
   open: false,
   type: "bug",
   // There is one dialog for the whole app (rendered by AppShell), so every
-  // trigger — the footer link, the floating pill, the ideas banner — goes
-  // through here and can choose which type starts selected.
+  // trigger — the footer link and the floating pill — goes through here and
+  // can choose which type starts selected.
   openDialog: (type) => set({ open: true, type: type ?? "bug" }),
   closeDialog: () => set({ open: false }),
 }));

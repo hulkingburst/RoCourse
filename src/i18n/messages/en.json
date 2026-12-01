@@ -535,12 +535,6 @@
     "notifySignedIn": "We'll notify you here when the author replies to your feedback.",
     "notifyGuest": "Sign in to get a notification when your feedback gets a reply."
   },
-  "ideasBanner": {
-    "title": "We want your ideas!",
-    "description": "What should we build or teach next? Tell us what you'd like to see in the course.",
-    "cta": "Share an idea",
-    "dismiss": "Dismiss"
-  },
   "notifications": {
     "ariaLabel": "Notifications",
     "title": "Notifications",
@@ -569,6 +563,22 @@
     "resultsReport": "See the full results report",
     "unavailable": "This poll is no longer available.",
     "polls": {
+      "2026-12-01-site-ui": {
+        "question": "Rate the Site UI 1–10",
+        "body": "How would you rate the RoCourse site's user interface? 1 = Very bad, 10 = Very good. Voting is open for 7 days; results stay up for 2 more days, then the poll closes for good.",
+        "options": {
+          "1": "1 — Very bad",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "9": "9",
+          "10": "10 — Very good"
+        }
+      },
       "dev-test-poll": {
         "question": "Dev test poll — does voting work?",
         "body": "This poll only exists in local development. Open it, pick an option, and check the tally updates.",

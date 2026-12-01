@@ -28,7 +28,45 @@ export const RETRACTED_NOTIFICATION_IDS: readonly string[] = [
   // `src/lib/polls.ts` in the same change; this unsends the bell entry every
   // learner had already been handed.
   "poll:2026-09-27-next-feature",
+
+  // 2026-12-01: the bell was reset to a clean slate at the owner's request —
+  // every notification then in it was months old. The five site updates that
+  // used to be authored in `src/lib/updates.ts` are unsent individually as
+  // well, so a browser that already has one drops it on the next load even
+  // before the cutoff sweep runs.
+  "update:2026-09-16-profile-pictures",
+  "update:2026-09-07-follows-friends-board",
+  "update:2026-09-06-certificates-share-resources",
+  "update:2026-09-05-typed-feedback",
+  "update:2026-09-03-notifications",
 ];
+
+/**
+ * The bell's clean-slate cutoff. Everything created before this instant was
+ * removed on 2026-12-01: the owner asked for all existing notifications to be
+ * deleted, and they were old enough that keeping any of them would have meant
+ * guessing. This is a permanent cutover, not a rolling retention window —
+ * notifications created after it behave normally — and it is enforced in all
+ * four places a copy can live: the client store on hydrate, the notifications
+ * read, the backup push, and a one-time all-accounts database delete.
+ *
+ * It deliberately equals the new site poll's `createdAt`: the poll is the
+ * first thing the fresh bell is meant to show.
+ */
+export const NOTIFICATION_CUTOFF_AT = "2026-12-01T22:40:00.000Z";
+
+const CUTOFF_MS = Date.parse(NOTIFICATION_CUTOFF_AT);
+
+/**
+ * True when a notification predates the reset and must not be shown or stored.
+ * An unparseable timestamp is left alone rather than treated as ancient, so a
+ * malformed input cannot delete anything by accident.
+ */
+export function isNotificationBeforeCutoff(createdAt: string | Date): boolean {
+  const at =
+    createdAt instanceof Date ? createdAt.getTime() : Date.parse(createdAt);
+  return Number.isFinite(at) && at < CUTOFF_MS;
+}
 
 const RETRACTED = new Set(RETRACTED_NOTIFICATION_IDS);
 

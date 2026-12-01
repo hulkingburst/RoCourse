@@ -97,6 +97,10 @@ export function useNotifications(totalLessons: number): void {
   React.useEffect(() => {
     if (!hydrated || hydratedRef.current) return;
     hydratedRef.current = true;
+    // The 2026-12-01 reset comes first: every notification older than the
+    // cutoff is dropped and recorded as deleted, so it is gone for guests and
+    // signed-in learners alike and no later seed or merge can restore it.
+    useNotificationsStore.getState().purgeBeforeCutoff();
     // Retractions come off the bell before anything is seeded, so a withdrawn
     // announcement is gone for guests and signed-in learners alike — and marked
     // as deleted, which is what keeps it gone across reloads and server merges.
@@ -186,12 +190,19 @@ export function useNotifications(totalLessons: number): void {
       if (cancelled || !response?.ok) return;
       const data = (await response.json().catch(() => null)) as {
         polls?: PollTally[];
+        retiredPollIds?: string[];
       } | null;
       if (cancelled || !data) return;
       const store = useNotificationsStore.getState();
-      for (const poll of data.polls ?? []) {
+      // Retired polls are returned as ids only: they are fully closed, and the
+      // id is exactly what this sweep needs to drop the stale bell entry.
+      for (const pollId of data.retiredPollIds ?? []) {
         // `removeNotification` also records the id as deleted, so neither the
         // seed above nor a later server merge can bring it back.
+        store.removeNotification(`poll:${pollId}`);
+      }
+      // Defensive for a rolling deploy whose response still carries tallies.
+      for (const poll of data.polls ?? []) {
         if (poll.retired) store.removeNotification(`poll:${poll.pollId}`);
       }
     })();

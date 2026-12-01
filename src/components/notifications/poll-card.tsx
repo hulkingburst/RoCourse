@@ -43,6 +43,14 @@ export function PollCard({ pollId }: { pollId: string }) {
     );
   }
 
+  // A poll that has fully closed is no longer returned by the API: a settled
+  // read with no tally and no error means it is gone, not still loading.
+  if (!loading && tally === null && error === null) {
+    return (
+      <p className="text-sm text-muted-foreground">{t("unavailable")}</p>
+    );
+  }
+
   const options = poll.options;
   const total = tally?.total ?? 0;
   const yourVote = tally?.yourVote ?? null;

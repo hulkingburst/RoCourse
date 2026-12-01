@@ -8,7 +8,6 @@ import { useUiStore } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
-import { IdeasBanner } from "@/components/feedback/ideas-banner";
 import { useBottomDockGuard } from "@/lib/use-bottom-dock-guard";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SidebarNav } from "@/components/layout/course-sidebar";
@@ -102,7 +101,6 @@ export function AppShell({
         )}
       >
         <SiteHeader sections={sections} searchEntries={searchEntries} />
-        <IdeasBanner />
         <main
           key={pathname}
           className="flex-1 animate-in fade-in duration-200 motion-reduce:animate-none"

@@ -535,12 +535,6 @@
     "notifySignedIn": "Te avisaremos aquí cuando el autor responda a tus comentarios.",
     "notifyGuest": "Inicia sesión para recibir una notificación cuando respondan a tus comentarios."
   },
-  "ideasBanner": {
-    "title": "¡Queremos tus ideas!",
-    "description": "¿Qué deberíamos crear o enseñar después? Cuéntanos qué te gustaría ver en el curso.",
-    "cta": "Compartir una idea",
-    "dismiss": "Descartar"
-  },
   "notifications": {
     "ariaLabel": "Notificaciones",
     "title": "Notificaciones",
@@ -569,6 +563,22 @@
     "resultsReport": "Ver el informe completo de resultados",
     "unavailable": "Esta encuesta ya no está disponible.",
     "polls": {
+      "2026-12-01-site-ui": {
+        "question": "Califica la interfaz del sitio 1–10",
+        "body": "¿Cómo calificarías la interfaz de RoCourse? 1 = Muy mala, 10 = Muy buena. La votación está abierta 7 días; los resultados permanecen 2 días más y después la encuesta se cierra definitivamente.",
+        "options": {
+          "1": "1 — Muy mala",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "9": "9",
+          "10": "10 — Muy buena"
+        }
+      },
       "dev-test-poll": {
         "question": "Encuesta de prueba — ¿funciona el voto?",
         "body": "Esta encuesta solo existe en desarrollo local. Ábrela, elige una opción y comprueba que el total se actualiza.",

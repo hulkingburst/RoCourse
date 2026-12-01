@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { GITHUB_API, githubHeaders } from "@/lib/github-api";
+import {
+  NOTIFICATION_CUTOFF_AT,
+  isNotificationBeforeCutoff,
+} from "@/lib/notification-retractions";
 import type {
   AppNotification,
   NotificationState,
@@ -43,6 +47,8 @@ export async function pushNotificationBackup(
 ): Promise<void> {
   for (const n of notifications) {
     if (!n.id || !VALID_TYPES.includes(n.type)) continue;
+    // A stale device must not recreate a notification the reset removed.
+    if (isNotificationBeforeCutoff(n.createdAt)) continue;
     await prisma.notification.upsert({
       where: { userId_localKey: { userId, localKey: n.id } },
       create: {
@@ -90,6 +96,19 @@ export async function deleteNotifications(
 }
 
 /**
+ * Deletes every notification row created before the 2026-12-01 cutoff, for
+ * every account. This is the server half of the one-time bell reset; the read
+ * path already filters these rows out, so this is cleanup rather than the
+ * thing correctness depends on. Idempotent: once the old rows are gone it
+ * deletes nothing.
+ */
+export async function deleteNotificationsBeforeCutoff(): Promise<void> {
+  await prisma.notification.deleteMany({
+    where: { createdAt: { lt: new Date(NOTIFICATION_CUTOFF_AT) } },
+  });
+}
+
+/**
  * Deletes notifications with these ids for EVERY user, not just one account —
  * the unsend for an announcement that has already gone out. Ids come from
  * `src/lib/notification-retractions.ts`; the caller is a read a learner was
@@ -108,7 +127,9 @@ export async function unsendNotifications(
 /** Reads the user's notification backup from the DB, newest first. */
 export async function getUserNotifications(userId: string): Promise<NotificationState> {
   const rows = await prisma.notification.findMany({
-    where: { userId },
+    // Filtering here, not only in the background sweep, means the very first
+    // read after the reset is already clean even if the delete has not run.
+    where: { userId, createdAt: { gte: new Date(NOTIFICATION_CUTOFF_AT) } },
     orderBy: { createdAt: "desc" },
     take: 100,
   });

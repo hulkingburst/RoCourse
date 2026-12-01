@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { trustedIp } from "@/lib/auth-limiter";
 import { isRateLimited, recordRateLimit } from "@/lib/rate-limit";
-import { POLLS } from "@/lib/polls";
+import { POLLS, isPollRetired } from "@/lib/polls";
 import {
   castVote,
   cleanGuestId,
@@ -15,6 +15,7 @@ import {
   reportClosedPolls,
 } from "@/lib/poll-results";
 import type { PollTalliesResponse } from "@/lib/polls";
+import { scheduleNotificationCutoffSweep } from "@/lib/notification-sweeps";
 import { PRIVATE_JSON_HEADERS } from "@/lib/private-json";
 import { isSameOriginRequest } from "@/lib/same-origin";
 
@@ -63,13 +64,26 @@ export async function GET(request: Request) {
   const now = Date.now();
   if (now - lastSweepAt >= SWEEP_INTERVAL_MS) {
     lastSweepAt = now;
+    // This GET runs on every page load, including for guests, so it is the
+    // widest net for the one-time notification reset. Awaited because a
+    // serverless isolate may be frozen as soon as the response goes out.
+    await scheduleNotificationCutoffSweep();
     await reportClosedPolls(now);
     await pruneRetiredPollNotifications(POLLS, now).catch(() => null);
   }
 
-  const resultsUrls = await getResultsUrls(POLLS.map((poll) => poll.id));
-  const polls = await getTallies(POLLS, voterKey, now, resultsUrls);
-  const body: PollTalliesResponse = { polls };
+  // A retired poll has fully closed: no tally is served and no UI can open it.
+  // Its id is still sent so a client that already holds the bell entry can
+  // drop it; nothing else about the poll leaves the server after this point.
+  const visiblePolls = POLLS.filter((poll) => !isPollRetired(poll, now));
+  const retiredPollIds = POLLS.filter((poll) => isPollRetired(poll, now)).map(
+    (poll) => poll.id
+  );
+  const resultsUrls = await getResultsUrls(
+    visiblePolls.map((poll) => poll.id)
+  );
+  const polls = await getTallies(visiblePolls, voterKey, now, resultsUrls);
+  const body: PollTalliesResponse = { polls, retiredPollIds };
   // The tally carries the caller's own vote, so it is personalized.
   return NextResponse.json(body, { headers: PRIVATE_JSON_HEADERS });
 }

@@ -20,9 +20,8 @@ type Status = "idle" | "submitting" | "success" | "error";
 
 /**
  * The app's only feedback form. It is mounted once by AppShell and opened
- * through `useFeedbackUiStore`, so a trigger elsewhere on the page (such as the
- * ideas banner) can open it with a type already selected instead of needing a
- * second copy of the dialog.
+ * through `useFeedbackUiStore`, so a trigger elsewhere on the page can open it
+ * with a type already selected instead of needing a second copy of the dialog.
  */
 export function FeedbackDialog() {
   const t = useTranslations("feedback");
