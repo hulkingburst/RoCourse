@@ -7,15 +7,18 @@
     "sync": "cap sync"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.3",
-    "@capacitor/core": "^8.5.3"
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.3"
+    "@capacitor/cli": "^8.6.3"
   },
   "overrides": {
     "@xmldom/xmldom": "0.9.12",
     "uuid": "11.1.1",
-    "brace-expansion": "5.0.12"
+    "brace-expansion": "5.0.12",
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.7",
+    "tar": "8.0.0"
   }
 }
