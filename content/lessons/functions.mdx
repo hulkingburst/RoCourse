@@ -52,6 +52,10 @@ addCoins(10) -- gives 10 coins
 
 One function, two calls, two different results. The magic is the parameter — every call fills the box with a different value.
 
+<Note>
+Later in the course you'll see `local function` in front of a definition. The `local` keeps the function inside this script, just like it keeps a variable inside it. Both forms define the same job; this lesson uses `function`.
+</Note>
+
 <Mcq
   question="What does defining a function by itself do?"
   options={[
@@ -105,7 +109,7 @@ You've been calling functions since the second lesson. `print(...)` is a functio
 
 <RunCode
   instruction="Define a function named cheer that prints 'Go!' whenever it's called, then call it once."
-  starterCode='local function cheer()
+  starterCode='function cheer()
     -- make cheer print "Go!" here
 end
 

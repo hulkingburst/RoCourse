@@ -1,7 +1,7 @@
 ﻿---
 slug: booleans
 title: Booleans — yes, no, maybe
-description: True and false, comparing values with == and friends, and combining questions with and / or.
+description: True and false, comparing values with == and friends, combining questions with and / or, and flipping them with not.
 sectionId: luau-basics
 order: 8
 difficulty: beginner
@@ -10,9 +10,10 @@ tags: [booleans, comparison, logic]
 objectives:
   - Compare values with ==, ~=, <, >, <=, >=
   - Combine conditions with and / or
+  - Flip a boolean with not
   - Store a yes-or-no answer in a boolean variable
 prerequisites: [types]
-keywords: [boolean, comparison, and, or, true, false]
+keywords: [boolean, comparison, and, or, not, true, false]
 ---
 
 Before your game can decide anything, it has to *ask questions*. "Is the door open?" "Did they win?" Every answer is a boolean: `true` or `false`. This lesson is how you ask those questions.
@@ -90,8 +91,13 @@ end
 
 - `and` — both sides must be true.
 - `or` — at least one side true.
+- `not` — flips a boolean: `not true` is `false`, `not false` is `true`.
 
 You can chain them: `if a and b or c then`. Add parentheses when it gets complicated: `if (a and b) or c then`.
+
+<Note>
+`not` is how you say the opposite: `not hasKey` is true when `hasKey` is false. When you combine it with `and` / `or`, use parentheses: `not (a and b)`.
+</Note>
 
 <WriteCode
   instruction="A door opens when the player has the key AND the room is unlocked. Write a comparison that is true only when both hold."

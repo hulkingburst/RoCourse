@@ -514,7 +514,7 @@
     {
       "slug": "booleans",
       "title": "Booleans — yes, no, maybe",
-      "description": "True and false, comparing values with == and friends, and combining questions with and / or.",
+      "description": "True and false, comparing values with == and friends, combining questions with and / or, and flipping them with not.",
       "sectionId": "luau-basics",
       "order": 8,
       "difficulty": "beginner",
@@ -527,6 +527,7 @@
       "objectives": [
         "Compare values with ==, ~=, <, >, <=, >=",
         "Combine conditions with and / or",
+        "Flip a boolean with not",
         "Store a yes-or-no answer in a boolean variable"
       ],
       "prerequisites": [
@@ -537,6 +538,7 @@
         "comparison",
         "and",
         "or",
+        "not",
         "true",
         "false"
       ],

@@ -94,8 +94,12 @@ local parent = script.Parent
 
 `script` is a script's name for itself, and `script.Parent` is whatever folder or object that script is sitting inside. Developers use this constantly — the script moves with its parent and always finds what it's attached to.
 
+<Note>
+`local` keeps the name inside this script. You'll learn it properly in the next lesson; for now, read `local parent = script.Parent` as "make a name for the script's parent," and the exercise accepts the line with or without `local`.
+</Note>
+
 <FillBlank
-  prompt="A Script named 'CoinScript' sits inside a part named 'Coin'. What does script.Parent give you?  local parent = script.____"
+  prompt="A Script named 'CoinScript' sits inside a part named 'Coin'. What does script.Parent give you?  parent = script.____"
   answer="Parent"
   explanation="script.Parent is whatever the script is sitting inside — here, the part named Coin."
 />
@@ -111,8 +115,9 @@ A **Script** in **ServerScriptService** runs when the game starts. A **LocalScri
 For the rest of this section, put everything in **ServerScriptService** unless a lesson says otherwise — it keeps server code and client code separate, and you'll build from there.
 
 <WriteCode
-  instruction="You want a line that grabs the script's own parent so the script can find whatever it's attached to. Write the assignment using script."
-  answer={["local parent = script.Parent"]}
+  instruction="You want a line that grabs the script's own parent so the script can find whatever it's attached to. Write the assignment using script — the next lesson adds local, and the line works with or without it."
+  answer={["parent = script.Parent"]}
+  placeholder="parent = script.Parent"
   starterCode="-- find your own parent
 "
   explanation="script.Parent is whatever folder or object this script sits inside."
