@@ -873,8 +873,8 @@ function buildTerms(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "These terms are governed by the laws of the United States and the State of TODO(owner: state), without regard to conflict-of-law rules. The courts of that State have non-exclusive jurisdiction, except that you may bring a claim in the courts of your own country where consumer law gives you that right.",
-          "Estos términos se rigen por las leyes de Estados Unidos y del Estado de TODO(owner: state), sin atender a las normas de conflicto de leyes. Los tribunales de ese Estado tienen jurisdicción no exclusiva, salvo que la ley de consumo te permita reclamar ante los tribunales de tu propio país."
+          "These terms are governed by the laws of the United States, without regard to conflict-of-law rules. The exclusive place for any dispute arising out of or relating to these terms or the service is a court of competent jurisdiction in the United States, ordinarily the federal courts located there.",
+          "Estos términos se rigen por las leyes de Estados Unidos, sin atender a las normas de conflicto de leyes. El lugar exclusivo para cualquier conflicto derivado de estos términos o del servicio es un tribunal competente en Estados Unidos, normalmente los tribunales federales situados allí."
         ),
       },
       {
