@@ -13,6 +13,7 @@ import {
 import { generateUniqueHandle } from "@/lib/users";
 import { prohibitedNameReason } from "@/lib/profanity";
 import { moderatePublicText } from "@/lib/moderation";
+import { TERMS_VERSION } from "@/lib/legal-version";
 
 export interface CreateAccountResult {
   error?: string;
@@ -102,7 +103,14 @@ export async function createAccount(
     const handle = await generateUniqueHandle(name);
     try {
       await prisma.user.create({
-        data: { name, email, passwordHash, handle },
+        data: {
+          name,
+          email,
+          passwordHash,
+          handle,
+          termsAcceptedAt: new Date(),
+          termsVersion: TERMS_VERSION,
+        },
       });
       return {};
     } catch (err) {

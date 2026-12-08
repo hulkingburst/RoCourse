@@ -16,8 +16,11 @@ export function isValidHandle(handle: unknown): handle is string {
 
 export async function resolveUserByHandle(
   handle: string
-): Promise<{ id: string } | null> {
-  return prisma.user.findUnique({ where: { handle }, select: { id: true } });
+): Promise<{ id: string; publicProfile: boolean } | null> {
+  return prisma.user.findUnique({
+    where: { handle },
+    select: { id: true, publicProfile: true },
+  });
 }
 
 export async function getFollowCounts(
@@ -40,7 +43,9 @@ export async function isFollowing(followerId: string, followedId: string): Promi
   );
 }
 
-/** Follows `handle` as `followerId`. Idempotent; self-follow is rejected. */
+/** Follows `handle` as `followerId`. Idempotent; self-follow is rejected. A
+ * private account can only be followed if the follow already exists, so the
+ * endpoint cannot create a new relationship with someone who is not public. */
 export async function followUser(
   followerId: string,
   handle: string
@@ -48,6 +53,9 @@ export async function followUser(
   const target = await resolveUserByHandle(handle);
   if (!target) return { ok: false, reason: "not-found" };
   if (target.id === followerId) return { ok: false, reason: "self" };
+  if (!target.publicProfile && !(await isFollowing(followerId, target.id))) {
+    return { ok: false, reason: "not-found" };
+  }
   try {
     await prisma.follow.create({ data: { followerId, followedId: target.id } });
   } catch (error) {
@@ -68,6 +76,10 @@ export async function unfollowUser(
   const target = await resolveUserByHandle(handle);
   if (!target) return { ok: false, reason: "not-found" };
   if (target.id === followerId) return { ok: false, reason: "self" };
+  // Same generic answer as a missing handle unless the follow already exists.
+  if (!target.publicProfile && !(await isFollowing(followerId, target.id))) {
+    return { ok: false, reason: "not-found" };
+  }
   await prisma.follow.deleteMany({
     where: { followerId, followedId: target.id },
   });

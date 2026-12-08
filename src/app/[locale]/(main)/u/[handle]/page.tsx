@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
-import { getProfileVisibility, getPublicProfile } from "@/lib/users";
+import { getPublicProfile } from "@/lib/users";
 import { PublicProfileView } from "@/components/profile/public-profile";
 
 export const dynamic = "force-dynamic";
@@ -20,12 +20,10 @@ export async function generateMetadata({
   // an indexed page would make the handle and its stats discoverable.
   const robots = { index: false, follow: false } as const;
   if (!profile) {
+    // Private and unknown handles are deliberately indistinguishable: the same
+    // 404 page and title, so the route is not an enumeration oracle.
     const t = await getTranslations({ locale, namespace: "userProfile" });
-    const visibility = await getProfileVisibility(handle);
-    return {
-      title: visibility === "private" ? t("privateTitle") : t("notFoundTitle"),
-      robots,
-    };
+    return { title: t("notFoundTitle"), robots };
   }
   const t = await getTranslations({ locale, namespace: "userProfile" });
   return {
@@ -48,17 +46,9 @@ export default async function UserProfilePage({
   const { handle } = await params;
   const session = await auth();
   const profile = await getPublicProfile(handle, session?.user?.id);
-  if (!profile) {
-    const visibility = await getProfileVisibility(handle);
-    if (visibility !== "private") notFound();
-    const t = await getTranslations("userProfile");
-    return (
-      <div className="mx-auto max-w-xl px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">{t("privateTitle")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("privateBody")}</p>
-      </div>
-    );
-  }
+  // A private handle takes the same path as a missing one, so both render the
+  // identical not-found page.
+  if (!profile) notFound();
 
   return <PublicProfileView profile={profile} />;
 }

@@ -18,15 +18,20 @@ model User {
   avatar          String?
   title           String?
   status          String?
-  // When true the learner is left off the weekly leaderboard entirely: their
-  // rows are hidden from both views and they are not eligible for a weekly
-  // first place. Guests opt in by naming themselves instead (see guest-store).
-  hideFromLeaderboard Boolean        @default(false)
+  // Leaderboard participation is opt-in: true (the default) leaves the learner
+  // off the weekly board entirely — hidden from both views and not eligible for
+  // a weekly first place. Turning the setting on in Settings stores false.
+  // Guests opt in by naming themselves instead (see guest-store).
+  hideFromLeaderboard Boolean        @default(true)
   // Privacy: when true the learner's /u/<handle> page is visible to anyone
   // with the link. Private by default — a new account is never published
   // automatically (see src/lib/users.ts).
   publicProfile   Boolean            @default(false)
   passwordHash    String
+  // Evidence of the terms version accepted when the account was created.
+  // Nullable because accounts predate the record; never inferred retroactively.
+  termsAcceptedAt DateTime?
+  termsVersion    String?
   createdAt       DateTime           @default(now())
   progress        ProgressProfile?
   completions     CourseCompletion[]

@@ -13,6 +13,8 @@
  * `TODO(owner)` comment marks the exact spot.
  */
 
+import { TERMS_VERSION } from "@/lib/legal-version";
+
 export type LegalLocale = "en" | "es";
 
 export type LegalBlock =
@@ -134,8 +136,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "A leaderboard name, a public profile, a question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). You can withdraw that consent at any time by hiding the content, turning the profile off, or asking us to remove it.",
-          "Un nombre en la clasificación, un perfil público, una pregunta, una respuesta o una entrada de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). Puedes retirar ese consentimiento en cualquier momento ocultando el contenido, desactivando el perfil o pidiéndonos que lo eliminemos."
+          "A leaderboard entry you choose to show, a public profile, a question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). Leaderboard participation is off by default for accounts; turning it on in Settings is that choice. You can withdraw that consent at any time by turning the entry or profile off, or asking us to remove content you posted.",
+          "Una entrada en la clasificación que decides mostrar, un perfil público, una pregunta, una respuesta o una entrada de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). La participación en la clasificación está desactivada por defecto en las cuentas; activarla en Ajustes es esa decisión. Puedes retirar ese consentimiento en cualquier momento desactivando la entrada o el perfil, o pidiéndonos que eliminemos el contenido que publicaste."
         ),
       },
       {
@@ -202,8 +204,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "The weekly leaderboard is public. If you choose a display name as a guest, your browser sends a random device ID, that name, and your weekly XP to our server, and we store them so the board can show your progress. The ID is not linked to your name, your email or any account, and other learners see only the name and XP you chose to show.",
-          "La clasificación semanal es pública. Si eliges un nombre visible como invitado, tu navegador envía a nuestro servidor un identificador aleatorio del dispositivo, ese nombre y tu XP semanal, y los guardamos para que la tabla muestre tu progreso. El identificador no está vinculado a tu nombre, tu correo ni ninguna cuenta, y los demás alumnos solo ven el nombre y el XP que decidiste mostrar."
+          "The weekly leaderboard is public. If you choose a display name as a guest, your browser sends a random device ID, that name, and your weekly XP to our server, and we store them so the board can show your progress. The ID is stored with the name you chose and your weekly XP, and is not linked to your email or any account. Other learners see only the name and XP you chose to show.",
+          "La clasificación semanal es pública. Si eliges un nombre visible como invitado, tu navegador envía a nuestro servidor un identificador aleatorio del dispositivo, ese nombre y tu XP semanal, y los guardamos para que la tabla muestre tu progreso. El identificador se guarda junto con el nombre que elegiste y tu XP semanal, y no está vinculado a tu correo ni a ninguna cuenta. Los demás alumnos solo ven el nombre y el XP que decidiste mostrar."
         ),
       },
       {
@@ -287,8 +289,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
         kind: "ul",
         items: [
           s(
-            "Weekly leaderboard: your display name and weekly XP are visible to everyone. Signed-in learners can hide themselves in Settings. Guests appear only after choosing a name, and can stop by not using one.",
-            "Clasificación semanal: tu nombre visible y tu XP semanal son visibles para todos. Los alumnos con sesión pueden ocultarse en Ajustes. Los invitados aparecen solo tras elegir un nombre, y pueden dejar de hacerlo no usando ninguno."
+            "Weekly leaderboard: accounts are left off it by default. If you turn on \u201cShow me on the weekly leaderboard\u201d in Settings, your display name and weekly XP are visible to everyone; you can turn it off at any time. Guests appear only after choosing a name, and can stop by not using one.",
+            "Clasificación semanal: las cuentas quedan fuera por defecto. Si activas \u00abMostrarme en la clasificación semanal\u00bb en Ajustes, tu nombre visible y tu XP semanal son visibles para todos; puedes desactivarlo cuando quieras. Los invitados aparecen solo tras elegir un nombre, y pueden dejar de hacerlo no usando ninguno."
           ),
           s(
             "Questions and answers: your display name, a link to your profile if it is public, and the text you post are public. Please do not post personal information about yourself or anyone else.",
@@ -538,8 +540,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "If a breach affects your personal data, we will notify you and, where the GDPR applies, the competent supervisory authority without undue delay and within 72 hours of learning about it, explaining what happened and what we are doing about it. Our internal target for completing those notifications is also 72 hours.",
-          "Si una brecha afecta a tus datos personales, te lo notificaremos y, cuando se aplique el RGPD, avisaremos a la autoridad de control competente sin dilación indebida y en un plazo de 72 horas desde que la conozcamos, explicando qué ocurrió y qué estamos haciendo. Nuestro objetivo interno para completar esas notificaciones también es de 72 horas."
+          "If a breach affects your personal data, we will notify you by a prominent notice on the site and, where we have an address on file and a working email channel, by email, and where the GDPR applies, notify the competent supervisory authority, without undue delay and within 72 hours of learning about it, explaining what happened and what we are doing about it. Our internal target for completing those notifications is also 72 hours.",
+          "Si una brecha afecta a tus datos personales, te lo notificaremos mediante un aviso destacado en el sitio y, cuando tengamos una dirección registrada y un canal de correo operativo, por correo, y cuando se aplique el RGPD, avisaremos a la autoridad de control competente sin dilación indebida y en un plazo de 72 horas desde que la conozcamos, explicando qué ocurrió y qué estamos haciendo. Nuestro objetivo interno para completar esas notificaciones también es de 72 horas."
         ),
       },
 
@@ -550,8 +552,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "We may update this policy as the site changes. For material changes we will post a notice on the site and, if you have an account, email you at least 14 days before the change takes effect, unless the law requires something faster. The \u201clast updated\u201d date always shows the current version. If the change needs your consent, we will ask for it separately.",
-          "Podemos actualizar esta política a medida que cambia el sitio. Para cambios importantes publicaremos un aviso en el sitio y, si tienes cuenta, te enviaremos un correo al menos 14 días antes de que entren en vigor, salvo que la ley exija algo más rápido. La fecha de \u00abúltima actualización\u00bb muestra siempre la versión vigente. Si el cambio requiere tu consentimiento, te lo pediremos por separado."
+          "We may update this policy as the site changes. For material changes we will post a prominent notice on the site at least 14 days before the change takes effect and, as a best effort, email you if you have an account and we have an address on file, unless the law requires something faster. The \u201clast updated\u201d date always shows the current version. If the change needs your consent, we will ask for it separately.",
+          "Podemos actualizar esta política a medida que cambia el sitio. Para cambios importantes publicaremos un aviso destacado en el sitio al menos 14 días antes de que entren en vigor y, como mejor esfuerzo, te enviaremos un correo si tienes cuenta y tenemos una dirección registrada, salvo que la ley exija algo más rápido. La fecha de \u00abúltima actualización\u00bb muestra siempre la versión vigente. Si el cambio requiere tu consentimiento, te lo pediremos por separado."
         ),
       },
 
@@ -873,8 +875,8 @@ function buildTerms(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "These terms are governed by the laws of the United States, without regard to conflict-of-law rules. The exclusive place for any dispute arising out of or relating to these terms or the service is a court of competent jurisdiction in the United States, ordinarily the federal courts located there.",
-          "Estos términos se rigen por las leyes de Estados Unidos, sin atender a las normas de conflicto de leyes. El lugar exclusivo para cualquier conflicto derivado de estos términos o del servicio es un tribunal competente en Estados Unidos, normalmente los tribunales federales situados allí."
+          "These terms are governed by the laws of the State of Delaware, United States, without regard to conflict-of-law rules. The exclusive place for any dispute arising out of or relating to these terms or the service is the state and federal courts located in Delaware, except that either party may seek relief in any court for infringement or misuse of intellectual property.",
+          "Estos términos se rigen por las leyes del Estado de Delaware, Estados Unidos, sin atender a las normas de conflicto de leyes. El lugar exclusivo para cualquier conflicto derivado de estos términos o del servicio son los tribunales estatales y federales situados en Delaware, salvo que cualquiera de las partes pueda solicitar medidas en cualquier tribunal por infracción o uso indebido de propiedad intelectual."
         ),
       },
       {
@@ -889,8 +891,8 @@ function buildTerms(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "We may update these terms. For material changes we will post a notice on the site and, if you have an account, email you at least 14 days before they take effect, unless the law requires a faster change. If you do not agree, stop using the service and delete your account. Continuing to use the service after the changes take effect means you accept them.",
-          "Podemos actualizar estos términos. Para cambios importantes publicaremos un aviso en el sitio y, si tienes cuenta, te enviaremos un correo al menos 14 días antes de que entren en vigor, salvo que la ley exija algo más rápido. Si no estás de acuerdo, deja de usar el servicio y elimina tu cuenta. Seguir usando el servicio después de que entren en vigor implica que los aceptas."
+          "We may update these terms. For material changes we will post a prominent notice on the site at least 14 days before they take effect and, as a best effort, email you if you have an account and we have an address on file, unless the law requires a faster change. If you do not agree, stop using the service and delete your account. Continuing to use the service after the changes take effect means you accept them.",
+          "Podemos actualizar estos términos. Para cambios importantes publicaremos un aviso destacado en el sitio al menos 14 días antes de que entren en vigor y, como mejor esfuerzo, te enviaremos un correo si tienes cuenta y tenemos una dirección registrada, salvo que la ley exija algo más rápido. Si no estás de acuerdo, deja de usar el servicio y elimina tu cuenta. Seguir usando el servicio después de que entren en vigor implica que los aceptas."
         ),
       },
 
@@ -908,6 +910,13 @@ function buildTerms(locale: LegalLocale): LegalDoc {
         text: s(
           "Roblox, Roblox Studio and Luau are properties of Roblox Corporation. Luau is used under its MIT licence. RoCourse is an independent educational project. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation.",
           "Roblox, Roblox Studio y Luau son propiedades de Roblox Corporation. Luau se usa bajo su licencia MIT. RoCourse es un proyecto educativo independiente. No está afiliado, respaldado ni patrocinado por Roblox Corporation."
+        ),
+      },
+      {
+        kind: "p",
+        text: s(
+          `Terms version: ${TERMS_VERSION}.`,
+          `Versión de los términos: ${TERMS_VERSION}.`
         ),
       },
     ],

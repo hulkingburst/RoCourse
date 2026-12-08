@@ -36,8 +36,17 @@ export interface QuestionDetail extends QuestionListItem {
   answers: QuestionAnswerItem[];
 }
 
-function authorOf(user: { name: string; handle: string | null }): QuestionAuthor {
-  return { name: moderateName(user.name), handle: user.handle };
+function authorOf(user: {
+  name: string;
+  handle: string | null;
+  publicProfile: boolean;
+}): QuestionAuthor {
+  // A link to a profile is only published when that profile is public, which
+  // is what the privacy policy promises.
+  return {
+    name: moderateName(user.name),
+    handle: user.publicProfile ? user.handle : null,
+  };
 }
 
 export function serializeQuestionListItem(
@@ -48,7 +57,7 @@ export function serializeQuestionListItem(
     lessonSlug: string | null;
     solved: boolean;
     createdAt: Date;
-    author: { name: string; handle: string | null };
+    author: { name: string; handle: string | null; publicProfile: boolean };
     _count?: { answers: number };
     answers?: unknown[];
   }
@@ -75,12 +84,12 @@ export function serializeQuestionDetail(
     solved: boolean;
     createdAt: Date;
     authorId: string;
-    author: { name: string; handle: string | null };
+    author: { name: string; handle: string | null; publicProfile: boolean };
     answers: {
       id: string;
       body: string;
       createdAt: Date;
-      author: { name: string; handle: string | null };
+      author: { name: string; handle: string | null; publicProfile: boolean };
     }[];
   }
 ): QuestionDetail {
@@ -147,14 +156,14 @@ export async function getQuestionDetail(id: string): Promise<QuestionDetail | nu
       solved: true,
       createdAt: true,
       authorId: true,
-      author: { select: { name: true, handle: true } },
+      author: { select: { name: true, handle: true, publicProfile: true } },
       answers: {
         orderBy: { createdAt: "asc" },
         select: {
           id: true,
           body: true,
           createdAt: true,
-          author: { select: { name: true, handle: true } },
+          author: { select: { name: true, handle: true, publicProfile: true } },
         },
       },
     },
@@ -183,7 +192,7 @@ export async function listQuestions(options?: {
       lessonSlug: true,
       solved: true,
       createdAt: true,
-      author: { select: { name: true, handle: true } },
+      author: { select: { name: true, handle: true, publicProfile: true } },
       _count: { select: { answers: true } },
     },
     orderBy: [{ createdAt: "desc" }],

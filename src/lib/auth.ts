@@ -108,14 +108,17 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         }
       }
 
-      // Back-fill for sessions created before handles existed. Only happens for
-      // those users and until their next sign-in, so the cost is negligible.
-      if (token.id && !token.handle) {
+      // A JWT can outlive the account it names: deletion removes the row, but
+      // the cookie would otherwise stay valid for its full 30 days. One cheap
+      // lookup on every use rejects a deleted account and, for sessions created
+      // before handles existed, back-fills the handle at the same time.
+      if (token.id) {
         const existing = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { handle: true },
+          select: { id: true, handle: true },
         });
-        if (existing?.handle) token.handle = existing.handle;
+        if (!existing) return null;
+        if (!token.handle && existing.handle) token.handle = existing.handle;
       }
       return token;
     },

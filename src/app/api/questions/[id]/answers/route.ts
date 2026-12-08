@@ -86,7 +86,7 @@ export async function POST(
       id: true,
       body: true,
       createdAt: true,
-      author: { select: { name: true, handle: true } },
+      author: { select: { name: true, handle: true, publicProfile: true } },
     },
   });
 

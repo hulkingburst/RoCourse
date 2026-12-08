@@ -10,7 +10,7 @@ export interface UsernameChangeInfo {
   nextChangeAt: string | null;
   /** Curated avatar seed, or null when no profile picture is set. */
   avatar: string | null;
-  /** True when the learner has opted out of the weekly leaderboard. */
+  /** True while the learner is off the weekly leaderboard (the default). */
   hideFromLeaderboard: boolean;
   /** True when the learner has made their /u/<handle> page public. */
   publicProfile: boolean;

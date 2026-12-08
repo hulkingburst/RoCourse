@@ -240,13 +240,14 @@ export interface SetLeaderboardHiddenResult {
 }
 
 /**
- * Hides or shows the signed-in learner on the weekly leaderboard. The setting
- * lives on the user and is mirrored onto their weekly rows: the shared board
- * filters on that plain column because the Workers data layer cannot filter on
- * a relation, so both have to be written. Hidden learners are also skipped by
- * the weekly-first settlement (see src/lib/weekly-first.ts). The cached board
- * is expired immediately, so opting out takes effect on the next request
- * instead of up to a minute later.
+ * Shows or hides the signed-in learner on the weekly leaderboard. Participation
+ * is opt-in, so the column starts true (hidden) and this action stores false
+ * when the learner turns it on. The setting lives on the user and is mirrored
+ * onto their weekly rows: the shared board filters on that plain column because
+ * the Workers data layer cannot filter on a relation, so both have to be
+ * written. Hidden learners are also skipped by the weekly-first settlement (see
+ * src/lib/weekly-first.ts). The cached board is expired immediately, so a
+ * change takes effect on the next request instead of up to a minute later.
  */
 export async function setLeaderboardHidden(
   hidden: boolean

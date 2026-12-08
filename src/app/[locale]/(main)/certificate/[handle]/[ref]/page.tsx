@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { auth } from "@/lib/auth";
 import { getShareableCertificate } from "@/lib/certificates";
 import { courseTitleKey } from "@/lib/course-titles";
 import { CertificateShared } from "@/components/certificate/certificate-shared";
 
 export const dynamic = "force-dynamic";
+
+const PRIVATE_ROBOTS = { index: false, follow: false } as const;
 
 export async function generateMetadata({
   params,
@@ -14,9 +17,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, handle, ref } = await params;
   const t = await getTranslations({ locale, namespace: "certificateShare" });
-  const certificate = await getShareableCertificate(handle, ref);
+  const session = await auth();
+  const certificate = await getShareableCertificate(handle, ref, session?.user?.id);
   if (!certificate) {
-    return { title: t("notFoundTitle") };
+    return { title: t("notFoundTitle"), robots: PRIVATE_ROBOTS };
   }
 
   const course = await getTranslations({ locale, namespace: "course" });
@@ -27,8 +31,9 @@ export async function generateMetadata({
 
   return {
     title: t("metaTitle", { title }),
-    description: t("metaDescription", { name: certificate.name, title }),
+    description: t("metaDescription", { title }),
     alternates: { canonical: `/certificate/${handle}/${ref}` },
+    robots: PRIVATE_ROBOTS,
   };
 }
 
@@ -38,7 +43,8 @@ export default async function SharedCertificatePage({
   params: Promise<{ handle: string; ref: string }>;
 }) {
   const { handle, ref } = await params;
-  const certificate = await getShareableCertificate(handle, ref);
+  const session = await auth();
+  const certificate = await getShareableCertificate(handle, ref, session?.user?.id);
   if (!certificate) notFound();
 
   const course = await getTranslations("course");

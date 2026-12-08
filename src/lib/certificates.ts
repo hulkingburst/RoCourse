@@ -41,7 +41,8 @@ export interface ShareableCertificate {
  */
 export async function getShareableCertificate(
   handle: string,
-  ref: string
+  ref: string,
+  viewerId?: string | null
 ): Promise<ShareableCertificate | null> {
   const scope = parseCertificateRef(ref);
   if (!scope) return null;
@@ -50,11 +51,16 @@ export async function getShareableCertificate(
     where: { handle },
     select: {
       id: true,
+      publicProfile: true,
       name: true,
       progress: { select: { data: true } },
     },
   });
   if (!user) return null;
+  // Same gate as /u/<handle>: a private profile is visible only to its owner.
+  // Without this, any handle could be walked against every public ref to learn
+  // what that learner finished.
+  if (!user.publicProfile && user.id !== viewerId) return null;
 
   if (scope.kind === "course") {
     const completion = await prisma.courseCompletion.findUnique({

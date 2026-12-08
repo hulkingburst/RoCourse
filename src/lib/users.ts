@@ -167,24 +167,8 @@ export async function ensureHandle(userId: string): Promise<string | null> {
  * unknown OR when the learner has not made their profile public. A signed-in
  * owner may always preview their own page (`viewerId`), which keeps the
  * account-menu link useful while the page stays invisible to everyone else.
+ * Callers render both private and unknown handles as the same not-found page.
  */
-export type ProfileVisibility = "public" | "private" | "missing";
-
-/** Whether a handle resolves to a public profile, a private one, or nobody.
- * Used only to choose the right page (and metadata) for a non-owner visitor, so
- * a private profile can say so plainly instead of returning a bare 404 from
- * every leaderboard, question or certificate link. */
-export async function getProfileVisibility(
-  handle: string
-): Promise<ProfileVisibility> {
-  const user = await prisma.user.findUnique({
-    where: { handle },
-    select: { publicProfile: true },
-  });
-  if (!user) return "missing";
-  return user.publicProfile ? "public" : "private";
-}
-
 export async function getPublicProfile(
   handle: string,
   viewerId?: string | null

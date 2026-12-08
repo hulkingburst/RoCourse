@@ -3,6 +3,7 @@ import {
   type ShowcaseGame,
 } from "@/lib/showcase-shared";
 import { moderateName } from "@/lib/profanity";
+import { prisma } from "@/lib/prisma";
 
 /**
  * Showcase submissions are filed as GitHub issues in the same curated inbox as
@@ -152,11 +153,48 @@ export async function getApprovedShowcase(): Promise<ShowcaseGame[]> {
       closed_at?: string | null;
       labels?: { name?: string }[];
     }[];
-    return issues
+    const games = issues
       .filter((issue) => issue.state === "closed")
       .map(parseGame)
       .filter((game): game is ShowcaseGame => game !== null);
+    return await onlyPublicHandles(games);
   } catch {
     return [];
+  }
+}
+
+/**
+ * The handle in a submission is a snapshot from GitHub and may belong to a
+ * profile that is private now. Drop it unless the profile is public, so the
+ * showcase never links to a page the visitor cannot open. If the lookup fails,
+ * every handle is dropped (privacy-safe) rather than leaking one.
+ */
+async function onlyPublicHandles(games: ShowcaseGame[]): Promise<ShowcaseGame[]> {
+  const handles = Array.from(
+    new Set(
+      games
+        .map((game) => game.handle)
+        .filter((handle): handle is string => typeof handle === "string")
+    )
+  );
+  if (handles.length === 0) return games;
+
+  try {
+    const users = await prisma.user.findMany({
+      where: { handle: { in: handles }, publicProfile: true },
+      select: { handle: true },
+    });
+    const publicHandles = new Set(
+      users
+        .map((user) => user.handle)
+        .filter((handle): handle is string => typeof handle === "string")
+    );
+    return games.map((game) => ({
+      ...game,
+      handle: game.handle && publicHandles.has(game.handle) ? game.handle : null,
+    }));
+  } catch (error) {
+    console.error("Failed to resolve showcase profile visibility", error);
+    return games.map((game) => ({ ...game, handle: null }));
   }
 }

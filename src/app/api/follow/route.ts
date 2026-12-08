@@ -29,6 +29,11 @@ export async function GET(request: Request) {
   }
 
   const session = await auth();
+  // Private and unknown profiles get the identical 404. The owner may still see
+  // their own counts while the profile is private.
+  if (!target.publicProfile && target.id !== session?.user?.id) {
+    return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+  }
   const counts = await getFollowCounts(target.id);
   if (!session?.user?.id) {
     // Counts are public-safe; guests just don't carry follow identity.

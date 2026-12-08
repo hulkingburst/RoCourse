@@ -93,8 +93,10 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
   const [usernameSubmitting, setUsernameSubmitting] = React.useState(false);
   const [usernameError, setUsernameError] = React.useState<string | null>(null);
   const [usernameSaved, setUsernameSaved] = React.useState(false);
+  // Participation is opt-in, and the column defaults to true (hidden), so a
+  // missing account state must not fall back to visible.
   const [leaderboardHidden, setLeaderboardHidden] = React.useState(
-    account?.hideFromLeaderboard ?? false
+    account?.hideFromLeaderboard ?? true
   );
   const [leaderboardStatus, setLeaderboardStatus] = React.useState<
     "idle" | "saving" | "saved" | "error"

@@ -37,7 +37,7 @@ export async function GET(request: Request) {
       lessonSlug: true,
       solved: true,
       createdAt: true,
-      author: { select: { name: true, handle: true } },
+      author: { select: { name: true, handle: true, publicProfile: true } },
       _count: { select: { answers: true } },
     },
     orderBy: [{ createdAt: "desc" }],
@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       lessonSlug: true,
       solved: true,
       createdAt: true,
-      author: { select: { name: true, handle: true } },
+      author: { select: { name: true, handle: true, publicProfile: true } },
       _count: { select: { answers: true } },
     },
   });
