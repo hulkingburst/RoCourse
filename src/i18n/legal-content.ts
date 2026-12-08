@@ -51,8 +51,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
         kind: "ul",
         items: [
           s(
-            "The course works without an account. Guest progress stays in your browser. If you choose a name for the weekly leaderboard, we store an anonymous device ID, that name, and your weekly XP.",
-            "El curso funciona sin cuenta. El progreso de invitado se queda en tu navegador. Si eliges un nombre para la clasificación semanal, guardamos un identificador anónimo del dispositivo, ese nombre y tu XP semanal."
+            "The course works without an account. Guest progress stays in your browser. Signed-in accounts appear on the weekly leaderboard by default with their display name and weekly XP, and can hide themselves in Settings. If you choose a name for the weekly leaderboard as a guest, we store an anonymous device ID, that name, and your weekly XP.",
+            "El curso funciona sin cuenta. El progreso de invitado se queda en tu navegador. Las cuentas con sesión aparecen en la clasificación semanal por defecto con su nombre visible y su XP semanal, y pueden ocultarse en Ajustes. Si eliges un nombre para la clasificación semanal como invitado, guardamos un identificador anónimo del dispositivo, ese nombre y tu XP semanal."
           ),
           s(
             "Accounts are optional and store a display name, an email address, and a hashed password.",
@@ -129,15 +129,15 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "h3",
         text: s(
-          "Public content you choose to publish",
-          "Contenido público que decides publicar"
+          "Public content and the leaderboard",
+          "Contenido público y la clasificación"
         ),
       },
       {
         kind: "p",
         text: s(
-          "A leaderboard entry you choose to show, a public profile, a question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). Leaderboard participation is off by default for accounts; turning it on in Settings is that choice. You can withdraw that consent at any time by turning the entry or profile off, or asking us to remove content you posted.",
-          "Una entrada en la clasificación que decides mostrar, un perfil público, una pregunta, una respuesta o una entrada de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). La participación en la clasificación está desactivada por defecto en las cuentas; activarla en Ajustes es esa decisión. Puedes retirar ese consentimiento en cualquier momento desactivando la entrada o el perfil, o pidiéndonos que eliminemos el contenido que publicaste."
+          "A public profile, a question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). A signed-in learner's weekly leaderboard entry — display name, handle where the profile is public, and weekly XP — is processed because running the community board is a legitimate interest (Art. 6(1)(f)); it is shown unless you hide yourself in Settings. A guest leaderboard entry is processed with consent (Art. 6(1)(a)), because a guest chooses a display name to appear. You can withdraw consent at any time by turning the profile off or asking us to remove content you posted; you can object to the leaderboard processing at any time by hiding yourself or emailing us.",
+          "Un perfil público, una pregunta, una respuesta o una entrada de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). La entrada semanal de una cuenta en la clasificación —nombre visible, nombre de usuario cuando el perfil es público y XP semanal— se trata porque mantener la tabla comunitaria es un interés legítimo (art. 6.1.f); aparece salvo que te ocultes en Ajustes. La entrada de un invitado se trata con consentimiento (art. 6.1.a), porque el invitado elige un nombre visible para aparecer. Puedes retirar el consentimiento cuando quieras desactivando el perfil o pidiéndonos que eliminemos el contenido que publicaste; puedes oponerte al tratamiento de la clasificación cuando quieras ocultándote o escribiéndonos."
         ),
       },
       {
@@ -204,15 +204,15 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "The weekly leaderboard is public. If you choose a display name as a guest, your browser sends a random device ID, that name, and your weekly XP to our server, and we store them so the board can show your progress. The ID is stored with the name you chose and your weekly XP, and is not linked to your email or any account. Other learners see only the name and XP you chose to show.",
-          "La clasificación semanal es pública. Si eliges un nombre visible como invitado, tu navegador envía a nuestro servidor un identificador aleatorio del dispositivo, ese nombre y tu XP semanal, y los guardamos para que la tabla muestre tu progreso. El identificador se guarda junto con el nombre que elegiste y tu XP semanal, y no está vinculado a tu correo ni a ninguna cuenta. Los demás alumnos solo ven el nombre y el XP que decidiste mostrar."
+          "The weekly leaderboard is public. A signed-in account appears there by default with its display name, its handle if the profile is public, and its weekly XP; you can hide yourself at any time in Settings. If you choose a display name as a guest, your browser sends a random device ID, that name, and your weekly XP to our server, and we store them so the board can show your progress. The ID is stored with the name you chose and your weekly XP, and is not linked to your email or any account.",
+          "La clasificación semanal es pública. Una cuenta con sesión aparece allí por defecto con su nombre visible, su nombre de usuario si el perfil es público y su XP semanal; puedes ocultarte cuando quieras en Ajustes. Si eliges un nombre visible como invitado, tu navegador envía a nuestro servidor un identificador aleatorio del dispositivo, ese nombre y tu XP semanal, y los guardamos para que la tabla muestre tu progreso. El identificador se guarda junto con el nombre que elegiste y tu XP semanal, y no está vinculado a tu correo ni a ninguna cuenta."
         ),
       },
       {
         kind: "p",
         text: s(
-          "Guest leaderboard rows are not tied to an account and are not deleted automatically. You can stop appearing by not setting a name on a new device, and you can email us to ask for a row to be removed; because the ID is anonymous, we may ask you to confirm the ID stored in your browser.",
-          "Las filas de invitado de la clasificación no están vinculadas a una cuenta y no se eliminan automáticamente. Puedes dejar de aparecer no poniendo un nombre en un dispositivo nuevo, y puedes escribirnos para pedir que se elimine una fila; como el identificador es anónimo, puede que te pidamos que confirmes el identificador guardado en tu navegador."
+          "To have a leaderboard row removed, hide yourself in Settings or email us; deleting your account also removes its rows. Guest leaderboard rows are not tied to an account and are not deleted automatically. You can stop appearing by not setting a name on a new device, and you can email us to ask for a guest row to be removed; because the ID is anonymous, we may ask you to confirm the ID stored in your browser.",
+          "Para que se elimine una fila de la clasificación, ocúltate en Ajustes o escríbenos; eliminar tu cuenta también borra sus filas. Las filas de invitado no están vinculadas a una cuenta y no se eliminan automáticamente. Puedes dejar de aparecer no poniendo un nombre en un dispositivo nuevo, y puedes escribirnos para pedir que se elimine una fila de invitado; como el identificador es anónimo, puede que te pidamos que confirmes el identificador guardado en tu navegador."
         ),
       },
 
@@ -276,8 +276,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Turning the setting off makes the page private again immediately. Your leaderboard choice is separate; both switches live in Settings.",
-          "Desactivar el ajuste vuelve a hacer privada la página de inmediato. Tu elección en la clasificación es independiente; ambos interruptores están en Ajustes."
+          "Turning the setting off makes the page private again immediately. Your leaderboard visibility is separate; both switches live in Settings.",
+          "Desactivar el ajuste vuelve a hacer privada la página de inmediato. Tu visibilidad en la clasificación es independiente; ambos interruptores están en Ajustes."
         ),
       },
 
@@ -289,8 +289,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
         kind: "ul",
         items: [
           s(
-            "Weekly leaderboard: accounts are left off it by default. If you turn on \u201cShow me on the weekly leaderboard\u201d in Settings, your display name and weekly XP are visible to everyone; you can turn it off at any time. Guests appear only after choosing a name, and can stop by not using one.",
-            "Clasificación semanal: las cuentas quedan fuera por defecto. Si activas \u00abMostrarme en la clasificación semanal\u00bb en Ajustes, tu nombre visible y tu XP semanal son visibles para todos; puedes desactivarlo cuando quieras. Los invitados aparecen solo tras elegir un nombre, y pueden dejar de hacerlo no usando ninguno."
+            "Weekly leaderboard: signed-in accounts appear by default with their display name, their handle if the profile is public, and their weekly XP. Hide yourself with the leaderboard switch in Settings at any time. Guests appear only after choosing a name, and can stop by not using one.",
+            "Clasificación semanal: las cuentas con sesión aparecen por defecto con su nombre visible, su nombre de usuario si el perfil es público y su XP semanal. Ocúltate con el interruptor de la clasificación en Ajustes cuando quieras. Los invitados aparecen solo tras elegir un nombre, y pueden dejar de hacerlo no usando ninguno."
           ),
           s(
             "Questions and answers: your display name, a link to your profile if it is public, and the text you post are public. Please do not post personal information about yourself or anyone else.",
@@ -426,8 +426,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
               "Filas de la clasificación semanal (cuentas e invitados)"
             ),
             s(
-              "Kept for the weekly board; guest rows are not linked to an account and are removed on request.",
-              "Se conservan para la tabla semanal; las filas de invitados no están vinculadas a una cuenta y se eliminan a petición."
+              "Account rows are kept for the weekly board's 26-week retention window and are removed when you delete your account; hiding yourself removes you from the board but keeps the row until then. Guest rows are not linked to an account and are removed on request.",
+              "Las filas de cuentas se conservan durante la ventana de retención de 26 semanas de la tabla semanal y se eliminan cuando borras tu cuenta; ocultarte te retira de la tabla pero mantiene la fila hasta entonces. Las filas de invitados no están vinculadas a una cuenta y se eliminan a petición."
             ),
           ],
           [
@@ -496,12 +496,12 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
             "Supresión: elimina tu cuenta en Ajustes. Esto borra tu cuenta y las filas que le pertenecen. El progreso guardado en tu navegador permanece en tu dispositivo hasta que lo restablezcas."
           ),
           s(
-            "Object or restrict: email us. We will stop processing based on legitimate interests unless we have overriding grounds, and we will explain any restriction.",
-            "Oposición o limitación: escríbenos. Dejaremos de tratar con base en intereses legítimos salvo que tengamos motivos imperiosos, y te explicaremos cualquier limitación."
+            "Object or restrict: hide yourself from the leaderboard in Settings, or email us. We will stop processing based on legitimate interests unless we have overriding grounds, and we will explain any restriction.",
+            "Oposición o limitación: ocúltate de la clasificación en Ajustes o escríbenos. Dejaremos de tratar con base en intereses legítimos salvo que tengamos motivos imperiosos, y te explicaremos cualquier limitación."
           ),
           s(
-            "Withdraw consent: turn off your public profile, hide yourself from the leaderboard, or ask us to remove content you published. Withdrawal does not affect processing that already happened.",
-            "Retirada del consentimiento: desactiva tu perfil público, ocúltate de la clasificación o pídenos que eliminemos el contenido que publicaste. La retirada no afecta al tratamiento ya realizado."
+            "Withdraw consent: turn off your public profile, ask us to remove a guest leaderboard row, or ask us to remove content you published. Withdrawal does not affect processing that already happened.",
+            "Retirada del consentimiento: desactiva tu perfil público, pídenos que eliminemos una fila de invitado de la clasificación o pídenos que eliminemos el contenido que publicaste. La retirada no afecta al tratamiento ya realizado."
           ),
           s(
             "Complain: you can lodge a complaint with your local data-protection authority. We would appreciate the chance to fix the issue first.",

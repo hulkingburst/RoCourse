@@ -93,10 +93,10 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
   const [usernameSubmitting, setUsernameSubmitting] = React.useState(false);
   const [usernameError, setUsernameError] = React.useState<string | null>(null);
   const [usernameSaved, setUsernameSaved] = React.useState(false);
-  // Participation is opt-in, and the column defaults to true (hidden), so a
-  // missing account state must not fall back to visible.
+  // Participation is opt-out, and the column defaults to false (visible), so a
+  // missing account state must not fall back to hidden.
   const [leaderboardHidden, setLeaderboardHidden] = React.useState(
-    account?.hideFromLeaderboard ?? true
+    account?.hideFromLeaderboard ?? false
   );
   const [leaderboardStatus, setLeaderboardStatus] = React.useState<
     "idle" | "saving" | "saved" | "error"
@@ -155,12 +155,11 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
     router.refresh();
   };
 
-  const handleLeaderboardVisibility = async (visible: boolean) => {
-    const nextHidden = !visible;
+  const handleLeaderboardHidden = async (hidden: boolean) => {
     const previous = leaderboardHidden;
-    setLeaderboardHidden(nextHidden);
+    setLeaderboardHidden(hidden);
     setLeaderboardStatus("saving");
-    const result = await saveLeaderboardHidden(nextHidden);
+    const result = await saveLeaderboardHidden(hidden);
     if (result.error) {
       setLeaderboardHidden(previous);
       setLeaderboardStatus("error");
@@ -346,15 +345,15 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
           </CardHeader>
           <CardContent className="space-y-2">
             <label
-              htmlFor="leaderboard-visible"
+              htmlFor="leaderboard-hidden"
               className="flex cursor-pointer items-start gap-3"
             >
               <input
-                id="leaderboard-visible"
+                id="leaderboard-hidden"
                 type="checkbox"
-                checked={!leaderboardHidden}
+                checked={leaderboardHidden}
                 disabled={leaderboardStatus === "saving"}
-                onChange={(event) => handleLeaderboardVisibility(event.target.checked)}
+                onChange={(event) => handleLeaderboardHidden(event.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
               />
               <span>

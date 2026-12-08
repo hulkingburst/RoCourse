@@ -152,7 +152,7 @@ async function saveWeeklyXpRows(
     const xp = weeklyXp[week];
     const existing = existingByWeek.get(week);
     // `hidden` mirrors the leaderboard opt-out, so a row written while the
-    // learner was hidden is corrected the moment they opt back in.
+    // learner was hidden is corrected the moment they show themselves again.
     if (existing) {
       if (
         existing.name !== user.name ||

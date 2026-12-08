@@ -28,7 +28,7 @@ const select = {
   name: true,
   xp: true,
   guestId: true,
-  user: { select: { handle: true } },
+  user: { select: { handle: true, publicProfile: true } },
 } satisfies Prisma.WeeklyXpSelect;
 
 const orderBy: Prisma.WeeklyXpOrderByWithRelationInput[] = [
@@ -90,7 +90,7 @@ export interface LeaderboardRow {
   id: string;
   name: string;
   xp: number;
-  /** Present for account users, linking to their public profile. */
+  /** Present for account users whose profile is public. */
   handle: string | null;
   /**
    * True only for the caller's own row. Rows deliberately carry no guest id:
@@ -193,7 +193,7 @@ export async function GET(request: Request) {
         // (or from any future bypass) can never surface a banned word.
         name: moderateName(row.name),
         xp: row.xp,
-        handle: row.user?.handle ?? null,
+        handle: row.user?.publicProfile ? row.user.handle : null,
         // Account rows are matched by handle and guest rows by the id the
         // caller proved — the same rule the browser used to apply locally, so
         // the rendering is unchanged. A signed-in caller is never marked on a

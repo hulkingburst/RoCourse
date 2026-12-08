@@ -98,7 +98,8 @@ are optional and exist purely to sync your progress across devices.
 - **Everyone starts free.** The whole course is playable with no account, and
   your progress is saved locally on your device.
 - **Sign in to sync.** Create a free account to carry your progress across
-  devices and join the weekly leaderboard.
+  devices. Accounts appear on the weekly leaderboard by default and can hide
+  themselves in Settings.
 - **Privacy by default.** Profiles are private unless you turn yours on, and
   your email is never shown publicly.
 - **Be seen.** Finish the course, then submit your game to the learner

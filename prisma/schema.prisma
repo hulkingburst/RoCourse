@@ -18,11 +18,11 @@ model User {
   avatar          String?
   title           String?
   status          String?
-  // Leaderboard participation is opt-in: true (the default) leaves the learner
-  // off the weekly board entirely — hidden from both views and not eligible for
-  // a weekly first place. Turning the setting on in Settings stores false.
-  // Guests opt in by naming themselves instead (see guest-store).
-  hideFromLeaderboard Boolean        @default(true)
+  // Leaderboard participation is opt-out: false (the default) shows the learner
+  // on the weekly board. Setting it to true hides them from both views and makes
+  // them ineligible for a weekly first place. Guests opt in by naming themselves
+  // instead (see guest-store).
+  hideFromLeaderboard Boolean        @default(false)
   // Privacy: when true the learner's /u/<handle> page is visible to anyone
   // with the link. Private by default — a new account is never published
   // automatically (see src/lib/users.ts).
