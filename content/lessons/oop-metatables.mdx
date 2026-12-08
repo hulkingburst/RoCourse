@@ -25,7 +25,7 @@ Every Roblox API you've used — `Instance.new`, `:Play()`, `:WaitForChild()` �
 A metatable is a table that changes how *another* table behaves. The most important operation is `__index` — it tells Lua what to do when you look up a key that doesn't exist:
 
 ```luau
-localDog = {}
+local Dog = {}
 setmetatable(Dog, { __index = Dog })
 ```
 

@@ -120,7 +120,7 @@ end)"
 
 ## Common mistakes
 
-- **Testing saves in Studio and thinking it's broken.** Saves don't persist in Studio — the store only fully works in a published place.
+- **Testing saves in Studio without enabling API access.** Saves fail silently until **Game Settings → Security → "Enable Studio Access to API Services"** is ticked; with it on, saves persist in Studio exactly as they do in a published place.
 - **Saving on PlayerAdded.** That saves the *starter* value before they've earned anything. Save on leave.
 - **Using the key as the saved value.** The *key* is UserId, the *value* is coins. Getting them backwards stores a number with a number for a key.
 - **Forgetting the nil check.** New player, no save → `GetAsync` gives nil. Default it with `or 0`.

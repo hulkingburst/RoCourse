@@ -7,9 +7,11 @@
  * seed. Rendering always goes through `getAvatarUrl`, so an invalid or unknown
  * id yields no avatar (the UI falls back to its standard no-avatar state)
  * instead of a broken or user-controlled image.
+ *
+ * Images are not hotlinked: `getAvatarUrl` returns a same-origin proxy URL and
+ * `/api/avatar` fetches the artwork server-side, so a visitor's browser never
+ * contacts DiceBear and their IP address is not handed to a third party.
  */
-
-const DICEBEAR_VERSION = "10.x";
 
 /** Every DiceBear style in the neutral family. */
 const NEUTRAL_STYLES = [
@@ -63,11 +65,11 @@ export function isValidAvatar(id: unknown): id is AvatarId {
 }
 
 /**
- * Resolves a stored option id to its DiceBear neutral image URL. Returns null
- * for unknown/malformed ids so callers render the no-avatar fallback.
+ * Resolves a stored option id to its same-origin proxy URL. Returns null for
+ * unknown/malformed ids so callers render the no-avatar fallback.
  */
 export function getAvatarUrl(id: unknown): string | null {
   if (!isValidAvatar(id)) return null;
   const [style, seed] = id.split(":");
-  return `https://api.dicebear.com/${DICEBEAR_VERSION}/${style}/svg?seed=${encodeURIComponent(seed)}`;
+  return `/api/avatar?style=${encodeURIComponent(style)}&seed=${encodeURIComponent(seed)}`;
 }

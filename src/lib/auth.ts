@@ -6,6 +6,7 @@ import {
   clearAttempts,
   clientIp,
   isRateLimited,
+  limiterIdentity,
   LOGIN_MAX_FAILURES,
   pruneAttempts,
   recordAttempt,
@@ -46,7 +47,9 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         if (!email || !password) return null;
 
         const normalized = email.trim().toLowerCase();
-        const key = `${normalized}|${clientIp(request)}`;
+        // The key is a pseudonym: neither the email nor the IP is stored in
+        // the attempt table (see src/lib/auth-limiter.ts).
+        const key = `login:${limiterIdentity("login", normalized, clientIp(request))}`;
 
         // Brute-force / credential-stuffing protection (per account + IP).
         if (await isRateLimited(key, LOGIN_MAX_FAILURES)) return null;

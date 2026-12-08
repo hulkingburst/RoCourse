@@ -87,15 +87,20 @@ Combine teams with leaderstats to track scores:
 
 ```luau
 Players.PlayerAdded:Connect(function(player)
-    player:GetPropertyChangedSignal("Team"):Connect(function()
-        local leaderstats = Instance.new("Folder")
-        leaderstats.Name = "leaderstats"
-        leaderstats.Parent = player
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
 
-        local score = Instance.new("IntValue")
-        score.Name = "Score"
-        score.Value = 0
-        score.Parent = leaderstats
+    local score = Instance.new("IntValue")
+    score.Name = "Score"
+    score.Value = 0
+    score.Parent = leaderstats
+
+    -- Runs on the first team assignment and on every switch after it. The
+    -- folder and the score above are built once, so a switch never duplicates
+    -- them or resets what the player has earned.
+    player:GetPropertyChangedSignal("Team"):Connect(function()
+        print(player.Name .. " joined " .. player.Team.Name)
     end)
 end)
 ```

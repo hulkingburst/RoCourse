@@ -12,6 +12,8 @@ export interface UsernameChangeInfo {
   avatar: string | null;
   /** True when the learner has opted out of the weekly leaderboard. */
   hideFromLeaderboard: boolean;
+  /** True when the learner has made their /u/<handle> page public. */
+  publicProfile: boolean;
 }
 
 /** Whether a username change is allowed given the user's last change date. */
@@ -40,6 +42,7 @@ export async function getUsernameChangeInfo(
       nameChangedAt: true,
       avatar: true,
       hideFromLeaderboard: true,
+      publicProfile: true,
     },
   });
   if (!user) return null;
@@ -50,5 +53,6 @@ export async function getUsernameChangeInfo(
     nextChangeAt,
     avatar: user.avatar,
     hideFromLeaderboard: user.hideFromLeaderboard,
+    publicProfile: user.publicProfile,
   };
 }

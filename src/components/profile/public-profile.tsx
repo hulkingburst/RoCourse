@@ -63,6 +63,14 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-6 py-10">
+      {!profile.isPublic ? (
+        <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">
+            {t("privateProfileTitle")}
+          </span>{" "}
+          {t("privateProfileNote")}
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-4">
         <Avatar
           seed={profile.avatar}

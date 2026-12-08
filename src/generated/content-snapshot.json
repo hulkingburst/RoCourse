@@ -194,7 +194,7 @@
         "debugging"
       ],
       "objectives": [
-        "[object Object]",
+        "Read an error message's three parts: script, line, problem",
         "Create an error on purpose and understand it",
         "Adopt the habit of checking Output first"
       ],
@@ -355,7 +355,7 @@
         "style"
       ],
       "objectives": [
-        "[object Object]",
+        "Apply the hard rules: no spaces, no leading digits, no reserved words",
         "Use camelCase for multi-word variable names",
         "Name variables after what they are"
       ],
@@ -1395,7 +1395,7 @@
         "layout"
       ],
       "objectives": [
-        "[object Object]",
+        "Read a UDim2 as two pairs: scale and offset",
         "Set an element's Size and Position",
         "Center an element with AnchorPoint"
       ],
@@ -3151,7 +3151,7 @@
       "objectives": [
         "Decode the structure of a Roblox error message",
         "Locate the failing line from a stack trace",
-        "[object Object]"
+        "Fix errors in order: read, locate, reason, fix, retest"
       ],
       "prerequisites": [
         "modules",
@@ -3245,7 +3245,7 @@
       ],
       "objectives": [
         "Measure before changing anything",
-        "[object Object]",
+        "Fix the three biggest beginner costs: parts, loops, and events",
         "Throttle non-critical loops with task.wait",
         "Clean up instances and disconnect listeners"
       ],
@@ -3318,7 +3318,7 @@
       ],
       "objectives": [
         "Explain what a memory leak is on Roblox — an instance or listener that should be gone but still has a reference",
-        "[object Object]",
+        "Spot the three classic leaks: created-never-destroyed, connections that stack, and lists that never let go",
         "Clean up behind respawns and player leaves",
         "Read the Stats memory number to confirm a leak is real before chasing it"
       ],
@@ -3353,7 +3353,7 @@
         "maintainability"
       ],
       "objectives": [
-        "[object Object]",
+        "Recognize the five smells: unclear names, magic values, deep nesting, giant functions, and repetition",
         "Explain what makes a refactor safe, and why one small step at a time is non-negotiable",
         "Rename and restructure to remove unclear names and magic values",
         "Flatten nested conditionals with guard clauses",
@@ -3496,7 +3496,7 @@
         "Choose which game to build as your capstone",
         "Assemble every system from the course into one complete game",
         "Organize the code with ModuleScripts",
-        "[object Object]"
+        "Playtest the full loop: earn, spend, save, reload, recover"
       ],
       "prerequisites": [
         "datastore-testing",
@@ -3573,7 +3573,7 @@
       "objectives": [
         "Explain why naming an identity is not owning it",
         "Require ownership proof only for an id that already has data to protect",
-        "[object Object]",
+        "Sketch the issue-and-prove flow: server-assigned id, signed token, token required on write",
         "Keep a bearer token out of URLs, logs, and anything a stranger can read"
       ],
       "prerequisites": [
@@ -3611,7 +3611,7 @@
       ],
       "objectives": [
         "Explain what a shield test proves that an audit cannot",
-        "[object Object]",
+        "Run four probes against a private test build: forged completion, forged identity, forged row, and leaked id",
         "Read each result as PASS or FAIL against a boundary you already mapped",
         "Turn a FAIL into one fix and re-run the probe"
       ],
@@ -3760,7 +3760,7 @@
       ],
       "objectives": [
         "Build a map of every trust boundary by inventorying your remotes",
-        "[object Object]",
+        "Judge each handler with the three-question audit: value, rules, pace",
         "Harden the two most common findings — unchecked arguments and client-owned prices",
         "Audit free-typed text before publishing"
       ],

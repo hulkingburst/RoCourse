@@ -83,6 +83,28 @@ function parseFrontmatter(raw: string): Record<string, unknown> {
   return splitFrontmatter(raw).data;
 }
 
+/**
+ * Renders one frontmatter objective as text.
+ *
+ * Objectives are normally strings, but YAML silently turns an unquoted
+ * `key: value` item into a mapping — `- Read the error: script, line` becomes
+ * `{ "Read the error": "script, line" }` — and `String()` on that renders
+ * `[object Object]` on every page that lists objectives. Mappings are spelled
+ * out as `key: value` here so a parser-level surprise stays readable instead of
+ * leaking a serializer artefact. The content itself should still quote those
+ * lines; `scripts/check-content.mjs` fails the build when it doesn't.
+ */
+function objectiveText(item: unknown): string {
+  if (typeof item === "string") return item;
+  if (Array.isArray(item)) return item.map(objectiveText).join(", ");
+  if (item !== null && typeof item === "object") {
+    return Object.entries(item as Record<string, unknown>)
+      .map(([key, value]) => `${key}: ${objectiveText(value)}`)
+      .join("; ");
+  }
+  return item === null || item === undefined ? "" : String(item);
+}
+
 function normalizeMeta(
   data: Record<string, unknown>,
   fileName: string
@@ -109,7 +131,9 @@ function normalizeMeta(
     difficulty: (data.difficulty as LessonMeta["difficulty"]) ?? "beginner",
     estimatedMinutes: Number(data.estimatedMinutes ?? 10),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    objectives: Array.isArray(data.objectives) ? data.objectives.map(String) : [],
+    objectives: Array.isArray(data.objectives)
+      ? data.objectives.map(objectiveText)
+      : [],
     prerequisites: Array.isArray(data.prerequisites)
       ? data.prerequisites.map(String)
       : [],

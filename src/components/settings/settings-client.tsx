@@ -2,8 +2,20 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useSession } from "next-auth/react";
-import { Download, Languages, Loader2, Palette, PenLine, Sparkles, Trophy, Upload, UserCircle2 } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
+import {
+  Download,
+  Globe2,
+  Languages,
+  Loader2,
+  Palette,
+  PenLine,
+  Sparkles,
+  Trash2,
+  Trophy,
+  Upload,
+  UserCircle2,
+} from "lucide-react";
 
 import { useRouter } from "@/i18n/navigation";
 import { ThemePicker } from "@/components/settings/theme-picker";
@@ -20,7 +32,9 @@ import {
 } from "@/lib/export";
 import {
   changeUsername,
+  deleteAccount,
   setLeaderboardHidden as saveLeaderboardHidden,
+  setPublicProfile as savePublicProfile,
   type ChangeUsernameResult,
 } from "@/lib/account-actions";
 import type { UsernameChangeInfo } from "@/lib/account";
@@ -85,6 +99,16 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
   const [leaderboardStatus, setLeaderboardStatus] = React.useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
+  // Profiles are private until this is switched on (the column defaults to
+  // false), so the initial state is the account's real stored choice.
+  const [publicProfile, setPublicProfile] = React.useState(account?.publicProfile ?? false);
+  const [profileStatus, setProfileStatus] = React.useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [deleteText, setDeleteText] = React.useState("");
+  const [deleting, setDeleting] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState<string | null>(null);
 
   const handleImportFile = React.useCallback(
     (file: File) => {
@@ -141,6 +165,39 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
       return;
     }
     setLeaderboardStatus("saved");
+  };
+
+  const handleProfileVisibility = async (visible: boolean) => {
+    const previous = publicProfile;
+    setPublicProfile(visible);
+    setProfileStatus("saving");
+    const result = await savePublicProfile(visible);
+    if (result.error) {
+      setPublicProfile(previous);
+      setProfileStatus("error");
+      return;
+    }
+    setProfileStatus("saved");
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteText.trim().toUpperCase() !== "DELETE") {
+      setDeleteError(t("deleteConfirmMismatch"));
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    const result = await deleteAccount(deleteText);
+    if (result.error) {
+      setDeleteError(t("deleteError"));
+      setDeleting(false);
+      return;
+    }
+    // The account (and its server-side data) is gone. Clear the session cookie
+    // so a JWT for a deleted user cannot keep acting as that account.
+    await signOut({ redirect: false });
+    router.replace("/");
+    router.refresh();
   };
 
   return (
@@ -227,6 +284,51 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
                 </div>
               </div>
             )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {account ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe2 className="h-5 w-5 text-primary" />
+              {t("publicProfileTitle")}
+            </CardTitle>
+            <CardDescription>{t("publicProfileHint")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <label
+              htmlFor="profile-visible"
+              className="flex cursor-pointer items-start gap-3"
+            >
+              <input
+                id="profile-visible"
+                type="checkbox"
+                checked={publicProfile}
+                disabled={profileStatus === "saving"}
+                onChange={(event) => handleProfileVisibility(event.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium">
+                  {t("publicProfileShowLabel")}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {t("publicProfileShowHint")}
+                </span>
+              </span>
+            </label>
+            {profileStatus === "saved" ? (
+              <p aria-live="polite" className="text-sm font-medium text-success">
+                {t("publicProfileSaved")}
+              </p>
+            ) : null}
+            {profileStatus === "error" ? (
+              <p aria-live="polite" className="text-sm font-medium text-destructive">
+                {t("publicProfileError")}
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       ) : null}
@@ -353,6 +455,76 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
           )}
         </CardContent>
       </Card>
+
+      {account ? (
+        <Card className="border-destructive/40">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+              <Trash2 className="h-5 w-5" />
+              {t("deleteTitle")}
+            </CardTitle>
+            <CardDescription>{t("deleteHint")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">{t("deleteDescription")}</p>
+            {!deleteOpen ? (
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  setDeleteOpen(true);
+                  setDeleteError(null);
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+                {t("deleteButton")}
+              </Button>
+            ) : (
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="delete-confirm">{t("deleteConfirmLabel")}</Label>
+                  <Input
+                    id="delete-confirm"
+                    value={deleteText}
+                    onChange={(event) => setDeleteText(event.target.value)}
+                    placeholder={t("deleteConfirmPlaceholder")}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                </div>
+                {deleteError ? (
+                  <p aria-live="polite" className="text-sm font-medium text-destructive">
+                    {deleteError}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={deleting || deleteText.trim().toUpperCase() !== "DELETE"}
+                    onClick={handleDeleteAccount}
+                  >
+                    {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    {t("deleteConfirmButton")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={deleting}
+                    onClick={() => {
+                      setDeleteOpen(false);
+                      setDeleteText("");
+                      setDeleteError(null);
+                    }}
+                  >
+                    {t("deleteCancel")}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="flex items-center gap-2 rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
         <Sparkles className="h-4 w-4 shrink-0" />

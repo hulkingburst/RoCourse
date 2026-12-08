@@ -81,7 +81,7 @@ export async function createAccount(
   if (!agree) {
     return {
       error:
-        "You must be at least 13 years old and agree to the Terms and Privacy Policy to create an account.",
+        "You must be at least 13 years old and agree to the Terms of Service and Privacy Policy to create an account."
     };
   }
 

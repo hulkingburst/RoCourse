@@ -34,7 +34,17 @@ export async function generateMetadata({
       template: t("metadataTitleTemplate"),
     },
     description,
-    keywords: ["Roblox", "Luau", "Lua", "Roblox Studio", "learn to code", "game development", "free course"],
+    // Descriptive only: nothing here should suggest an official or endorsed
+    // Roblox product. The footer carries the non-affiliation disclaimer.
+    keywords: [
+      "Luau",
+      "Lua",
+      "Roblox game development",
+      "learn to code",
+      "game development",
+      "free course",
+      "independent course",
+    ],
     // Explicit favicon: src/app/icon.png is the current brand mark. Browsers
     // cache /icon.png, so after a logo change a refresh-plus-hard-reload
     // (or a fresh cache) may be needed once — nothing else serves an icon.

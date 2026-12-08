@@ -26,7 +26,7 @@ Keep a table that maps players (or their userId) to the position of their latest
 
 ```luau
 local Players = game:GetService("Players")
-local checkpoints = {}  -- [player.UserId] = CFrame (from — profile)
+local checkpoints = {}  -- [player.UserId] = CFrame
 
 local function setCheckpoint(player, cframe)
     checkpoints[player.UserId] = cframe

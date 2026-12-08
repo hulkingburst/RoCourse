@@ -111,8 +111,9 @@ Patterns shine when you need to pull structured data out of messy text:
 
 ```luau
 local log = "User204 earned 75 coins"
-local user = string.match(log, "(%a+)(%d+)")  -- letters then digits
-print(user) -- User204
+local user, count = string.match(log, "(%a+)(%d+)")  -- letters then digits
+print(user)  -- User
+print(count) -- 204
 
 local coins = string.match(log, "(%d+) coins")
 print(coins) -- 75

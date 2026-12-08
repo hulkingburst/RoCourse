@@ -7,8 +7,9 @@ import { prohibitedNameReason } from "@/lib/profanity";
 /** Anonymous identity used to post guest XP to the weekly leaderboard. The id
  * is proposed by the device but only counts once the server has issued a signed
  * token for it (see `src/lib/guest-identity.ts`), and both are cached here so a
- * returning guest keeps the same row. Nothing about the device or visitor is
- * stored server-side beyond this id, the self-chosen name, and the claimed XP. */
+ * returning guest keeps the same row. Server-side, a guest leaves this id, the
+ * self-chosen name, the claimed XP, and short-lived rate-limit counters keyed
+ * by a one-way hash of the request IP (see the privacy policy). */
 
 function newGuestId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {

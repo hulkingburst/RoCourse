@@ -278,3 +278,88 @@ export async function setLeaderboardHidden(
 
   return { hidden: next };
 }
+
+export interface SetPublicProfileResult {
+  /** i18n key suffix under the `settings` namespace when the change fails. */
+  error?: "unauthorized";
+  publicProfile?: boolean;
+}
+
+/**
+ * Makes the signed-in learner's /u/<handle> page visible to everyone, or
+ * private again. The profile is private on every new account (the column
+ * defaults to false), so this is a deliberate opt-in and never an automatic
+ * publication. The route is dynamic and reads the column on every request, so
+ * the change takes effect immediately without a cache purge.
+ */
+export async function setPublicProfile(
+  visible: boolean
+): Promise<SetPublicProfileResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { error: "unauthorized" };
+  }
+
+  const next = visible === true;
+  const result = await prisma.user.updateMany({
+    where: { id: userId },
+    data: { publicProfile: next },
+  });
+  if (result.count === 0) {
+    return { error: "unauthorized" };
+  }
+
+  return { publicProfile: next };
+}
+
+export interface DeleteAccountResult {
+  /** i18n key suffix under the `settings` namespace when deletion fails. */
+  error?: "unauthorized" | "confirm";
+  deleted?: boolean;
+}
+
+/**
+ * Permanently deletes the signed-in learner's account and every row that
+ * belongs to it. The database relations all cascade from `User` (progress,
+ * completions, weekly rows, questions and answers, notifications, feedback
+ * tickets and follows), so one delete is enough — and the Neon data layer has
+ * no interactive transaction, so this stays a single statement. The typed
+ * confirmation is checked server-side as well as in the UI, so the action
+ * cannot be triggered by a stray request.
+ *
+ * The session cookie is cleared by the client after this resolves; a JWT for a
+ * deleted user would otherwise remain valid until it expired.
+ */
+export async function deleteAccount(
+  confirmation: string
+): Promise<DeleteAccountResult> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { error: "unauthorized" };
+  }
+  if (String(confirmation ?? "").trim().toUpperCase() !== "DELETE") {
+    return { error: "confirm" };
+  }
+
+  // Poll votes are keyed by "user:<id>" rather than a foreign key (guests vote
+  // too), so they do not cascade. Remove them first: a failure here leaves the
+  // account intact instead of orphaning data behind a deleted account.
+  await prisma.pollVote.deleteMany({ where: { voterKey: `user:${userId}` } });
+
+  const result = await prisma.user.deleteMany({ where: { id: userId } });
+  if (result.count === 0) {
+    return { error: "unauthorized" };
+  }
+
+  try {
+    // The board is cached for a minute; a deleted learner's rows are gone from
+    // the database, so expire the copy rather than leave a ghost for a minute.
+    revalidateTag("leaderboard", { expire: 0 });
+  } catch (error) {
+    console.error("Failed to revalidate the leaderboard cache", error);
+  }
+
+  return { deleted: true };
+}

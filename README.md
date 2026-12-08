@@ -16,8 +16,8 @@ activity type, and the full Luau playground work without an account. Accounts
 are optional and exist purely to sync your progress across devices.
 
 > Built with AI, reviewed by a human. The course is developed with AI
-> assistance to stay free and open — and every lesson, activity, and feature is
-> then reviewed and managed by a human before it ships.
+> assistance to stay free and source-available — and every lesson, activity,
+> and feature is then reviewed and managed by a human before it ships.
 
 ## Why you'll actually finish
 
@@ -50,8 +50,8 @@ are optional and exist purely to sync your progress across devices.
 - **XP and levels** — lessons, quizzes, daily challenges, and drills all earn
   XP, and a weekly leaderboard ranks the top earners (guests included).
 - **A Luau reference and a weekly XP leaderboard** — look anything up, or see
-  who earned the most XP this week. Signed-in learners can share a public
-  progress profile (never your email).
+  who earned the most XP this week. Signed-in learners can choose to make a
+  progress profile public (never your email).
 - **Inline glossary popovers** — hover any key term in a lesson (part,
   workspace, tween, event, …) for a one-line definition and a link to the
   lesson that teaches it.
@@ -98,11 +98,11 @@ are optional and exist purely to sync your progress across devices.
 - **Everyone starts free.** The whole course is playable with no account, and
   your progress is saved locally on your device.
 - **Sign in to sync.** Create a free account to carry your progress across
-  devices and appear on the public leaderboard and showcase.
-- **Privacy by default.** Public profiles are opt-in, and your email is never
-  shown publicly.
-- **Be seen.** Finish the course and you're added to the learner showcase —
-  nothing to sign up for beyond your free account.
+  devices and join the weekly leaderboard.
+- **Privacy by default.** Profiles are private unless you turn yours on, and
+  your email is never shown publicly.
+- **Be seen.** Finish the course, then submit your game to the learner
+  showcase — every submission is reviewed by a person before it appears.
 - **Get help.** A community library of Roblox/Luau assets on the resources page
   is hand-vetted and added to only after a human review.
 
@@ -122,3 +122,11 @@ run it, and learn from it for any noncommercial purpose. What the license
 protects is the work itself — you may **not** redistribute the code or build
 derivative versions of it (including the course content) as your own, and
 commercial use requires permission. It's open eyes, not open season.
+
+The licence covers the source code and course content. Your use of the hosted
+site is governed separately by the [Terms of Service](/terms), and the
+third-party notices for bundled dependencies are in [NOTICE](./NOTICE).
+
+RoCourse is an independent educational project. It is not affiliated with,
+endorsed by, or sponsored by Roblox Corporation. Roblox, Roblox Studio and Luau
+are properties of Roblox Corporation; Luau is used under its MIT licence.

@@ -177,19 +177,19 @@ local preview = heart:Clone()
 preview.Parent = viewport
 
 game:GetService("RunService").Heartbeat:Connect(function(deltaTime)
-    preview:SetPrimaryPartCFrame(preview:GetPivot() * CFrame.Angles(0, deltaTime, 0))
+    preview:PivotTo(preview:GetPivot() * CFrame.Angles(0, deltaTime, 0))
 end)
 ```
 
-`SetPrimaryPartCFrame` positions the model's primary part — rotating it by the small per-frame `deltaTime` angle gives a smooth, constant spin no matter the frame rate. Rotating the model (not the camera) keeps the lighting and framing consistent.
+`PivotTo` moves the model's pivot — rotating it by the small per-frame `deltaTime` angle gives a smooth, constant spin no matter the frame rate. Rotating the model (not the camera) keeps the lighting and framing consistent.
 
 <Note>
-`GetPivot()` returns the model's current position and rotation; multiplying by `CFrame.Angles(0, deltaTime, 0)` adds a tiny yaw each frame. Swap the middle value for a different rotation axis, or remove this entirely for a static preview.
+`GetPivot()` returns the model's current pivot (position and rotation); multiplying by `CFrame.Angles(0, deltaTime, 0)` adds a tiny yaw each frame. Swap the middle value for a different rotation axis, or remove this entirely for a static preview.
 </Note>
 
 <WriteCode
-  instruction="Each frame, spin a preview model around the vertical axis by deltaTime. Write the SetPrimaryPartCFrame line."
-  answer={["preview:SetPrimaryPartCFrame(preview:GetPivot() * CFrame.Angles(0, deltaTime, 0))"]}
+  instruction="Each frame, spin a preview model around the vertical axis by deltaTime. Write the PivotTo line."
+  answer={["preview:PivotTo(preview:GetPivot() * CFrame.Angles(0, deltaTime, 0))"]}
   starterCode="game:GetService(&quot;RunService&quot;).Heartbeat:Connect(function(deltaTime)\n    -- rotate the preview around Y by deltaTime\nend)"
   explanation="GetPivot() gives the current pose; multiply by CFrame.Angles(0, deltaTime, 0) to add a small yaw each frame."
 />
@@ -228,7 +228,7 @@ local center = preview:GetBoundingBox().Position
 camera.CFrame = CFrame.lookAt(center + Vector3.new(3, 1.5, 4), center)
 
 game:GetService("RunService").Heartbeat:Connect(function(dt)
-    preview:SetPrimaryPartCFrame(preview:GetPivot() * CFrame.Angles(0, dt, 0))
+    preview:PivotTo(preview:GetPivot() * CFrame.Angles(0, dt, 0))
 end)
 ```
 

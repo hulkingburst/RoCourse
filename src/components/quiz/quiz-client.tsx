@@ -180,7 +180,7 @@ export function QuizClient() {
           {t("result", { correct: correctCount, total })}
         </h2>
         <p className="mt-1 text-center text-sm text-muted-foreground">
-          {percent}% Â· {t(messageKey)}
+          {percent}% · {t(messageKey)}
         </p>
         <div className="mt-6 flex justify-center">
           <Button variant="outline" onClick={startQuiz}>

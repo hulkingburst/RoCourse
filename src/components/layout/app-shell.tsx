@@ -131,6 +131,12 @@ export function AppShell({
                 {t("terms")}
               </Link>
               <Link
+                href="/terms#dmca"
+                className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("takedown")}
+              </Link>
+              <Link
                 href="/faq"
                 className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
@@ -164,6 +170,9 @@ export function AppShell({
                 {t("donate")}
               </a>
             </div>
+            <p className="w-full pt-1 text-center text-[11px] leading-snug text-muted-foreground/80">
+              {t("disclaimer")}
+            </p>
           </div>
         </footer>
       </div>

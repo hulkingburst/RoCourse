@@ -22,6 +22,10 @@ model User {
   // rows are hidden from both views and they are not eligible for a weekly
   // first place. Guests opt in by naming themselves instead (see guest-store).
   hideFromLeaderboard Boolean        @default(false)
+  // Privacy: when true the learner's /u/<handle> page is visible to anyone
+  // with the link. Private by default — a new account is never published
+  // automatically (see src/lib/users.ts).
+  publicProfile   Boolean            @default(false)
   passwordHash    String
   createdAt       DateTime           @default(now())
   progress        ProgressProfile?

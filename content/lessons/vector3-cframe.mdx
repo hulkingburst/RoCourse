@@ -118,8 +118,8 @@ You can also rotate by angle: `CFrame.Angles(0, math.rad(90), 0)` rotates 90 deg
 The real win: CFrame lets you place *and* orient something in one assignment. This is how moving platforms, camera rigs, and tool welds work:
 
 ```luau
--- Put a part at (0, 10, 0) facing toward the origin
-part.CFrame = CFrame.new(0, 10, 0, CFrame.new(0, 10, 0).LookVector)
+-- Put a part above the origin, tilted to face straight down
+part.CFrame = CFrame.new(0, 10, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
 ```
 
 Or simpler — use `CFrame.lookAt`:

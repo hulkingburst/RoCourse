@@ -31,6 +31,8 @@ export interface PublicCompletion {
 
 /** Full public view of one user, served from a public route. */
 export interface PublicProfile {
+  /** True when the learner has made the page visible to anyone. */
+  isPublic: boolean;
   handle: string;
   name: string;
   /** Curated avatar seed, or null when no profile picture is set. */
@@ -160,13 +162,39 @@ export async function ensureHandle(userId: string): Promise<string | null> {
   return handle;
 }
 
-/** Public profile for the /u/[handle] route. Returns null when unknown. */
-export async function getPublicProfile(handle: string): Promise<PublicProfile | null> {
+/**
+ * Public profile for the /u/[handle] route. Returns null when the handle is
+ * unknown OR when the learner has not made their profile public. A signed-in
+ * owner may always preview their own page (`viewerId`), which keeps the
+ * account-menu link useful while the page stays invisible to everyone else.
+ */
+export type ProfileVisibility = "public" | "private" | "missing";
+
+/** Whether a handle resolves to a public profile, a private one, or nobody.
+ * Used only to choose the right page (and metadata) for a non-owner visitor, so
+ * a private profile can say so plainly instead of returning a bare 404 from
+ * every leaderboard, question or certificate link. */
+export async function getProfileVisibility(
+  handle: string
+): Promise<ProfileVisibility> {
+  const user = await prisma.user.findUnique({
+    where: { handle },
+    select: { publicProfile: true },
+  });
+  if (!user) return "missing";
+  return user.publicProfile ? "public" : "private";
+}
+
+export async function getPublicProfile(
+  handle: string,
+  viewerId?: string | null
+): Promise<PublicProfile | null> {
   const user = await prisma.user.findUnique({
     where: { handle },
     select: {
       id: true,
       handle: true,
+      publicProfile: true,
       name: true,
       avatar: true,
       title: true,
@@ -181,6 +209,9 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
     },
   });
   if (!user) return null;
+  // Private by default: only the owner can open the page until the setting is
+  // turned on. Handles are guessable, so this is the gate, not the URL.
+  if (!user.publicProfile && user.id !== viewerId) return null;
 
   const totalLessons = countLessons();
 
@@ -192,6 +223,7 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
   badgeStats.feedbackResolved = await getFeedbackResolvedCount(user.id);
 
   return {
+    isPublic: user.publicProfile,
     handle: user.handle ?? handle,
     name: moderateName(user.name),
     avatar: user.avatar,

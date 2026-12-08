@@ -62,7 +62,9 @@
     "questions": "Preguntas",
     "contact": "Contacto",
     "donate": "Donar",
-    "donateAria": "Donar para apoyar a RoCourse"
+    "donateAria": "Donar para apoyar a RoCourse",
+    "disclaimer": "RoCourse es un proyecto educativo independiente. No está afiliado, respaldado ni patrocinado por Roblox Corporation.",
+    "takedown": "Retirada de contenido"
   },
   "activity": {
     "correct": "Correcto",
@@ -143,7 +145,7 @@
     "passwordPlaceholderShort": "Tu contraseña",
     "confirmPassword": "Confirmar contraseña",
     "confirmPasswordPlaceholder": "Repite tu contraseña",
-    "agreeText": "Tengo al menos 13 años y acepto los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
+    "agreeText": "Tengo al menos 13 años y acepto los <terms>Términos del servicio</terms> y la <privacy>Política de privacidad</privacy>.",
     "creating": "Creando…",
     "signingIn": "Iniciando sesión…",
     "invalidCredentials": "Correo o contraseña no válidos.",
@@ -332,7 +334,9 @@
     "statusBadWord": "Ese estado no está permitido. Prueba con otro.",
     "statusEmail": "Los estados no pueden contener direcciones de correo.",
     "statusSite": "Los estados no pueden contener enlaces.",
-    "statusError": "No se pudo guardar tu estado. Inténtalo de nuevo."
+    "statusError": "No se pudo guardar tu estado. Inténtalo de nuevo.",
+    "privateProfileTitle": "Tu perfil es privado",
+    "privateProfileNote": "Solo tú puedes ver esta página. Activa «Hacer público mi perfil» en Ajustes para compartirla."
   },
   "badges": {
     "title": "Logros",
@@ -2125,7 +2129,23 @@
     "leaderboardShowHint": "Si lo desactivas, tu nombre y tu XP se ocultan en las tablas general y de amigos, y no podrás terminar una semana en primer lugar.",
     "leaderboardSaved": "Ajuste de clasificación guardado.",
     "leaderboardError": "No se pudo guardar. Inténtalo de nuevo.",
-    "comingSoon": "Próximamente llegarán más ajustes."
+    "comingSoon": "Próximamente llegarán más ajustes.",
+    "publicProfileTitle": "Perfil público",
+    "publicProfileHint": "Elige si otras personas pueden abrir tu página de perfil.",
+    "publicProfileShowLabel": "Hacer público mi perfil",
+    "publicProfileShowHint": "Cualquiera con el enlace podrá ver tu nombre, avatar, estado, nivel y progreso en las lecciones; nunca tu correo. La página queda fuera de los buscadores en cualquier caso.",
+    "publicProfileSaved": "Visibilidad del perfil guardada.",
+    "publicProfileError": "No se pudo guardar. Inténtalo de nuevo.",
+    "deleteTitle": "Eliminar cuenta",
+    "deleteHint": "Elimina tu cuenta y los datos que guardamos para ella.",
+    "deleteDescription": "Esto elimina de forma permanente tu cuenta, el progreso sincronizado, las entradas de la clasificación, las preguntas y respuestas, y las notificaciones. No se puede deshacer. El progreso guardado en este navegador permanece en tu dispositivo.",
+    "deleteButton": "Eliminar mi cuenta",
+    "deleteConfirmLabel": "Escribe DELETE para confirmar",
+    "deleteConfirmPlaceholder": "DELETE",
+    "deleteConfirmButton": "Eliminar definitivamente",
+    "deleteCancel": "Cancelar",
+    "deleteError": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
+    "deleteConfirmMismatch": "Escribe DELETE exactamente para confirmar."
   },
   "review": {
     "title": "Revisar fallos",
@@ -2141,7 +2161,9 @@
   "userProfile": {
     "notFoundTitle": "Estudiante no encontrado",
     "progressTitle": "Progreso de {name}",
-    "progressDescription": "{name} ha completado {completed} de {total} lecciones en RoCourse."
+    "progressDescription": "{name} ha completado {completed} de {total} lecciones en RoCourse.",
+    "privateTitle": "Este perfil es privado",
+    "privateBody": "La persona que tiene esta página no ha hecho público su perfil. Su nombre y su progreso siguen siendo privados."
   },
   "privacy": {
     "metadataTitle": "Política de privacidad",

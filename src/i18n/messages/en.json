@@ -62,7 +62,9 @@
     "questions": "Questions",
     "contact": "Contact",
     "donate": "Donate",
-    "donateAria": "Donate to support RoCourse"
+    "donateAria": "Donate to support RoCourse",
+    "disclaimer": "RoCourse is an independent educational project. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation.",
+    "takedown": "Takedown"
   },
   "activity": {
     "correct": "Correct",
@@ -143,7 +145,7 @@
     "passwordPlaceholderShort": "Your password",
     "confirmPassword": "Confirm password",
     "confirmPasswordPlaceholder": "Repeat your password",
-    "agreeText": "I'm at least 13 years old and agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "agreeText": "I am at least 13 years old and agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy>.",
     "creating": "Creating…",
     "signingIn": "Signing in…",
     "invalidCredentials": "Invalid email or password.",
@@ -332,7 +334,9 @@
     "statusBadWord": "That status isn't allowed. Try something else.",
     "statusEmail": "Statuses can't contain email addresses.",
     "statusSite": "Statuses can't contain links.",
-    "statusError": "Couldn't save your status. Please try again."
+    "statusError": "Couldn't save your status. Please try again.",
+    "privateProfileTitle": "Your profile is private",
+    "privateProfileNote": "Only you can see this page. Turn on “Make my profile page public” in Settings to share it."
   },
   "badges": {
     "title": "Achievements",
@@ -2125,7 +2129,23 @@
     "leaderboardShowHint": "When this is off, your name and XP are hidden from the everyone and friends boards, and you can't finish a week in first place.",
     "leaderboardSaved": "Leaderboard setting saved.",
     "leaderboardError": "Couldn't save that. Try again.",
-    "comingSoon": "More settings are coming soon."
+    "comingSoon": "More settings are coming soon.",
+    "publicProfileTitle": "Public profile",
+    "publicProfileHint": "Choose whether other people can open your profile page.",
+    "publicProfileShowLabel": "Make my profile page public",
+    "publicProfileShowHint": "Anyone with the link can see your name, avatar, status, level and lesson progress — never your email. The page stays out of search engines either way.",
+    "publicProfileSaved": "Profile visibility saved.",
+    "publicProfileError": "Couldn't save that. Try again.",
+    "deleteTitle": "Delete account",
+    "deleteHint": "Remove your account and the data we store for it.",
+    "deleteDescription": "This permanently deletes your account, synced progress, leaderboard entries, questions and answers, and notifications. It cannot be undone. Progress saved in this browser stays on your device.",
+    "deleteButton": "Delete my account",
+    "deleteConfirmLabel": "Type DELETE to confirm",
+    "deleteConfirmPlaceholder": "DELETE",
+    "deleteConfirmButton": "Permanently delete",
+    "deleteCancel": "Cancel",
+    "deleteError": "Couldn't delete your account. Try again.",
+    "deleteConfirmMismatch": "Type DELETE exactly to confirm."
   },
   "review": {
     "title": "Review missed",
@@ -2141,7 +2161,9 @@
   "userProfile": {
     "notFoundTitle": "Learner not found",
     "progressTitle": "{name}'s progress",
-    "progressDescription": "{name} has completed {completed} of {total} lessons on RoCourse."
+    "progressDescription": "{name} has completed {completed} of {total} lessons on RoCourse.",
+    "privateTitle": "This profile is private",
+    "privateBody": "The learner who owns this page has not made their profile public. Their name and progress stay private."
   },
   "privacy": {
     "metadataTitle": "Privacy Policy",
