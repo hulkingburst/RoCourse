@@ -79,14 +79,10 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          `The data controller is the operator of RoCourse. You can reach the controller at ${EMAIL_LINK}.`,
-          `El responsable del tratamiento es el operador de RoCourse. Puedes contactar con él en ${EMAIL_LINK}.`
+          `The data controller is RoCourse, operated by an individual in the United States. You can reach the controller at ${EMAIL_LINK}.`,
+          `El responsable del tratamiento es RoCourse, operado por una persona individual en Estados Unidos. Puedes contactar con el responsable en ${EMAIL_LINK}.`
         ),
       },
-      // TODO(owner): add the controller's legal name and registered postal
-      // address here (and confirm the jurisdiction) before relying on this
-      // policy for a formal GDPR Article 13 notice. The paragraph above names
-      // the operator by role only because no entity/address has been supplied.
       {
         kind: "p",
         text: s(
@@ -367,14 +363,10 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Some of these providers process data in the United States and other countries outside your own. Where the law requires it, we rely on appropriate safeguards for those transfers, such as the Standard Contractual Clauses in the providers' data-processing terms.",
-          "Algunos de estos proveedores tratan datos en Estados Unidos y en otros países fuera del tuyo. Cuando la ley lo exige, nos apoyamos en garantías adecuadas para esas transferencias, como las Cláusulas Contractuales Tipo de los términos de tratamiento de datos de los proveedores."
+          "RoCourse is hosted in North America. No region override is configured for the deployment, so Vercel serves the site from its default United States region, and our database is hosted in North America. Some of the other providers listed above may process data in the United States and in other countries outside your own. Where the law requires it, we rely on appropriate safeguards for those transfers, such as the Standard Contractual Clauses in the providers' data-processing terms.",
+          "RoCourse se aloja en Norteamérica. El despliegue no tiene configurada ninguna región específica, por lo que Vercel sirve el sitio desde su región predeterminada de Estados Unidos, y nuestra base de datos está alojada en Norteamérica. Algunos de los demás proveedores indicados arriba pueden tratar datos en Estados Unidos y en otros países fuera del tuyo. Cuando la ley lo exige, nos apoyamos en garantías adecuadas para esas transferencias, como las Cláusulas Contractuales Tipo de los términos de tratamiento de datos de los proveedores."
         ),
       },
-      // TODO(owner): confirm each processor's DPA/SCC coverage, the database
-      // region and the hosting region, then make this paragraph specific (e.g.
-      // "hosted in the EU") if the owner wants a stronger statement. Never
-      // claim a region that the configured deployment does not actually use.
       {
         kind: "p",
         text: s(
@@ -546,13 +538,10 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "If a breach affects your personal data, we will notify you and, where the GDPR applies, the competent supervisory authority without undue delay and within 72 hours of learning about it, explaining what happened and what we are doing about it.",
-          "Si una brecha afecta a tus datos personales, te lo notificaremos y, cuando se aplique el RGPD, avisaremos a la autoridad de control competente sin dilación indebida y en un plazo de 72 horas desde que la conozcamos, explicando qué ocurrió y qué estamos haciendo."
+          "If a breach affects your personal data, we will notify you and, where the GDPR applies, the competent supervisory authority without undue delay and within 72 hours of learning about it, explaining what happened and what we are doing about it. Our internal target for completing those notifications is also 72 hours.",
+          "Si una brecha afecta a tus datos personales, te lo notificaremos y, cuando se aplique el RGPD, avisaremos a la autoridad de control competente sin dilación indebida y en un plazo de 72 horas desde que la conozcamos, explicando qué ocurrió y qué estamos haciendo. Nuestro objetivo interno para completar esas notificaciones también es de 72 horas."
         ),
       },
-      // TODO(owner): if the owner wants a tighter internal target than the
-      // legal 72 hours (for example notifying affected users within 48 hours),
-      // state it here. Do not add a number the owner has not chosen.
 
       {
         kind: "h2",
@@ -798,11 +787,9 @@ function buildTerms(locale: LegalLocale): LegalDoc {
           "Este es nuestro canal de retirada por derechos de autor. Para otras reclamaciones (privacidad, abuso, suplantación), escribe a la misma dirección con un asunto claro."
         ),
       },
-      // TODO(owner): register a designated agent with the US Copyright Office
-      // (currently a $6 fee, renewed every 3 years) and add the agent's name,
-      // address and phone number here. The email route above is a real channel,
-      // but the section 512 safe harbour is only fully available with a
-      // registered agent. Do not claim registration until it is done.
+      // TODO(owner): registering a designated agent with the US Copyright Office
+      // (legal name and address required; $6, every 3 years) is what makes the
+      // section 512 safe harbour available.
 
       { kind: "h2", text: s("Certificate", "Certificado") },
       {
@@ -886,8 +873,8 @@ function buildTerms(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "These terms are governed by the laws of the country in which the operator of RoCourse is established, without regard to conflict-of-law rules. The courts of that country have non-exclusive jurisdiction, except that you may bring a claim in the courts of your own country where consumer law gives you that right.",
-          "Estos términos se rigen por las leyes del país en el que está establecido el operador de RoCourse, sin atender a las normas de conflicto de leyes. Los tribunales de ese país tienen jurisdicción no exclusiva, salvo que la ley de consumo te permita reclamar ante los tribunales de tu propio país."
+          "These terms are governed by the laws of the United States and the State of TODO(owner: state), without regard to conflict-of-law rules. The courts of that State have non-exclusive jurisdiction, except that you may bring a claim in the courts of your own country where consumer law gives you that right.",
+          "Estos términos se rigen por las leyes de Estados Unidos y del Estado de TODO(owner: state), sin atender a las normas de conflicto de leyes. Los tribunales de ese Estado tienen jurisdicción no exclusiva, salvo que la ley de consumo te permita reclamar ante los tribunales de tu propio país."
         ),
       },
       {
@@ -897,10 +884,6 @@ function buildTerms(locale: LegalLocale): LegalDoc {
           "Antes de iniciar una reclamación formal, escríbenos y danos 30 días para intentar resolver el asunto de forma amistosa."
         ),
       },
-      // TODO(owner): name the operator's country/jurisdiction (and the legal
-      // entity, if one exists). The paragraphs above are deliberately written
-      // to work without inventing a jurisdiction; once the owner supplies it,
-      // state it explicitly here.
 
       { kind: "h2", text: s("Changes to these terms", "Cambios en estos términos") },
       {
