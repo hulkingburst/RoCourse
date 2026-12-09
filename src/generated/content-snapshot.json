@@ -1182,7 +1182,6 @@
         "Send updates from the server with FireClient / FireAllClients"
       ],
       "prerequisites": [
-        "data-security",
         "events"
       ],
       "keywords": [
@@ -1219,8 +1218,7 @@
         "Guard free-typed text with whitelist patterns from the string patterns lesson"
       ],
       "prerequisites": [
-        "server-authority",
-        "rate-limiting",
+        "remotes",
         "string-patterns"
       ],
       "keywords": [
@@ -1294,8 +1292,7 @@
       ],
       "prerequisites": [
         "save-loop",
-        "player-added",
-        "server-authority"
+        "player-added"
       ],
       "keywords": [
         "funnel",
@@ -1538,7 +1535,6 @@
         "Reflect server state in the UI"
       ],
       "prerequisites": [
-        "upgrades",
         "gui-styling"
       ],
       "keywords": [
@@ -1824,7 +1820,6 @@
         "Track and compare team scores"
       ],
       "prerequisites": [
-        "players",
         "leaderstats"
       ],
       "keywords": [
@@ -1981,254 +1976,11 @@
       "activityCount": 4
     },
     {
-      "slug": "health-damage",
-      "title": "Health and damage — keeping score",
-      "description": "Build a fall-damage system, a reusable damage function, and a health bar that updates in real time.",
-      "sectionId": "gameplay",
-      "order": 11,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 6,
-      "tags": [
-        "health",
-        "damage",
-        "fall-damage",
-        "humanoid",
-        "respawn"
-      ],
-      "objectives": [
-        "Detect when a character hits the ground hard enough to take damage",
-        "Write a reusable damage function that runs on the server",
-        "Build a BillboardGui health bar above the character's head",
-        "Handle death and respawn cleanly"
-      ],
-      "prerequisites": [
-        "characters"
-      ],
-      "keywords": [
-        "health",
-        "damage",
-        "fall damage",
-        "humanoid",
-        "died",
-        "respawn",
-        "billboardgui",
-        "health bar"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 4
-    },
-    {
-      "slug": "melee-combat",
-      "title": "Melee combat — click-to-hit with a cooldown",
-      "description": "Build a close-range attack that uses raycasting to detect what you hit, applies damage through the server, and pauses between swings.",
-      "sectionId": "gameplay",
-      "order": 12,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 6,
-      "tags": [
-        "combat",
-        "melee",
-        "raycast",
-        "cooldown",
-        "click",
-        "hit"
-      ],
-      "objectives": [
-        "Fire a raycast from the camera to detect what the player clicked on",
-        "Apply damage on the server through a RemoteEvent",
-        "Add a cooldown so attacks can't be spammed",
-        "Distinguish between hitting a character and hitting a wall"
-      ],
-      "prerequisites": [
-        "health-damage",
-        "raycasting",
-        "remotes"
-      ],
-      "keywords": [
-        "melee",
-        "combat",
-        "raycast",
-        "raycastparams",
-        "cooldown",
-        "remotes",
-        "click",
-        "hit",
-        "attack"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 3
-    },
-    {
-      "slug": "inventory-hotbar",
-      "title": "Inventory and hotbar — collect, store, equip",
-      "description": "Build a slot-based hotbar UI, pick up items from the world, and equip them with a click.",
-      "sectionId": "gameplay",
-      "order": 13,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 7,
-      "tags": [
-        "inventory",
-        "hotbar",
-        "slots",
-        "pickup",
-        "equip",
-        "gui"
-      ],
-      "objectives": [
-        "Store item data in a simple table on the client",
-        "Build a hotbar UI with clickable slots",
-        "Detect when a player touches a pickup and adds it to their inventory",
-        "Equip an item by clicking a hotbar slot"
-      ],
-      "prerequisites": [
-        "characters",
-        "guis"
-      ],
-      "keywords": [
-        "inventory",
-        "hotbar",
-        "slots",
-        "pickup",
-        "equip",
-        "screengui",
-        "frame",
-        "click",
-        "item",
-        "collect"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 3
-    },
-    {
-      "slug": "checkpoints",
-      "title": "Checkpoints — respawn where you left off",
-      "description": "Place checkpoint Parts that remember a player's position, then spawn them back there instead of at the start.",
-      "sectionId": "gameplay",
-      "order": 14,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 6,
-      "tags": [
-        "checkpoints",
-        "respawn",
-        "spawn",
-        "position",
-        "progress",
-        "cframes"
-      ],
-      "objectives": [
-        "Store a player's last checkpoint position in a table",
-        "Detect when a player touches a checkpoint and update their spawn point",
-        "Set a player's spawn location on respawn",
-        "Handle the first spawn before any checkpoint is reached"
-      ],
-      "prerequisites": [
-        "characters",
-        "health-damage"
-      ],
-      "keywords": [
-        "checkpoint",
-        "respawn",
-        "spawn",
-        "position",
-        "cframes",
-        "touched",
-        "loadcharacter",
-        "spawnlocation"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 3
-    },
-    {
-      "slug": "vehicles",
-      "title": "Vehicles — drive a welded model",
-      "description": "Move a multi-part vehicle forward with the keyboard by updating the model's CFrame, and steer by rotating it.",
-      "sectionId": "gameplay",
-      "order": 15,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 7,
-      "tags": [
-        "vehicles",
-        "movement",
-        "cframes",
-        "input",
-        "driving",
-        "physics"
-      ],
-      "objectives": [
-        "Tie parts together so the whole model moves as one unit",
-        "Read keyboard input to accelerate and steer a vehicle",
-        "Move the vehicle using CFrame math instead of sliding individual parts",
-        "Keep movement stable across frame rate using delta time"
-      ],
-      "prerequisites": [
-        "vector3-cframe",
-        "user-input-service"
-      ],
-      "keywords": [
-        "vehicle",
-        "car",
-        "move",
-        "drive",
-        "cframes",
-        "wasd",
-        "steering",
-        "delta",
-        "speed",
-        "assembly"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 3
-    },
-    {
-      "slug": "teleporting",
-      "title": "Teleporting — jump between zones and places",
-      "description": "Move a player to another part of a map or into an entirely different place with TeleportService.",
-      "sectionId": "gameplay",
-      "order": 16,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 6,
-      "tags": [
-        "teleport",
-        "teleportservice",
-        "zones",
-        "places",
-        "travel",
-        "respawn"
-      ],
-      "objectives": [
-        "Teleport a player around the current map with TeleportService",
-        "Teleport a player into a different Place in the same experience",
-        "Read the incoming place on the destination server",
-        "Carry a little data along with the teleport"
-      ],
-      "prerequisites": [
-        "players",
-        "remotes"
-      ],
-      "keywords": [
-        "teleport",
-        "teleportservice",
-        "teleportasync",
-        "place",
-        "zone",
-        "travel",
-        "playeradded"
-      ],
-      "sectionTitle": "Game Systems",
-      "sectionOrder": 4,
-      "activityCount": 3
-    },
-    {
       "slug": "quest-systems",
       "title": "Quest Systems — design reusable objectives, progress tracking, and rewards",
       "description": "Design reusable objectives, progress tracking, and rewards with one engine — quests as data, a single progress funnel, and server-paid rewards.",
       "sectionId": "gameplay",
-      "order": 17,
+      "order": 11,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -2320,7 +2072,7 @@
         "Convert between CFrame and position with CFrame.new"
       ],
       "prerequisites": [
-        "recap-objects"
+        "workspace-parts"
       ],
       "keywords": [
         "vector3",
@@ -2932,6 +2684,249 @@
       "activityCount": 3
     },
     {
+      "slug": "health-damage",
+      "title": "Health and damage — keeping score",
+      "description": "Build a fall-damage system, a reusable damage function, and a health bar that updates in real time.",
+      "sectionId": "objects",
+      "order": 20,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "health",
+        "damage",
+        "fall-damage",
+        "humanoid",
+        "respawn"
+      ],
+      "objectives": [
+        "Detect when a character hits the ground hard enough to take damage",
+        "Write a reusable damage function that runs on the server",
+        "Build a BillboardGui health bar above the character's head",
+        "Handle death and respawn cleanly"
+      ],
+      "prerequisites": [
+        "characters"
+      ],
+      "keywords": [
+        "health",
+        "damage",
+        "fall damage",
+        "humanoid",
+        "died",
+        "respawn",
+        "billboardgui",
+        "health bar"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 4
+    },
+    {
+      "slug": "melee-combat",
+      "title": "Melee combat — click-to-hit with a cooldown",
+      "description": "Build a close-range attack that uses raycasting to detect what you hit, applies damage through the server, and pauses between swings.",
+      "sectionId": "objects",
+      "order": 21,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "combat",
+        "melee",
+        "raycast",
+        "cooldown",
+        "click",
+        "hit"
+      ],
+      "objectives": [
+        "Fire a raycast from the camera to detect what the player clicked on",
+        "Apply damage on the server through a RemoteEvent",
+        "Add a cooldown so attacks can't be spammed",
+        "Distinguish between hitting a character and hitting a wall"
+      ],
+      "prerequisites": [
+        "health-damage",
+        "raycasting",
+        "remotes"
+      ],
+      "keywords": [
+        "melee",
+        "combat",
+        "raycast",
+        "raycastparams",
+        "cooldown",
+        "remotes",
+        "click",
+        "hit",
+        "attack"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 3
+    },
+    {
+      "slug": "inventory-hotbar",
+      "title": "Inventory and hotbar — collect, store, equip",
+      "description": "Build a slot-based hotbar UI, pick up items from the world, and equip them with a click.",
+      "sectionId": "objects",
+      "order": 22,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "tags": [
+        "inventory",
+        "hotbar",
+        "slots",
+        "pickup",
+        "equip",
+        "gui"
+      ],
+      "objectives": [
+        "Store item data in a simple table on the client",
+        "Build a hotbar UI with clickable slots",
+        "Detect when a player touches a pickup and adds it to their inventory",
+        "Equip an item by clicking a hotbar slot"
+      ],
+      "prerequisites": [
+        "characters",
+        "guis"
+      ],
+      "keywords": [
+        "inventory",
+        "hotbar",
+        "slots",
+        "pickup",
+        "equip",
+        "screengui",
+        "frame",
+        "click",
+        "item",
+        "collect"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 3
+    },
+    {
+      "slug": "checkpoints",
+      "title": "Checkpoints — respawn where you left off",
+      "description": "Place checkpoint Parts that remember a player's position, then spawn them back there instead of at the start.",
+      "sectionId": "objects",
+      "order": 23,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "checkpoints",
+        "respawn",
+        "spawn",
+        "position",
+        "progress",
+        "cframes"
+      ],
+      "objectives": [
+        "Store a player's last checkpoint position in a table",
+        "Detect when a player touches a checkpoint and update their spawn point",
+        "Set a player's spawn location on respawn",
+        "Handle the first spawn before any checkpoint is reached"
+      ],
+      "prerequisites": [
+        "characters",
+        "health-damage"
+      ],
+      "keywords": [
+        "checkpoint",
+        "respawn",
+        "spawn",
+        "position",
+        "cframes",
+        "touched",
+        "loadcharacter",
+        "spawnlocation"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 3
+    },
+    {
+      "slug": "vehicles",
+      "title": "Vehicles — drive a welded model",
+      "description": "Move a multi-part vehicle forward with the keyboard by updating the model's CFrame, and steer by rotating it.",
+      "sectionId": "objects",
+      "order": 24,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "tags": [
+        "vehicles",
+        "movement",
+        "cframes",
+        "input",
+        "driving",
+        "physics"
+      ],
+      "objectives": [
+        "Tie parts together so the whole model moves as one unit",
+        "Read keyboard input to accelerate and steer a vehicle",
+        "Move the vehicle using CFrame math instead of sliding individual parts",
+        "Keep movement stable across frame rate using delta time"
+      ],
+      "prerequisites": [
+        "vector3-cframe",
+        "user-input-service"
+      ],
+      "keywords": [
+        "vehicle",
+        "car",
+        "move",
+        "drive",
+        "cframes",
+        "wasd",
+        "steering",
+        "delta",
+        "speed",
+        "assembly"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 3
+    },
+    {
+      "slug": "teleporting",
+      "title": "Teleporting — jump between zones and places",
+      "description": "Move a player to another part of a map or into an entirely different place with TeleportService.",
+      "sectionId": "objects",
+      "order": 25,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "teleport",
+        "teleportservice",
+        "zones",
+        "places",
+        "travel",
+        "respawn"
+      ],
+      "objectives": [
+        "Teleport a player around the current map with TeleportService",
+        "Teleport a player into a different Place in the same experience",
+        "Read the incoming place on the destination server",
+        "Carry a little data along with the teleport"
+      ],
+      "prerequisites": [
+        "players",
+        "remotes"
+      ],
+      "keywords": [
+        "teleport",
+        "teleportservice",
+        "teleportasync",
+        "place",
+        "zone",
+        "travel",
+        "playeradded"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 3
+    },
+    {
       "slug": "recap-objects",
       "title": "Recap — the world and the players in it",
       "description": "Refresh players, characters, instances, attributes, sounds, and tweens before you take your game live.",
@@ -3515,11 +3510,161 @@
       "activityCount": 7
     },
     {
+      "slug": "data-security",
+      "title": "Data security — never trust the player",
+      "description": "Why the server is the only one who can give out coins, and what happens when you forget.",
+      "sectionId": "anti-cheat",
+      "order": 1,
+      "difficulty": "beginner",
+      "estimatedMinutes": 5,
+      "tags": [
+        "security",
+        "exploiters",
+        "server",
+        "authority"
+      ],
+      "objectives": [
+        "Explain why the server must be the source of truth",
+        "Recognize the exploit where clients give themselves rewards",
+        "Understand what players can and can't change from their own computer"
+      ],
+      "prerequisites": [
+        "datastores",
+        "events"
+      ],
+      "keywords": [
+        "security",
+        "exploiter",
+        "server authority",
+        "trust"
+      ],
+      "sectionTitle": "Anti-Cheat & Safety",
+      "sectionOrder": 9,
+      "activityCount": 4
+    },
+    {
+      "slug": "rate-limiting",
+      "title": "Rate limiting — slow down the flood",
+      "description": "Stop request spam at the server with per-player limits, and learn why a client debounce can never protect your game.",
+      "sectionId": "anti-cheat",
+      "order": 2,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "ratelimit",
+        "cooldown",
+        "debounce",
+        "security",
+        "remotes"
+      ],
+      "objectives": [
+        "Explain why client-side timing can't protect your server",
+        "Tell a cooldown, debounce, and rate limit apart",
+        "Enforce a per-player limit in Luau on the server",
+        "Clean up per-player state when the player leaves"
+      ],
+      "prerequisites": [
+        "remotes",
+        "data-security"
+      ],
+      "keywords": [
+        "ratelimit",
+        "cooldown",
+        "debounce",
+        "throttle",
+        "remoteevent",
+        "spam"
+      ],
+      "sectionTitle": "Anti-Cheat & Safety",
+      "sectionOrder": 9,
+      "activityCount": 4
+    },
+    {
+      "slug": "server-authority",
+      "title": "Server authority — the server is the referee",
+      "description": "Keep every rule on the server — recompute real prices, verify ownership, and let the client only report what it wants.",
+      "sectionId": "anti-cheat",
+      "order": 3,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "security",
+        "authority",
+        "validation",
+        "remotes",
+        "server"
+      ],
+      "objectives": [
+        "Explain why authority means the server owns the rules, not just the code",
+        "Recompute the real values on the server instead of trusting client numbers",
+        "Verify ownership and affordability before rewarding",
+        "Reject silently when a request doesn't hold up"
+      ],
+      "prerequisites": [
+        "remotes",
+        "rate-limiting",
+        "data-security"
+      ],
+      "keywords": [
+        "server",
+        "authority",
+        "trust",
+        "validate",
+        "remote",
+        "price",
+        "exploit"
+      ],
+      "sectionTitle": "Anti-Cheat & Safety",
+      "sectionOrder": 9,
+      "activityCount": 2
+    },
+    {
+      "slug": "security-audit",
+      "title": "Security audit — hunt the gaps in your wall",
+      "description": "Walk your game with an exploiter's checklist — every remote, every trust boundary, every free-typed value — and harden each gap before you ship.",
+      "sectionId": "anti-cheat",
+      "order": 4,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "security",
+        "audit",
+        "remotes",
+        "validation",
+        "authority",
+        "review"
+      ],
+      "objectives": [
+        "Build a map of every trust boundary by inventorying your remotes",
+        "Judge each handler with the three-question audit: value, rules, pace",
+        "Harden the two most common findings — unchecked arguments and client-owned prices",
+        "Audit free-typed text before publishing"
+      ],
+      "prerequisites": [
+        "input-validation",
+        "server-authority",
+        "rate-limiting",
+        "data-security"
+      ],
+      "keywords": [
+        "audit",
+        "security",
+        "remote",
+        "trust",
+        "exploit",
+        "checklist",
+        "harden"
+      ],
+      "sectionTitle": "Anti-Cheat & Safety",
+      "sectionOrder": 9,
+      "activityCount": 6
+    },
+    {
       "slug": "cs-understanding-trust-boundaries",
       "title": "Trust boundaries — where a claim becomes a decision",
       "description": "Find every line where a claim from a player's machine becomes a decision on yours, and the three questions that audit each one.",
       "sectionId": "anti-cheat",
-      "order": 1,
+      "order": 5,
       "difficulty": "intermediate",
       "estimatedMinutes": 10,
       "tags": [
@@ -3559,7 +3704,7 @@
       "title": "Identity proof — proving a caller owns the id it names",
       "description": "A caller can name any id it likes — so the server has to prove who owns it before the row behind that id counts for anything.",
       "sectionId": "anti-cheat",
-      "order": 2,
+      "order": 6,
       "difficulty": "intermediate",
       "estimatedMinutes": 11,
       "tags": [
@@ -3598,7 +3743,7 @@
       "title": "The shield test — playing the attacker against your own game",
       "description": "Build a probe that plays the attacker against your own game — forge a completion, a guest id, and a row — log what the server did, and fix the boundary each failure points at.",
       "sectionId": "anti-cheat",
-      "order": 3,
+      "order": 7,
       "difficulty": "intermediate",
       "estimatedMinutes": 12,
       "tags": [
@@ -3632,156 +3777,6 @@
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
       "activityCount": 5
-    },
-    {
-      "slug": "data-security",
-      "title": "Data security — never trust the player",
-      "description": "Why the server is the only one who can give out coins, and what happens when you forget.",
-      "sectionId": "anti-cheat",
-      "order": 4,
-      "difficulty": "beginner",
-      "estimatedMinutes": 5,
-      "tags": [
-        "security",
-        "exploiters",
-        "server",
-        "authority"
-      ],
-      "objectives": [
-        "Explain why the server must be the source of truth",
-        "Recognize the exploit where clients give themselves rewards",
-        "Understand what players can and can't change from their own computer"
-      ],
-      "prerequisites": [
-        "datastores",
-        "events"
-      ],
-      "keywords": [
-        "security",
-        "exploiter",
-        "server authority",
-        "trust"
-      ],
-      "sectionTitle": "Anti-Cheat & Safety",
-      "sectionOrder": 9,
-      "activityCount": 4
-    },
-    {
-      "slug": "rate-limiting",
-      "title": "Rate limiting — slow down the flood",
-      "description": "Stop request spam at the server with per-player limits, and learn why a client debounce can never protect your game.",
-      "sectionId": "anti-cheat",
-      "order": 5,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 8,
-      "tags": [
-        "ratelimit",
-        "cooldown",
-        "debounce",
-        "security",
-        "remotes"
-      ],
-      "objectives": [
-        "Explain why client-side timing can't protect your server",
-        "Tell a cooldown, debounce, and rate limit apart",
-        "Enforce a per-player limit in Luau on the server",
-        "Clean up per-player state when the player leaves"
-      ],
-      "prerequisites": [
-        "remotes",
-        "data-security"
-      ],
-      "keywords": [
-        "ratelimit",
-        "cooldown",
-        "debounce",
-        "throttle",
-        "remoteevent",
-        "spam"
-      ],
-      "sectionTitle": "Anti-Cheat & Safety",
-      "sectionOrder": 9,
-      "activityCount": 4
-    },
-    {
-      "slug": "server-authority",
-      "title": "Server authority — the server is the referee",
-      "description": "Keep every rule on the server — recompute real prices, verify ownership, and let the client only report what it wants.",
-      "sectionId": "anti-cheat",
-      "order": 6,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 8,
-      "tags": [
-        "security",
-        "authority",
-        "validation",
-        "remotes",
-        "server"
-      ],
-      "objectives": [
-        "Explain why authority means the server owns the rules, not just the code",
-        "Recompute the real values on the server instead of trusting client numbers",
-        "Verify ownership and affordability before rewarding",
-        "Reject silently when a request doesn't hold up"
-      ],
-      "prerequisites": [
-        "remotes",
-        "rate-limiting",
-        "data-security"
-      ],
-      "keywords": [
-        "server",
-        "authority",
-        "trust",
-        "validate",
-        "remote",
-        "price",
-        "exploit"
-      ],
-      "sectionTitle": "Anti-Cheat & Safety",
-      "sectionOrder": 9,
-      "activityCount": 2
-    },
-    {
-      "slug": "security-audit",
-      "title": "Security audit — hunt the gaps in your wall",
-      "description": "Walk your game with an exploiter's checklist — every remote, every trust boundary, every free-typed value — and harden each gap before you ship.",
-      "sectionId": "anti-cheat",
-      "order": 7,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 8,
-      "tags": [
-        "security",
-        "audit",
-        "remotes",
-        "validation",
-        "authority",
-        "review"
-      ],
-      "objectives": [
-        "Build a map of every trust boundary by inventorying your remotes",
-        "Judge each handler with the three-question audit: value, rules, pace",
-        "Harden the two most common findings — unchecked arguments and client-owned prices",
-        "Audit free-typed text before publishing"
-      ],
-      "prerequisites": [
-        "input-validation",
-        "server-authority",
-        "rate-limiting",
-        "data-security"
-      ],
-      "keywords": [
-        "audit",
-        "security",
-        "remote",
-        "trust",
-        "exploit",
-        "checklist",
-        "harden"
-      ],
-      "sectionTitle": "Anti-Cheat & Safety",
-      "sectionOrder": 9,
-      "activityCount": 6
     },
     {
       "slug": "viewport-frames",
@@ -6132,6 +6127,26 @@
       }
     ],
     "shop-ui": [
+      {
+        "id": "known-forward-edge-annotated-for-update-2-this-panel-shows-the-upgrades-shop",
+        "text": "Known forward edge, annotated for Update 2: this panel shows the upgrades shop,",
+        "level": 1
+      },
+      {
+        "id": "and-game-systems-teaches-upgrades-after-this-section-the-dependency-stays-a",
+        "text": "and Game Systems teaches upgrades after this section. The dependency stays a",
+        "level": 1
+      },
+      {
+        "id": "note-not-a-declared-prerequisite-update-8-moves-the-ui-track-after-gameplay",
+        "text": "note, not a declared prerequisite; Update 8 moves the UI track after gameplay",
+        "level": 1
+      },
+      {
+        "id": "and-resolves-it",
+        "text": "and resolves it.",
+        "level": 1
+      },
       {
         "id": "the-panel-frame",
         "text": "The panel frame",

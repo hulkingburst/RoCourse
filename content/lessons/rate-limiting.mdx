@@ -3,7 +3,7 @@ slug: rate-limiting
 title: Rate limiting — slow down the flood
 description: Stop request spam at the server with per-player limits, and learn why a client debounce can never protect your game.
 sectionId: anti-cheat
-order: 5
+order: 2
 difficulty: intermediate
 estimatedMinutes: 8
 tags: [ratelimit, cooldown, debounce, security, remotes]
@@ -218,7 +218,7 @@ end)
 - **One magic constant for everything.** Picking up a coin and opening a shop deserve different windows. Give each action its own readable constant.
 
 <Note>
-Rate limiting is one gate on the road to a bulletproof economy. Next in this security path: **Server Authority** — keeping your rules in one trusted place — and **Input Validation** — double-checking everything a player types or sends before you act on it.
+Rate limiting is one gate on the road to a bulletproof economy. Next in this security path: **Server Authority** — keeping your rules in one trusted place.
 </Note>
 
 Next up: **Server Authority** — keeping every rule in one trusted place, from the coin click to the shop counter.

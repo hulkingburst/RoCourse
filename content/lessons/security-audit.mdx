@@ -3,7 +3,7 @@ slug: security-audit
 title: Security audit — hunt the gaps in your wall
 description: Walk your game with an exploiter's checklist — every remote, every trust boundary, every free-typed value — and harden each gap before you ship.
 sectionId: anti-cheat
-order: 7
+order: 4
 difficulty: intermediate
 estimatedMinutes: 8
 tags: [security, audit, remotes, validation, authority, review]
@@ -213,6 +213,6 @@ Before you ship, run the audit once, cover to cover — not just over "the suspi
 The classic trap is auditing for bugs you already know about. The audit's value is the *boring* checklist: the second remote nobody remembers, the chat path without the typeof guard, the buy handler with no cooldown. The exploiter reads the boring parts first.
 </Warning>
 
-Next up: the data bug hunt — put the whole save-and-remote stack under attack, and check it against the map you just built.
+Next up: trust boundaries — every line where a claim from a player's machine becomes a decision on yours, and the three questions that audit it.
 
 </Step>

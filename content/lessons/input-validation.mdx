@@ -12,11 +12,11 @@ objectives:
   - Type-check arguments that cross a remote before using them
   - Enforce length limits and strip control characters on the server
   - Guard free-typed text with whitelist patterns from the string patterns lesson
-prerequisites: [server-authority, rate-limiting, string-patterns]
+prerequisites: [remotes, string-patterns]
 keywords: [validation, sanitize, input, trust, remote, tonumber, pattern, string]
 ---
 
-Server authority decided what each request is *worth*, and rate limiting paces the *flood*. But the player in the lobby doesn't just push a buy button — sometimes they type. A chat message, a custom name, a scoreboard tag: free-typed text crosses the wire as **a string you did not write**. Input validation is the layer that double-checks it — shape, length, and junk — before the server acts.
+The client asks and the server decides. But the player in the lobby doesn't just push a buy button — sometimes they type. A chat message, a custom name, a scoreboard tag: free-typed text crosses the wire as **a string you did not write**. Input validation is the layer that double-checks it — shape, length, and junk — before the server acts.
 
 <Step>
 
@@ -186,7 +186,7 @@ Before the server stores, relays, or rewards data typed by a player, run the thr
 - **Size — is it within my limits?** (`#` caps everything human-sized)
 - **Content — does it match my whitelist, and is the junk stripped?** (patterns for shapes, `gsub` for control characters)
 
-Same wall as the rest of this path: rate limiting paces the flood, server authority stays the referee over values, and input validation double-checks the *text* — alongside the type checks on every remote, they're what make the economy (and the chat box) hold up under attack.
+Every value from a client is text you must verify, not a fact: shape, size, and content checked on the server before it stores, relays, or rewards anything. That is what keeps the economy — and the chat box — holding up under attack.
 
-Next up: the security audit — a deliberate, exploiter's-eye walk through the whole save-and-remote stack before the data bug hunt puts it all under attack.
+Next up: the data bug hunt — put the whole save-and-remote stack under attack.
 </Step>

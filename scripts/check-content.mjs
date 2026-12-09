@@ -2,7 +2,7 @@
  * Content integrity checks for `content/lessons/*.mdx`.
  *
  * Run `npm run check:content` after editing a lesson (and before shipping one).
- * Four checks:
+ * Five checks:
  *
  *   1. Every objective is a readable string. YAML turns an unquoted
  *      `key: value` list item into a mapping, and that used to reach pages as
@@ -13,7 +13,10 @@
  *      lessons sharing one makes one of them unreachable.
  *   3. Every `sectionId` exists in `content/course.ts`; the parser throws on an
  *      unknown section, which would take down every page that lists lessons.
- *   4. The committed snapshot in `src/generated/content-snapshot.json` matches
+ *   4. Every prerequisite names a real lesson, and it is taught earlier in
+ *      course order (section order, then lesson order). A forward edge means a
+ *      learner is asked to use an idea before the lesson that explains it.
+ *   5. The committed snapshot in `src/generated/content-snapshot.json` matches
  *      a fresh build, so the Cloudflare bundle can never serve a lesson list
  *      that drifted from the files.
  */
@@ -134,6 +137,27 @@ if (failures.length === 0) {
       }
     }
 
+    const metasBySlug = new Map(snapshot.metas.map((meta) => [meta.slug, meta]));
+    for (const meta of snapshot.metas) {
+      for (const prerequisite of meta.prerequisites) {
+        const earlier = metasBySlug.get(prerequisite);
+        if (!earlier) {
+          failures.push(`${meta.slug}: prerequisite "${prerequisite}" is not a lesson`);
+          continue;
+        }
+        const taughtLater =
+          earlier.sectionOrder > meta.sectionOrder ||
+          (earlier.sectionOrder === meta.sectionOrder && earlier.order >= meta.order);
+        if (taughtLater) {
+          failures.push(
+            `${meta.slug}: prerequisite "${prerequisite}" is taught at or after it ` +
+              `(section ${earlier.sectionOrder}/order ${earlier.order} vs ` +
+              `${meta.sectionOrder}/${meta.order})`
+          );
+        }
+      }
+    }
+
     const serialized = `${JSON.stringify(snapshot, null, 2)}\n`;
     const onDisk = existsSync(SNAPSHOT) ? readFileSync(SNAPSHOT, "utf8") : null;
     if (onDisk === null) {
@@ -155,5 +179,6 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[content-check] ok — ${files.length} lessons, ${snapshot.metas.length} in the snapshot, snapshot fresh`
+  `[content-check] ok — ${files.length} lessons, ${snapshot.metas.length} in the snapshot, ` +
+    "no forward prerequisites, snapshot fresh"
 );
