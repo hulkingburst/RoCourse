@@ -101,9 +101,9 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
   const [leaderboardStatus, setLeaderboardStatus] = React.useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
-  // Profiles are private until this is switched on (the column defaults to
-  // false), so the initial state is the account's real stored choice.
-  const [publicProfile, setPublicProfile] = React.useState(account?.publicProfile ?? false);
+  // Profiles are public by default (the column defaults to true), so the
+  // initial state is the account's real stored choice.
+  const [publicProfile, setPublicProfile] = React.useState(account?.publicProfile ?? true);
   const [profileStatus, setProfileStatus] = React.useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
@@ -300,23 +300,23 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
           </CardHeader>
           <CardContent className="space-y-2">
             <label
-              htmlFor="profile-visible"
+              htmlFor="profile-private"
               className="flex cursor-pointer items-start gap-3"
             >
-              <input
-                id="profile-visible"
+                              <input
+                id="profile-private"
                 type="checkbox"
-                checked={publicProfile}
+                checked={!publicProfile}
                 disabled={profileStatus === "saving"}
-                onChange={(event) => handleProfileVisibility(event.target.checked)}
+                onChange={(event) => handleProfileVisibility(!event.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
               />
               <span>
                 <span className="block text-sm font-medium">
-                  {t("publicProfileShowLabel")}
+                  {t("publicProfileHideLabel")}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  {t("publicProfileShowHint")}
+                  {t("publicProfileHideHint")}
                 </span>
               </span>
             </label>

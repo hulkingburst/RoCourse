@@ -15,9 +15,9 @@ export async function generateMetadata({
   const { handle, locale } = await params;
   const session = await auth();
   const profile = await getPublicProfile(handle, session?.user?.id);
-  // Profiles are private by default, so they are never listed in search
-  // results — not even when the learner makes one public. A shared link works;
-  // an indexed page would make the handle and its stats discoverable.
+  // Profiles are public by default but never listed in search results. A
+  // shared link works; an indexed page would make the handle and its stats
+  // discoverable.
   const robots = { index: false, follow: false } as const;
   if (!profile) {
     // Private and unknown handles are deliberately indistinguishable: the same
@@ -47,7 +47,7 @@ export default async function UserProfilePage({
   const session = await auth();
   const profile = await getPublicProfile(handle, session?.user?.id);
   // A private handle takes the same path as a missing one, so both render the
-  // identical not-found page.
+  // identical not-found page and the route stays closed as an oracle.
   if (!profile) notFound();
 
   return <PublicProfileView profile={profile} />;

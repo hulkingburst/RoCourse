@@ -23,10 +23,10 @@ model User {
   // them ineligible for a weekly first place. Guests opt in by naming themselves
   // instead (see guest-store).
   hideFromLeaderboard Boolean        @default(false)
-  // Privacy: when true the learner's /u/<handle> page is visible to anyone
-  // with the link. Private by default — a new account is never published
-  // automatically (see src/lib/users.ts).
-  publicProfile   Boolean            @default(false)
+  // Visibility of the learner's /u/<handle> page. Public by default: anyone
+  // with the link can open it. Setting it to false hides the page and its
+  // certificates from everyone but the owner (see src/lib/users.ts).
+  publicProfile   Boolean            @default(true)
   passwordHash    String
   // Evidence of the terms version accepted when the account was created.
   // Nullable because accounts predate the record; never inferred retroactively.

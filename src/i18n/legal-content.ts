@@ -63,8 +63,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
             "El progreso con sesión iniciada se sincroniza con nuestros servidores para que continúes en otro dispositivo. Puedes exportarlo o restablecerlo cuando quieras."
           ),
           s(
-            "Public profiles are private by default. They become visible only when you turn the setting on, and your email is never shown.",
-            "Los perfiles públicos son privados por defecto. Solo se hacen visibles cuando activas el ajuste, y tu correo nunca se muestra."
+            "Every account has a profile page with its display name, handle and certificates. It is public by default and reachable by anyone with the link, it is not indexed by search engines, and you can make it private in Settings at any time. Your email is never shown.",
+            "Cada cuenta tiene una página de perfil con su nombre visible, su nombre de usuario y sus certificados. Es pública por defecto y cualquiera con el enlace puede abrirla, no la indexan los buscadores, y puedes hacerla privada en Ajustes cuando quieras. Tu correo nunca se muestra."
           ),
           s(
             "We use privacy-friendly, aggregate analytics. We do not use advertising cookies, track you across other sites, or sell your personal data.",
@@ -136,8 +136,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "A public profile, a question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). A signed-in learner's weekly leaderboard entry — display name, handle where the profile is public, and weekly XP — is processed because running the community board is a legitimate interest (Art. 6(1)(f)); it is shown unless you hide yourself in Settings. A guest leaderboard entry is processed with consent (Art. 6(1)(a)), because a guest chooses a display name to appear. You can withdraw consent at any time by turning the profile off or asking us to remove content you posted; you can object to the leaderboard processing at any time by hiding yourself or emailing us.",
-          "Un perfil público, una pregunta, una respuesta o una entrada de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). La entrada semanal de una cuenta en la clasificación —nombre visible, nombre de usuario cuando el perfil es público y XP semanal— se trata porque mantener la tabla comunitaria es un interés legítimo (art. 6.1.f); aparece salvo que te ocultes en Ajustes. La entrada de un invitado se trata con consentimiento (art. 6.1.a), porque el invitado elige un nombre visible para aparecer. Puedes retirar el consentimiento cuando quieras desactivando el perfil o pidiéndonos que eliminemos el contenido que publicaste; puedes oponerte al tratamiento de la clasificación cuando quieras ocultándote o escribiéndonos."
+          "An account's profile page — display name, handle, avatar, chosen title and status, progress statistics and certificates — and a signed-in learner's weekly leaderboard entry (display name, handle where the profile is public, and weekly XP) are processed because running the course's community features is a legitimate interest (Art. 6(1)(f)); both are visible by default and you can turn either off in Settings. A question, an answer or a showcase submission is processed because you chose to publish it (consent, Art. 6(1)(a)). You can withdraw that consent at any time by asking us to remove content you posted; you can object to the profile or leaderboard processing at any time by making the profile private, hiding yourself, or emailing us.",
+          "La página de perfil de una cuenta —nombre visible, nombre de usuario, avatar, título y estado elegidos, estadísticas de progreso y certificados— y la entrada semanal de una cuenta en la clasificación (nombre visible, nombre de usuario cuando el perfil es público y XP semanal) se tratan porque mantener las funciones comunitarias del curso es un interés legítimo (art. 6.1.f); ambas son visibles por defecto y puedes desactivar cualquiera de las dos en Ajustes. Una pregunta, una respuesta o un envío de la vitrina se tratan porque decidiste publicarlos (consentimiento, art. 6.1.a). Puedes retirar ese consentimiento cuando quieras pidiéndonos que eliminemos el contenido que publicaste; puedes oponerte al tratamiento del perfil o de la clasificación cuando quieras haciendo privado el perfil, ocultándote o escribiéndonos."
         ),
       },
       {
@@ -262,22 +262,22 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Every account has a profile page at /u/<handle>, but it is private by default. Until you turn on \u201cMake my profile page public\u201d in Settings, only you can open it; other visitors get a \u201cnot found\u201d page.",
-          "Cada cuenta tiene una página de perfil en /u/<handle>, pero es privada por defecto. Hasta que actives \u00abHacer público mi perfil\u00bb en Ajustes, solo tú puedes abrirla; los demás visitantes ven una página de \u00abno encontrado\u00bb."
+          "Every account has a profile page at /u/<handle>. It is public by default: anyone with the link can open it and see your display name, handle, avatar, chosen title and status, XP level, lesson and streak statistics, quiz and drill counts, completed courses and certificates, follower and following counts, and a recent-activity calendar. It never shows your email.",
+          "Cada cuenta tiene una página de perfil en /u/<handle>. Es pública por defecto: cualquiera con el enlace puede abrirla y ver tu nombre visible, tu nombre de usuario, tu avatar, el título y el estado que elegiste, tu nivel de XP, tus estadísticas de lecciones y rachas, tus recuentos de cuestionarios y ejercicios, tus cursos completados y tus certificados, tu número de seguidores y seguidos, y un calendario de actividad reciente. Nunca muestra tu correo."
         ),
       },
       {
         kind: "p",
         text: s(
-          "When the page is public it shows your display name, avatar, chosen title and status, XP level, lesson and streak statistics, quiz and drill counts, completed courses, follower and following counts, and a recent-activity calendar. It never shows your email. The page is marked noindex even when public, so it is not listed in search results, but anyone with the link can open it.",
-          "Cuando la página es pública muestra tu nombre visible, avatar, título y estado elegidos, nivel de XP, estadísticas de lecciones y rachas, recuentos de cuestionarios y ejercicios, cursos completados, número de seguidores y seguidos, y un calendario de actividad reciente. Nunca muestra tu correo. La página lleva la marca noindex incluso cuando es pública, por lo que no aparece en los resultados de búsqueda, pero cualquiera con el enlace puede abrirla."
+          "Profile pages are marked noindex and listed as disallowed in robots.txt, so search engines do not index them or list them in results. The link still works for anyone you share it with.",
+          "Las páginas de perfil llevan la marca noindex y aparecen como excluidas en robots.txt, así que los buscadores no las indexan ni las listan en sus resultados. El enlace sigue funcionando para cualquiera con quien lo compartas."
         ),
       },
       {
         kind: "p",
         text: s(
-          "Turning the setting off makes the page private again immediately. Your leaderboard visibility is separate; both switches live in Settings.",
-          "Desactivar el ajuste vuelve a hacer privada la página de inmediato. Tu visibilidad en la clasificación es independiente; ambos interruptores están en Ajustes."
+          "You can make the profile private in Settings at any time. A private profile and its certificates are hidden from everyone but you; anyone else who opens the link gets the same \u201cnot found\u201d page as an unknown handle. Turning the setting off again makes the page public immediately. Your leaderboard visibility is separate; both switches live in Settings.",
+          "Puedes hacer el perfil privado en Ajustes cuando quieras. Un perfil privado y sus certificados quedan ocultos para todos menos para ti; cualquier otra persona que abra el enlace ve la misma página de \u00abno encontrado\u00bb que para un nombre de usuario desconocido. Si lo desactivas otra vez, la página vuelve a ser pública de inmediato. Tu visibilidad en la clasificación es independiente; ambos interruptores están en Ajustes."
         ),
       },
 

@@ -12,7 +12,8 @@ export interface UsernameChangeInfo {
   avatar: string | null;
   /** True when the learner has hidden themselves from the weekly leaderboard. */
   hideFromLeaderboard: boolean;
-  /** True when the learner has made their /u/<handle> page public. */
+  /** True when the /u/<handle> page is visible to anyone with the link
+   * (public is the default; the learner can make it private in Settings). */
   publicProfile: boolean;
 }
 

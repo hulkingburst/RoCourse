@@ -50,8 +50,9 @@ are optional and exist purely to sync your progress across devices.
 - **XP and levels** — lessons, quizzes, daily challenges, and drills all earn
   XP, and a weekly leaderboard ranks the top earners (guests included).
 - **A Luau reference and a weekly XP leaderboard** — look anything up, or see
-  who earned the most XP this week. Signed-in learners can choose to make a
-  progress profile public (never your email).
+  who earned the most XP this week. Every account has a profile page that is
+  public by default and reachable by link (never your email); you can make it
+  private in Settings.
 - **Inline glossary popovers** — hover any key term in a lesson (part,
   workspace, tween, event, …) for a one-line definition and a link to the
   lesson that teaches it.
@@ -100,8 +101,9 @@ are optional and exist purely to sync your progress across devices.
 - **Sign in to sync.** Create a free account to carry your progress across
   devices. Accounts appear on the weekly leaderboard by default and can hide
   themselves in Settings.
-- **Privacy by default.** Profiles are private unless you turn yours on, and
-  your email is never shown publicly.
+- **Private when you want it.** A profile page is public by default and
+  reachable by anyone with the link, never shows your email, and is not indexed
+  by search engines. One switch in Settings makes it private.
 - **Be seen.** Finish the course, then submit your game to the learner
   showcase — every submission is reviewed by a person before it appears.
 - **Get help.** A community library of Roblox/Luau assets on the resources page

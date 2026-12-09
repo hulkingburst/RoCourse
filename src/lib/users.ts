@@ -164,10 +164,12 @@ export async function ensureHandle(userId: string): Promise<string | null> {
 
 /**
  * Public profile for the /u/[handle] route. Returns null when the handle is
- * unknown OR when the learner has not made their profile public. A signed-in
- * owner may always preview their own page (`viewerId`), which keeps the
- * account-menu link useful while the page stays invisible to everyone else.
- * Callers render both private and unknown handles as the same not-found page.
+ * unknown OR when the learner has made their profile private. Profiles are
+ * public by default, so a fresh account's page resolves for anyone with the
+ * link. A signed-in owner may always preview their own page (`viewerId`), which
+ * keeps the account-menu link useful while the page stays invisible to everyone
+ * else. Callers render both private and unknown handles as the same not-found
+ * page.
  */
 export async function getPublicProfile(
   handle: string,
@@ -193,8 +195,9 @@ export async function getPublicProfile(
     },
   });
   if (!user) return null;
-  // Private by default: only the owner can open the page until the setting is
-  // turned on. Handles are guessable, so this is the gate, not the URL.
+  // Public by default: the page resolves for anyone with the link. Once the
+  // learner makes it private, only the owner can open it. Handles are
+  // guessable, so this column is the gate, not the URL.
   if (!user.publicProfile && user.id !== viewerId) return null;
 
   const totalLessons = countLessons();
