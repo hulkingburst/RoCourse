@@ -225,6 +225,13 @@
     "previousLesson": "Previous lesson: {title}",
     "markComplete": "Mark complete"
   },
+  "lessonError": {
+    "title": "This lesson hit an error",
+    "body": "Something in this lesson broke while it was displayed. Your progress is saved on this device. Reload the lesson to try again, or go back to the course.",
+    "errorId": "Error ID: {digest}",
+    "reload": "Reload lesson",
+    "backToLessons": "Back to the course"
+  },
   "codeBlock": {
     "code": "Code",
     "runThisCode": "Run this code",

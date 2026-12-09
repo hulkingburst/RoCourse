@@ -225,6 +225,13 @@
     "previousLesson": "Lección anterior: {title}",
     "markComplete": "Marcar como completada"
   },
+  "lessonError": {
+    "title": "Esta lección tuvo un error",
+    "body": "Algo se rompió mientras se mostraba esta lección. Tu progreso está guardado en este dispositivo. Recarga la lección para intentarlo de nuevo o vuelve al curso.",
+    "errorId": "ID del error: {digest}",
+    "reload": "Recargar lección",
+    "backToLessons": "Volver al curso"
+  },
   "codeBlock": {
     "code": "Código",
     "runThisCode": "Ejecutar este código",

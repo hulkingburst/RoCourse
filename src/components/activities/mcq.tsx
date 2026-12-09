@@ -46,12 +46,28 @@ export function Mcq({
 
   const isCorrect = status === "correct";
 
+  // Normalise defensively so a malformed prop or a stale payload can never
+  // throw while the activity renders or is clicked. Options are expected to
+  // be plain strings, but an older or broken payload may not be.
+  const safeOptions = React.useMemo(
+    () =>
+      (Array.isArray(options) ? options : []).map((option) =>
+        option == null ? "" : typeof option === "string" ? option : String(option)
+      ),
+    [options]
+  );
+  const answerIndex =
+    Number.isInteger(answer) && answer >= 0 && answer < safeOptions.length ? answer : -1;
+
   const pick = (index: number) => {
     if (isCorrect) return;
+    // A question with no valid answer cannot be graded. Stay inert instead
+    // of throwing; a broken question must not crash the whole lesson.
+    if (answerIndex < 0) return;
     if (selected === index && status === "wrong") return;
     const firstTry = status === "idle";
     setSelected(index);
-    if (index === answer) {
+    if (index === answerIndex) {
       setStatus("correct");
       onResult(true, firstTry);
     } else {
@@ -68,8 +84,8 @@ export function Mcq({
     >
       <p className="font-medium">{question}</p>
       <div className="mt-4 grid gap-2">
-        {options.map((option, index) => {
-          const isAnswer = index === answer;
+        {safeOptions.map((option, index) => {
+          const isAnswer = index === answerIndex;
           const isSelected = index === selected;
           const showState = status !== "idle";
           return (
@@ -93,13 +109,27 @@ export function Mcq({
                   showState && isSelected && !isAnswer && "border-destructive/60 text-destructive"
                 )}
               >
-                {showState && isAnswer ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 -translate-y-px" />
-                ) : showState && isSelected && !isAnswer ? (
-                  <XCircle className="h-3.5 w-3.5 -translate-y-px" />
-                ) : (
-                  OPTION_LETTERS[index]
-                )}
+                {/* Icon, cross and letter all stay mounted; only their
+                    visibility changes. A browser translating the page wraps
+                    text nodes in its own <font> element, and swapping the
+                    letter out for an icon then makes React remove a node it
+                    no longer owns — which throws and takes the lesson down.
+                    Keeping the children fixed removes that DOM change. */}
+                <CheckCircle2
+                  className={cn(
+                    "h-3.5 w-3.5 -translate-y-px",
+                    !(showState && isAnswer) && "hidden"
+                  )}
+                />
+                <XCircle
+                  className={cn(
+                    "h-3.5 w-3.5 -translate-y-px",
+                    !(showState && isSelected && !isAnswer) && "hidden"
+                  )}
+                />
+                <span className={cn(showState && (isAnswer || isSelected) && "hidden")}>
+                  {OPTION_LETTERS[index] ?? String(index + 1)}
+                </span>
               </span>
               <span>{option}</span>
             </button>
@@ -109,7 +139,7 @@ export function Mcq({
       <Feedback
         status={status}
         explanation={explanation}
-        correctAnswer={isCorrect ? undefined : options[answer]}
+        correctAnswer={isCorrect ? undefined : safeOptions[answerIndex]}
       />
     </ActivityCard>
   );

@@ -92,10 +92,17 @@ export function LessonStepper({
 
   const onResult = React.useCallback(
     (correct: boolean, firstTry?: boolean) => {
-      recordActivityResult(slug, correct, correct && firstTry ? String(active) : null);
-      // Keep the review ledger in sync: a wrong answer queues this step,
-      // a correct answer resolves it.
-      updateMissedStep(slug, active, correct);
+      // The activity has already selected and graded the answer. A storage or
+      // subscriber failure in this fan-out must not escape the click handler
+      // and blank the lesson, so log it and still unlock the solved step.
+      try {
+        recordActivityResult(slug, correct, correct && firstTry ? String(active) : null);
+        // Keep the review ledger in sync: a wrong answer queues this step,
+        // a correct answer resolves it.
+        updateMissedStep(slug, active, correct);
+      } catch (error) {
+        console.error("[lesson] failed to save the activity result", error);
+      }
       if (correct) {
         setSolvedSteps((current) => ({ ...current, [active]: true }));
       }
@@ -118,7 +125,13 @@ export function LessonStepper({
 
   const next = () => {
     if (isLast) {
-      markLessonComplete(slug);
+      // Same rule as activity results: a failed progress write must not stop
+      // the learner from reaching the completion screen.
+      try {
+        markLessonComplete(slug);
+      } catch (error) {
+        console.error("[lesson] failed to mark the lesson complete", error);
+      }
       setPhase("done");
     } else {
       goTo(active + 1);
