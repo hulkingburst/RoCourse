@@ -803,10 +803,10 @@ export function ProfileClient({
                   key={completion.courseId}
                   className="flex items-center justify-between gap-2"
                 >
-                  <span className="font-medium">
+                  <span className="min-w-0 font-medium">
                     {course(courseTitleKey(completion.courseId))}
                   </span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-3">
                     <Link
                       href={`/certificate?course=${completion.courseId}`}
                       className="text-xs font-medium text-primary underline underline-offset-4"

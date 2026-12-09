@@ -27,12 +27,26 @@ export function getCompletions(snapshot: ProgressSnapshot): CompletionRecord[] {
 
   const base = { completedAt: record.completedAt };
   if (snapshot.finishedPath === "tycoon") {
-    return [{ courseId: "rocourse-coin-tycoon", title: "Coin Tycoon", ...base }];
+    return [
+      {
+        courseId: "rocourse-coin-tycoon",
+        title: "Main Roblox Development Course — Coin Tycoon Path",
+        ...base,
+      },
+    ];
   }
   if (snapshot.finishedPath === "collector") {
-    return [{ courseId: "rocourse-collector", title: "The Collector", ...base }];
+    return [
+      {
+        courseId: "rocourse-collector",
+        title: "Main Roblox Development Course — Collector Path",
+        ...base,
+      },
+    ];
   }
-  return [{ courseId: "rocourse", title: "RoCourse", ...base }];
+  return [
+    { courseId: "rocourse", title: "Main Roblox Development Course", ...base },
+  ];
 }
 
 /**
