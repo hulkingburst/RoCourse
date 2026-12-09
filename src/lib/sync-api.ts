@@ -68,12 +68,13 @@ export async function getCloudState(userId: string): Promise<CloudState> {
  * course the learner did not finish and a stored record always matches the
  * progress it came from.
  *
- * A stored completion is never deleted and never moved earlier. Deleting on a
- * push that lacked the capstone let a second device with less progress erase
- * an earned certificate (the login path pushes whichever side it picked), and
- * switching the final-project path dropped the previous course's row. Rows are
- * now write-once evidence: new evidence adds a row, later evidence can move a
- * date forward, and nothing else removes it.
+ * A stored completion is never deleted by a partial push and never moved
+ * earlier. Deleting on a push that lacked the capstone let a second device with
+ * less progress erase an earned certificate (the login path pushes whichever
+ * side it picked), and switching the final-project path dropped the previous
+ * course's row. Rows are write-once evidence: new evidence adds a row, later
+ * evidence can move a date forward, and only an explicit progress reset removes
+ * it (see the wipe branch below).
  *
  * Section certificates are recorded the same way, next to the course rows, so
  * adding a lesson to a finished section can no longer revoke them.
@@ -88,6 +89,18 @@ export async function saveCloudState(
     create: { userId, data: clean as unknown as Prisma.InputJsonValue },
     update: { data: clean as unknown as Prisma.InputJsonValue },
   });
+
+  // A reset is the one thing that removes stored certificates: `resetProgress`
+  // clears the lesson map, so the sanitized snapshot has no lesson records at
+  // all, and the privacy policy says a reset removes synced progress and
+  // completed courses. Every other write keeps at least one lesson record, so
+  // an empty snapshot cannot come from a learner who is still making progress.
+  // Without this branch the rows survived the wipe and the public profile kept
+  // listing certificates the learner had just cleared.
+  if (!hasLessonProgress(clean)) {
+    await prisma.courseCompletion.deleteMany({ where: { userId } });
+    await prisma.sectionCompletion.deleteMany({ where: { userId } });
+  }
 
   await saveCourseCompletions(userId, getVerifiedCompletions(clean));
   await saveSectionCompletions(

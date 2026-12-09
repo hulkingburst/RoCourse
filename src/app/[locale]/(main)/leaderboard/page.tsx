@@ -7,6 +7,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Weekly XP Leaderboard",
   description: "Who earned the most XP on RoCourse this week.",
+  // The board lists display names and handles. The sign-up text promises that
+  // leaderboard names are not indexed by search engines, so keep the page out
+  // of results while the link itself keeps working.
+  robots: { index: false, follow: true },
   alternates: { canonical: "/leaderboard" },
 };
 

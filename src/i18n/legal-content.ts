@@ -46,6 +46,25 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       "RoCourse es un curso gratuito para aprender Luau y desarrollo de juegos en Roblox. Esta política explica qué datos recoge el sitio, por qué los recogemos, cuánto tiempo los conservamos y qué opciones tienes."
     ),
     blocks: [
+      // Dated notice for the public-profile default change. The policy promises
+      // notice before a material change; this records the change and the opt-out
+      // in both languages without touching the rest of the text.
+      {
+        kind: "h2",
+        id: "change-notice",
+        text: s(
+          "Change notice — December 8, 2026",
+          "Aviso de cambio — 8 de diciembre de 2026"
+        ),
+      },
+      {
+        kind: "p",
+        text: s(
+          "On December 8, 2026, profile pages became public by default. Anyone with the link can open a profile page. Any learner can make their profile private in Settings at any time; a private profile and its certificates are then hidden from everyone but the learner.",
+          "El 8 de diciembre de 2026, las páginas de perfil pasaron a ser públicas por defecto. Cualquiera con el enlace puede abrir una página de perfil. Cualquier persona puede hacer su perfil privado en Ajustes cuando quiera; el perfil privado y sus certificados quedan entonces ocultos para todos menos para ella."
+        ),
+      },
+
       { kind: "h2", text: s("The short version", "La versión corta") },
       {
         kind: "ul",

@@ -1,0 +1,12 @@
+-- The weekly leaderboard is opt-out, and it stays opt-out.
+--
+-- The two December 8 migrations that changed the default still contain blanket
+-- UPDATE statements, so replaying the migration history on a fresh database
+-- would show a learner who had hidden themselves. Both are already applied on
+-- the live database and are deliberately left untouched: editing an applied
+-- migration changes its checksum, and Prisma can then refuse to deploy.
+--
+-- This forward migration touches no row on any database. It only re-asserts the
+-- column default, which is what a new account gets; every stored choice stays
+-- exactly as the learner made it.
+ALTER TABLE "User" ALTER COLUMN "hideFromLeaderboard" SET DEFAULT false;

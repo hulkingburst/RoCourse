@@ -93,7 +93,17 @@ export function SyncHost() {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         lastPushRef.current = state.lastUpdated;
-        void pushCloud(getSnapshot(), getCompletions(getSnapshot()));
+        const snapshot = getSnapshot();
+        // `resetProgress` clears `lastUpdated` as well, so a wipe would lose the
+        // newer-cloud check against the very state it must erase and never
+        // reach the server. It is an explicit user choice, so push it as one;
+        // the server deletes the certificate rows only when the snapshot has no
+        // lesson records at all.
+        void pushCloud(
+          snapshot,
+          getCompletions(snapshot),
+          state.lastUpdated === null
+        );
       }, 1500);
     });
 
