@@ -195,7 +195,10 @@ export function ProfileClient({
     );
   }
 
-  const completedCount = Object.values(lessons).filter(
+  // Prefer the saved snapshot once it has loaded: section and course
+  // certificates are read from that same server-side copy, so the progress
+  // card and the certificate cards cannot disagree about what was finished.
+  const completedCount = Object.values(cloud?.progress?.lessons ?? lessons).filter(
     (record) => record.completedAt != null
   ).length;
   const pct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;

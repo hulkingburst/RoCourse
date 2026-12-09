@@ -34,29 +34,37 @@ export function SyncHost() {
     if (!cloud) return;
 
     const local = getSnapshot();
+    const cloudSnapshot = cloud.progress ?? emptySnapshot();
     const localHasProgress = hasAnyProgress(local);
-
-    // Both sides changed: merge instead of prompting. The cloud is newer, so
-    // its counters win while local-only entries are preserved.
-    if (
-      cloudIsNewer(cloud, local) &&
-      localHasProgress &&
-      hasAnyProgress(cloud.progress ?? emptySnapshot())
-    ) {
-      applySnapshot(
-        mergeSnapshots(cloud.progress ?? emptySnapshot(), local),
-        cloud.lastUpdated
-      );
-      return;
-    }
 
     // Fresh device (or empty account): pull the cloud state down.
     if (!localHasProgress) {
-      applySnapshot(cloud.progress ?? emptySnapshot(), cloud.lastUpdated);
+      applySnapshot(cloudSnapshot, cloud.lastUpdated);
       return;
     }
 
-    await pushCloud(local, getCompletions(local));
+    // Empty account, progress on this device: push it.
+    if (!hasAnyProgress(cloudSnapshot)) {
+      await pushCloud(local, getCompletions(local));
+      return;
+    }
+
+    // Both sides have progress. Always merge — the login path used to push the
+    // local store wholesale whenever the cloud was not clearly newer, so a
+    // second device with less progress could erase the cloud's lessons and
+    // certificates. The newer side wins for counters, and every entry that
+    // exists on either side is kept.
+    const cloudNewer = cloudIsNewer(cloud, local);
+    const merged = cloudNewer
+      ? mergeSnapshots(cloudSnapshot, local)
+      : mergeSnapshots(local, cloudSnapshot);
+    applySnapshot(
+      merged,
+      laterTimestamp(cloud.lastUpdated, local.lastUpdated)
+    );
+    // Write the union back so the cloud holds it even when the merged snapshot
+    // is byte-identical to the local one (no store change to trigger a push).
+    await pushCloud(merged, getCompletions(merged), true);
   };
 
   // Resolve state on sign-in / sign-out.
@@ -96,6 +104,15 @@ export function SyncHost() {
   }, [status]);
 
   return <AuthDialog />;
+}
+
+/** The later of two snapshot timestamps, ignoring unparseable values. */
+function laterTimestamp(a: string | null, b: string | null): string | null {
+  const timeA = a ? Date.parse(a) : Number.NaN;
+  const timeB = b ? Date.parse(b) : Number.NaN;
+  if (!Number.isFinite(timeA)) return b;
+  if (!Number.isFinite(timeB)) return a;
+  return timeA >= timeB ? a : b;
 }
 
 function emptySnapshot(): ProgressSnapshot {

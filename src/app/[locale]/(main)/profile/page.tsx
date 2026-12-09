@@ -43,7 +43,10 @@ export default async function ProfilePage() {
       totalLessons={countLessons()}
       lessonMap={lessonMap}
       handle={handle}
-      sectionCertificates={getCompletedSectionCertificates(state.progress)}
+      sectionCertificates={await getCompletedSectionCertificates(
+        session.user.id,
+        state.progress
+      )}
       unlockedTitles={unlockedTitles}
     />
   );

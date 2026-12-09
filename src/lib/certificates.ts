@@ -5,22 +5,76 @@ import type { ProgressSnapshot } from "@/lib/sync-types";
 import {
   collectCompletedSections,
   type CompletedSection,
+  type SectionSlugList,
 } from "@/lib/section-completion";
 import {
   parseCertificateRef,
   type CertificateScope,
 } from "@/lib/certificate-refs";
 
-/** Completed sections for a user's progress blob, derived from current content. */
-export function getCompletedSectionCertificates(
-  progress: ProgressSnapshot | null
-): CompletedSection[] {
-  const sections = getCourseStructure().map((section) => ({
+/** The course sections, reduced to what certificate derivation needs. */
+function certificateSections(): SectionSlugList[] {
+  return getCourseStructure().map((section) => ({
     id: section.id,
     title: section.title,
     slugs: section.lessons.map((lesson) => lesson.slug),
   }));
-  return collectCompletedSections(sections, progress?.lessons ?? null);
+}
+
+/**
+ * Unions the sections a progress blob derives today with the durable
+ * `SectionCompletion` rows. A stored row is proof: content added after the
+ * learner finished cannot remove a certificate, and the stored completion date
+ * wins over a later re-derivation. The result follows course order.
+ */
+export function unionSectionCompletions(
+  sections: readonly SectionSlugList[],
+  derived: readonly CompletedSection[],
+  stored: readonly { sectionId: string; completedAt: Date }[]
+): CompletedSection[] {
+  const derivedBySection = new Map(
+    derived.map((entry) => [entry.sectionId, entry])
+  );
+  const storedBySection = new Map(
+    stored.map((entry) => [entry.sectionId, entry.completedAt])
+  );
+
+  const completed: CompletedSection[] = [];
+  for (const section of sections) {
+    const proof = storedBySection.get(section.id);
+    const fresh = derivedBySection.get(section.id);
+    // A stored row for a section that no longer exists in the course cannot be
+    // labelled or rendered, so only current sections are returned — the same
+    // set the certificate pages and shared links can show.
+    if (!proof && !fresh) continue;
+    completed.push({
+      sectionId: section.id,
+      title: section.title,
+      completedAt: proof ? proof.toISOString() : fresh!.completedAt,
+    });
+  }
+  return completed;
+}
+
+/**
+ * A learner's section certificates: durable rows plus anything their saved
+ * progress derives that has not been recorded yet (a device that has not
+ * synced since `SectionCompletion` shipped). Never narrower than either half.
+ */
+export async function getCompletedSectionCertificates(
+  userId: string,
+  progress: ProgressSnapshot | null
+): Promise<CompletedSection[]> {
+  const sections = certificateSections();
+  const derived = collectCompletedSections(
+    sections,
+    progress?.lessons ?? null
+  );
+  const stored = await prisma.sectionCompletion.findMany({
+    where: { userId },
+    select: { sectionId: true, completedAt: true },
+  });
+  return unionSectionCompletions(sections, derived, stored);
 }
 
 /** A certificate someone can point a friend at. Serialized for public pages. */
@@ -38,6 +92,11 @@ export interface ShareableCertificate {
  * Resolves a public certificate for any viewer (no session required). Returns
  * null for unknown handles, malformed refs, unknown sections, or anything the
  * target user hasn't actually completed — so forged links 404.
+ *
+ * Section certificates read the durable row first. That is what keeps an old
+ * shared link working after the section gained a lesson the learner has not
+ * taken yet; the derived list is the fallback for learners who have not synced
+ * since `SectionCompletion` started recording.
  */
 export async function getShareableCertificate(
   handle: string,
@@ -82,6 +141,22 @@ export async function getShareableCertificate(
     (entry) => entry.id === scope.sectionId
   );
   if (!section || section.lessons.length === 0) return null;
+
+  const stored = await prisma.sectionCompletion.findUnique({
+    where: {
+      userId_sectionId: { userId: user.id, sectionId: section.id },
+    },
+    select: { completedAt: true },
+  });
+  if (stored) {
+    return {
+      handle,
+      name: moderateName(user.name),
+      scope,
+      title: section.title,
+      completedAt: stored.completedAt.toISOString(),
+    };
+  }
 
   const progress = user.progress?.data as unknown as ProgressSnapshot | null;
   const completedAt = collectCompletedSections(

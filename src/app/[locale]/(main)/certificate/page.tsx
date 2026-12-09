@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { getCloudState } from "@/lib/sync-api";
 import { ensureHandle } from "@/lib/users";
 import { getCompletedSectionCertificates } from "@/lib/certificates";
+import { findAlmostCompleteSections } from "@/lib/section-completion";
+import { getCourseStructure } from "@/lib/lessons";
 import { CertificateClient } from "@/components/certificate/certificate-client";
 import { CertificateEmptyState } from "@/components/certificate/certificate-empty";
 
@@ -35,9 +37,17 @@ export default async function CertificatePage({
     ensureHandle(session.user.id),
   ]);
   const completions = state.completions ?? [];
-  const sections = getCompletedSectionCertificates(state.progress);
+  const sections = await getCompletedSectionCertificates(
+    session.user.id,
+    state.progress
+  );
   if (completions.length === 0 && sections.length === 0) {
-    return <CertificateEmptyState signedIn />;
+    const almost =
+      findAlmostCompleteSections(
+        getCourseStructure(),
+        state.progress?.lessons ?? null
+      )[0] ?? null;
+    return <CertificateEmptyState signedIn almost={almost} />;
   }
 
   const name =

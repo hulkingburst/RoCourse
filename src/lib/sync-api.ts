@@ -1,6 +1,11 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getVerifiedCompletions } from "@/lib/completions";
+import { boundCompletedAt, getVerifiedCompletions } from "@/lib/completions";
+import { getCourseStructure } from "@/lib/lessons";
+import {
+  collectCompletedSections,
+  type CompletedSection,
+} from "@/lib/section-completion";
 import { getFeedbackResolvedCount } from "@/lib/feedback-resolved";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { getWeeklyFirstCount } from "@/lib/weekly-first";
@@ -61,9 +66,17 @@ export async function getCloudState(userId: string): Promise<CloudState> {
  * `CourseCompletion` is the capstone evidence inside the sanitized blob
  * (`getVerifiedCompletions`), so a request cannot mint a certificate for a
  * course the learner did not finish and a stored record always matches the
- * progress it came from. Rows whose evidence is gone (the learner un-completed
- * the capstone) are removed, which is what keeps the showcase gate and the
- * weekly board resting on the same server-derived truth.
+ * progress it came from.
+ *
+ * A stored completion is never deleted and never moved earlier. Deleting on a
+ * push that lacked the capstone let a second device with less progress erase
+ * an earned certificate (the login path pushes whichever side it picked), and
+ * switching the final-project path dropped the previous course's row. Rows are
+ * now write-once evidence: new evidence adds a row, later evidence can move a
+ * date forward, and nothing else removes it.
+ *
+ * Section certificates are recorded the same way, next to the course rows, so
+ * adding a lesson to a finished section can no longer revoke them.
  */
 export async function saveCloudState(
   userId: string,
@@ -76,28 +89,104 @@ export async function saveCloudState(
     update: { data: clean as unknown as Prisma.InputJsonValue },
   });
 
-  const completions = getVerifiedCompletions(clean);
-  for (const completion of completions) {
-    const completedAt = new Date(completion.completedAt);
-    await prisma.courseCompletion.upsert({
-      where: { userId_courseId: { userId, courseId: completion.courseId } },
-      create: {
-        userId,
-        courseId: completion.courseId,
-        title: completion.title,
-        completedAt,
-      },
-      update: { title: completion.title, completedAt },
-    });
-  }
-  await prisma.courseCompletion.deleteMany({
-    where: {
-      userId,
-      courseId: { notIn: completions.map((completion) => completion.courseId) },
-    },
-  });
+  await saveCourseCompletions(userId, getVerifiedCompletions(clean));
+  await saveSectionCompletions(
+    userId,
+    collectCompletedSections(
+      getCourseStructure().map((section) => ({
+        id: section.id,
+        title: section.title,
+        slugs: section.lessons.map((lesson) => lesson.slug),
+      })),
+      clean.lessons ?? null
+    )
+  );
 
   await saveWeeklyXpRows(userId, clean);
+}
+
+/**
+ * Writes the course certificates the blob provides evidence for. An existing
+ * row is kept: its date only moves later when a genuinely later completion is
+ * seen, and a course the learner finished under an earlier final-project path
+ * stays (so its shared link keeps working).
+ */
+async function saveCourseCompletions(
+  userId: string,
+  completions: ReturnType<typeof getVerifiedCompletions>
+): Promise<void> {
+  if (completions.length === 0) return;
+
+  const existing = await prisma.courseCompletion.findMany({
+    where: { userId },
+    select: { courseId: true, completedAt: true },
+  });
+  const byCourse = new Map(existing.map((row) => [row.courseId, row]));
+
+  for (const completion of completions) {
+    const completedAt = new Date(completion.completedAt);
+    const row = byCourse.get(completion.courseId);
+    if (!row) {
+      await prisma.courseCompletion.create({
+        data: {
+          userId,
+          courseId: completion.courseId,
+          title: completion.title,
+          completedAt,
+        },
+      });
+      continue;
+    }
+    if (completedAt.getTime() > row.completedAt.getTime()) {
+      await prisma.courseCompletion.update({
+        where: { userId_courseId: { userId, courseId: completion.courseId } },
+        data: { title: completion.title, completedAt },
+      });
+    }
+  }
+}
+
+/**
+ * Records a durable section certificate for every section the blob proves the
+ * learner finished. Idempotent: a missing row is created, an existing row is
+ * never downgraded, and its date only moves later when a genuinely later
+ * completion is seen. The claimed date is bounded like the course date, so a
+ * future timestamp stores as now.
+ */
+async function saveSectionCompletions(
+  userId: string,
+  sections: CompletedSection[]
+): Promise<void> {
+  if (sections.length === 0) return;
+
+  const existing = await prisma.sectionCompletion.findMany({
+    where: { userId },
+    select: { sectionId: true, completedAt: true },
+  });
+  const bySection = new Map(existing.map((row) => [row.sectionId, row]));
+
+  for (const section of sections) {
+    const completedAt = new Date(boundCompletedAt(section.completedAt));
+    const row = bySection.get(section.sectionId);
+    if (!row) {
+      await prisma.sectionCompletion.upsert({
+        where: {
+          userId_sectionId: { userId, sectionId: section.sectionId },
+        },
+        create: { userId, sectionId: section.sectionId, completedAt },
+        // A concurrent push may have created the row between the read and the
+        // write; an empty update keeps the existing (never downgraded) record.
+        update: {},
+      });
+      continue;
+    }
+    if (completedAt.getTime() > row.completedAt.getTime()) {
+      await prisma.sectionCompletion.update({
+        where: { userId_sectionId: { userId, sectionId: section.sectionId } },
+        data: { completedAt },
+      });
+    }
+  }
 }
 
 /**

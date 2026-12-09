@@ -52,7 +52,7 @@ export function getVerifiedCompletions(
 }
 
 /** Clamps a claimed completion date to a real, past timestamp. */
-function boundCompletedAt(value: string, now: Date): string {
+export function boundCompletedAt(value: string, now: Date = new Date()): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime()) || parsed.getTime() > now.getTime() + CLOCK_SLACK_MS) {
     return now.toISOString();

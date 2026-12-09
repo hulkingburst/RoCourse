@@ -36,6 +36,48 @@ export interface SectionSlugList {
   slugs: readonly string[];
 }
 
+export interface AlmostCompleteSection {
+  sectionId: string;
+  title: string;
+  /** Lessons in the section that have no completion, in course order. */
+  missing: { slug: string; title: string }[];
+}
+
+/**
+ * Sections that are one lesson short of a certificate. Used by the certificate
+ * empty state to name the section (and lesson) the learner is closest to
+ * finishing, instead of a generic "keep going".
+ */
+export function findAlmostCompleteSections(
+  sections: readonly {
+    id: string;
+    title: string;
+    lessons: readonly { slug: string; title: string }[];
+  }[],
+  lessons: Record<string, LessonRecord> | null | undefined,
+  maxMissing = 1
+): AlmostCompleteSection[] {
+  if (!lessons) return [];
+  const out: AlmostCompleteSection[] = [];
+  for (const section of sections) {
+    if (section.lessons.length === 0) continue;
+    const missing = section.lessons.filter(
+      (lesson) => !lessons[lesson.slug]?.completedAt
+    );
+    if (missing.length > 0 && missing.length <= maxMissing) {
+      out.push({
+        sectionId: section.id,
+        title: section.title,
+        missing: missing.map((lesson) => ({
+          slug: lesson.slug,
+          title: lesson.title,
+        })),
+      });
+    }
+  }
+  return out;
+}
+
 /** Returns the sections whose lessons are all complete, in course order. */
 export function collectCompletedSections(
   sections: readonly SectionSlugList[],

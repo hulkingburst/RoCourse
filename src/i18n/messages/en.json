@@ -495,6 +495,7 @@
     "emptyBody": "You earn a certificate when you complete the final project or finish every lesson in a section. Head back to the course and keep going — you're close.",
     "goToFinalProject": "Go to the final project",
     "viewProfile": "View profile",
+    "almostSection": "One more lesson earns the {section} certificate:",
     "signInTitle": "Sign in to view certificates",
     "signInBody": "Certificates are linked to your account. Sign in to see and download the ones you've earned.",
     "svg": {

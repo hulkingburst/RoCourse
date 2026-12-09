@@ -149,6 +149,14 @@ export const SECTION_THEMES: Record<string, CertificateTheme> = {
     muted: "#926A3F",
     gold: "#B45309",
   },
+  "anti-cheat": {
+    id: "anti-cheat",
+    label: "Anti-Cheat",
+    bg: "#F0FDFA",
+    ink: "#134E4A",
+    muted: "#3F7A74",
+    gold: "#0D9488",
+  },
   "advanced-studio": {
     id: "advanced-studio",
     label: "Advanced Studio",
