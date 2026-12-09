@@ -3619,52 +3619,11 @@
       "activityCount": 2
     },
     {
-      "slug": "security-audit",
-      "title": "Security audit — hunt the gaps in your wall",
-      "description": "Walk your game with an exploiter's checklist — every remote, every trust boundary, every free-typed value — and harden each gap before you ship.",
-      "sectionId": "anti-cheat",
-      "order": 4,
-      "difficulty": "intermediate",
-      "estimatedMinutes": 8,
-      "tags": [
-        "security",
-        "audit",
-        "remotes",
-        "validation",
-        "authority",
-        "review"
-      ],
-      "objectives": [
-        "Build a map of every trust boundary by inventorying your remotes",
-        "Judge each handler with the three-question audit: value, rules, pace",
-        "Harden the two most common findings — unchecked arguments and client-owned prices",
-        "Audit free-typed text before publishing"
-      ],
-      "prerequisites": [
-        "input-validation",
-        "server-authority",
-        "rate-limiting",
-        "data-security"
-      ],
-      "keywords": [
-        "audit",
-        "security",
-        "remote",
-        "trust",
-        "exploit",
-        "checklist",
-        "harden"
-      ],
-      "sectionTitle": "Anti-Cheat & Safety",
-      "sectionOrder": 9,
-      "activityCount": 6
-    },
-    {
       "slug": "cs-understanding-trust-boundaries",
       "title": "Trust boundaries — where a claim becomes a decision",
       "description": "Find every line where a claim from a player's machine becomes a decision on yours, and the three questions that audit each one.",
       "sectionId": "anti-cheat",
-      "order": 5,
+      "order": 4,
       "difficulty": "intermediate",
       "estimatedMinutes": 10,
       "tags": [
@@ -3698,6 +3657,48 @@
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
       "activityCount": 5
+    },
+    {
+      "slug": "security-audit",
+      "title": "Security audit — hunt the gaps in your wall",
+      "description": "Model the attacker first, then walk your boundary map with one checklist — value, rules, pace, and text — and harden each finding before you ship.",
+      "sectionId": "anti-cheat",
+      "order": 5,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 10,
+      "tags": [
+        "security",
+        "audit",
+        "threat",
+        "remotes",
+        "validation",
+        "review"
+      ],
+      "objectives": [
+        "Model the attacker — what they want, what a gap pays them, and which door they try first",
+        "Rank findings by what each one buys an exploiter, not by how clever the code looks",
+        "Run one audit pass over the boundary map — value, rules, pace, and text",
+        "Harden an unchecked argument with a catalog lookup"
+      ],
+      "prerequisites": [
+        "cs-understanding-trust-boundaries",
+        "server-authority",
+        "rate-limiting",
+        "data-security"
+      ],
+      "keywords": [
+        "audit",
+        "threat model",
+        "security",
+        "remote",
+        "trust",
+        "exploit",
+        "checklist",
+        "harden"
+      ],
+      "sectionTitle": "Anti-Cheat & Safety",
+      "sectionOrder": 9,
+      "activityCount": 3
     },
     {
       "slug": "cs-identity-proof",
@@ -3762,6 +3763,7 @@
       ],
       "prerequisites": [
         "security-audit",
+        "cs-understanding-trust-boundaries",
         "server-authority"
       ],
       "keywords": [
@@ -6047,23 +6049,23 @@
     ],
     "security-audit": [
       {
-        "id": "an-audit-is-a-map-of-trust-boundaries",
-        "text": "An audit is a map of trust boundaries",
+        "id": "model-the-attacker-before-you-audit",
+        "text": "Model the attacker before you audit",
         "level": 2
       },
       {
-        "id": "three-questions-for-every-boundary",
-        "text": "Three questions for every boundary",
+        "id": "one-checklist-every-door",
+        "text": "One checklist, every door",
         "level": 2
       },
       {
-        "id": "the-first-finding-unchecked-arguments",
-        "text": "The first finding: unchecked arguments",
+        "id": "the-finding-you-will-write-most-often-an-unchecked-argument",
+        "text": "The finding you will write most often: an unchecked argument",
         "level": 2
       },
       {
-        "id": "harden-the-handler",
-        "text": "Harden the handler",
+        "id": "harden-the-finding",
+        "text": "Harden the finding",
         "level": 2
       },
       {

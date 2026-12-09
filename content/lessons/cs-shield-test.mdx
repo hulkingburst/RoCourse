@@ -12,7 +12,7 @@ objectives:
   - "Run four probes against a private test build: forged completion, forged identity, forged row, and leaked id"
   - Read each result as PASS or FAIL against a boundary you already mapped
   - Turn a FAIL into one fix and re-run the probe
-prerequisites: [security-audit, server-authority]
+prerequisites: [security-audit, cs-understanding-trust-boundaries, server-authority]
 keywords: [probe, shield test, forge, identity, xp, log, regression, anticheat]
 ---
 
@@ -173,7 +173,7 @@ end)
 
 ## Read the log, close the loop
 
-A shield test is only worth running if a FAIL turns into a fix and the fix turns into a re-run. That is the same discipline as the audit lab and the same discipline as a bug hunt:
+A shield test is only worth running if a FAIL turns into a fix and the fix turns into a re-run. That is the same discipline as the security audit and the same discipline as a bug hunt:
 
 - **Log the attempt, not the verdict.** `forge live id -> server minted a new id, owner row intact` is a result you can compare next week. "Identity is fine" is not.
 - **Map every FAIL to a row on the boundary map.** If a FAIL doesn't name a boundary, the probe was aimed badly.
@@ -189,6 +189,6 @@ A probe build is an attacker's toolkit. Keep it in a private place, never point 
 Notice what the four probes have in common: none of them is a trick. Each one does exactly what the boundary was written to prevent, and each one passes only if the server's answer comes from its own side of the line. A wall you can only describe is a hope; a wall you can probe is a wall.
 </Note>
 
-You've now walked the whole track in the order it is learned: data security, rate limiting, server authority, the security audit, trust boundaries, identity proof, and this shield test.
+You've now walked the whole track in the order it is learned: data security, rate limiting, server authority, trust boundaries, the security audit, identity proof, and this shield test.
 
 </Step>

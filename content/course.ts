@@ -79,7 +79,7 @@ export const courseSections: CourseSectionConfig[] = [
     id: "anti-cheat",
     title: "Anti-Cheat & Safety",
     description:
-      "Read the walls before the walls read you — optional safety and anti-cheat practice for the whole course.",
+      "One security path for your game — trust boundaries, a threat model, an audit checklist, and a shield test you run against it.",
     order: 9,
     optional: true,
   },

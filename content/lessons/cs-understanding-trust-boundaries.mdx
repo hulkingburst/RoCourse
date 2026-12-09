@@ -3,7 +3,7 @@ slug: cs-understanding-trust-boundaries
 title: Trust boundaries — where a claim becomes a decision
 description: Find every line where a claim from a player's machine becomes a decision on yours, and the three questions that audit each one.
 sectionId: anti-cheat
-order: 5
+order: 4
 difficulty: intermediate
 estimatedMinutes: 10
 tags: [security, anti-cheat, trust, remotes, audit]
@@ -185,6 +185,6 @@ Before you write another feature, draw the map once. It is five lines long and i
 The dangerous boundaries are the ones you forgot you wrote: the debug remote you added on a Tuesday, the "skip intro" flag from a prototype, the save trigger that takes a slot name. An exploiter reads your map by searching for the same strings you would — so the boring, un-remembered remote is the one that bites.
 </Warning>
 
-Next up: identity proof — proving a caller owns the id it names.
+Next up: the security audit — model the attacker, then walk this map with one checklist.
 
 </Step>
