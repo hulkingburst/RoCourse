@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { countLessons } from "@/lib/lessons";
+import { countLessons, getCourseStructure } from "@/lib/lessons";
 import { extractBadgeStats, type BadgeStats } from "@/lib/badges";
 import { getWeeklyFirstCount } from "@/lib/weekly-first";
 import { getFeedbackResolvedCount } from "@/lib/feedback-resolved";
@@ -46,6 +46,12 @@ export interface PublicProfile {
   stats: PublicStats;
   badgeStats: BadgeStats;
   completions: PublicCompletion[];
+  /** Durable section certificates, in course order. Empty when none. */
+  sectionCertificates: {
+    sectionId: string;
+    title: string;
+    completedAt: Date;
+  }[];
   followerCount: number;
   followingCount: number;
 }
@@ -191,6 +197,9 @@ export async function getPublicProfile(
         orderBy: { completedAt: "asc" },
         select: { courseId: true, title: true, completedAt: true },
       },
+      sectionCompletions: {
+        select: { sectionId: true, completedAt: true },
+      },
       _count: { select: { followers: true, following: true } },
     },
   });
@@ -201,6 +210,19 @@ export async function getPublicProfile(
   if (!user.publicProfile && user.id !== viewerId) return null;
 
   const totalLessons = countLessons();
+
+  // Stored rows are the proof; the title comes from the live course, so a row
+  // for a section the course no longer has is skipped — the same rule as
+  // unionSectionCompletions. Course order keeps the list stable.
+  const storedSections = new Map(
+    user.sectionCompletions.map((row) => [row.sectionId, row.completedAt])
+  );
+  const sectionCertificates = getCourseStructure().flatMap((section) => {
+    const completedAt = storedSections.get(section.id);
+    return completedAt
+      ? [{ sectionId: section.id, title: section.title, completedAt }]
+      : [];
+  });
 
   const badgeStats = extractBadgeStats(user.progress?.data, totalLessons);
   // Weekly-first placement is global leaderboard data, not in the progress
@@ -225,6 +247,7 @@ export async function getPublicProfile(
       title: completion.title,
       completedAt: completion.completedAt.toISOString(),
     })),
+    sectionCertificates,
     followerCount: user._count.followers,
     followingCount: user._count.following,
   };

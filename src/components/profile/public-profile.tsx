@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
+  Award,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -214,6 +215,33 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {new Date(completion.completedAt).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {profile.sectionCertificates.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="h-5 w-5 text-muted-foreground" />
+              {t("sectionCertificates")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            {profile.sectionCertificates.map((certificate) => (
+              <div
+                key={certificate.sectionId}
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {certificate.title}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {new Date(certificate.completedAt).toLocaleDateString()}
                 </span>
               </div>
             ))}
