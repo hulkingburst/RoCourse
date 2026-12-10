@@ -23,7 +23,7 @@ interface LessonStepperProps {
   title: string;
   description: string;
   stepMetas: StepMeta[];
-  activityCount: number;
+  activitySteps: number[];
   /**
    * True when this lesson may be opened with no progress: the first lesson of
    * the course, or the opening lesson of an optional section.
@@ -46,7 +46,7 @@ export function LessonStepper({
   title,
   description,
   stepMetas,
-  activityCount,
+  activitySteps,
   startsOpen,
   prevSlug,
   prevTitle,
@@ -197,7 +197,7 @@ export function LessonStepper({
                 )
               }
             />
-            <LessonMedalBadge slug={slug} activityCount={activityCount} className="h-5 w-5" />
+            <LessonMedalBadge slug={slug} activitySteps={activitySteps} className="h-5 w-5" />
             {mounted && (
               <button
                 type="button"

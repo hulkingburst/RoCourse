@@ -31,6 +31,11 @@ export interface LessonMeta extends LessonFrontmatter {
   sectionOrder: number;
   /** Number of graded activity steps in the lesson — the medal's total. */
   activityCount: number;
+  /**
+   * Step indices that contain a graded activity. Stored first-try values name
+   * these indices, so the medal can ignore values whose activity is gone.
+   */
+  activitySteps: number[];
 }
 
 export interface CourseSection {

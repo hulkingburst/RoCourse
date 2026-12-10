@@ -14,7 +14,7 @@ const MEDAL_COLOR: Record<LessonMedal, string> = {
 
 interface LessonMedalProps {
   slug: string;
-  activityCount: number;
+  activitySteps: readonly number[];
   className?: string;
 }
 
@@ -23,11 +23,11 @@ interface LessonMedalProps {
  * lesson's graded activity steps were solved on the first attempt. Reads the
  * progress store by lesson slug, so it can live in server-rendered layouts.
  */
-export function LessonMedalBadge({ slug, activityCount, className }: LessonMedalProps) {
+export function LessonMedalBadge({ slug, activitySteps, className }: LessonMedalProps) {
   const t = useTranslations("medal");
   const record = useProgressStore((state) => state.lessons[slug]);
-  const firstTry = record?.firstTrySolvedSteps?.length ?? 0;
-  const { medal, correct, total } = lessonMedal(firstTry, activityCount);
+  const firstTry = record?.firstTrySolvedSteps ?? [];
+  const { medal, correct, total } = lessonMedal(firstTry, activitySteps);
   if (!medal) return null;
 
   return (

@@ -17,9 +17,12 @@ import { useProgressStore } from "@/lib/progress-store";
  */
 export function ReviewLesson({
   title,
+  activitySteps,
   children,
 }: {
   title: string;
+  /** Step indices that still contain an activity in the current lesson. */
+  activitySteps: readonly number[];
   children: React.ReactNode[];
 }) {
   const t = useTranslations("review");
@@ -29,11 +32,33 @@ export function ReviewLesson({
   const hydrated = useProgressStore((state) => state.hydrated);
 
   const steps = React.Children.toArray(children);
+  const activitySet = React.useMemo(
+    () => new Set(activitySteps),
+    [activitySteps]
+  );
   const missed = React.useMemo(() => {
     return (missedSteps[slug] ?? [])
-      .filter((index) => index >= 0 && index < steps.length)
+      .filter(
+        (index) =>
+          index >= 0 && index < steps.length && activitySet.has(index)
+      )
       .sort((a, b) => a - b);
-  }, [missedSteps, slug, steps.length]);
+  }, [missedSteps, slug, steps.length, activitySet]);
+
+  /**
+   * An entry can outlive the exercise it points at: when a lesson drops an
+   * activity, its step index stays in the ledger and would queue a step with
+   * nothing to answer, forever. Clear every entry that no longer names an
+   * activity (or a step at all) as soon as progress has loaded.
+   */
+  React.useEffect(() => {
+    if (!hydrated) return;
+    for (const step of missedSteps[slug] ?? []) {
+      if (step < 0 || step >= steps.length || !activitySet.has(step)) {
+        updateMissedStep(slug, step, true);
+      }
+    }
+  }, [hydrated, missedSteps, slug, steps.length, activitySet, updateMissedStep]);
 
   const onResultFor = React.useCallback(
     (step: number) => (correct: boolean) => {

@@ -49,7 +49,18 @@ export function detectGradedActivity(source: string): boolean {
 
 /** Number of steps containing at least one graded activity — the medal total. */
 export function countActivitySteps(source: string): number {
-  return splitLessonSource(source).filter((step) => detectGradedActivity(step.source)).length;
+  return gradedActivitySteps(source).length;
+}
+
+/**
+ * Step indices containing at least one graded activity, in lesson order. The
+ * medal needs the indices, not just the count: stored first-try values are
+ * step indices, and an activity removed from a lesson leaves a value behind.
+ */
+export function gradedActivitySteps(source: string): number[] {
+  return splitLessonSource(source).flatMap((step, index) =>
+    detectGradedActivity(step.source) ? [index] : []
+  );
 }
 
 export function splitLessonSource(source: string): StepSource[] {

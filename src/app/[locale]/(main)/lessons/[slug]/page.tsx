@@ -117,7 +117,7 @@ export default async function LessonPage({
           title={lesson.meta.title}
           description={lesson.meta.description}
           stepMetas={compiledSteps.map((step) => ({ hasActivity: step.hasActivity }))}
-          activityCount={lesson.meta.activityCount}
+          activitySteps={lesson.meta.activitySteps}
           startsOpen={startsOpen}
           prevSlug={prev?.slug ?? null}
           prevTitle={prev?.title ?? null}

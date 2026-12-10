@@ -65,9 +65,17 @@ export default async function ReviewLessonPage({
     </div>
   ));
 
+  // Step indices that still have an activity, so a review entry left behind by
+  // an exercise the lesson no longer has can be cleared instead of re-rendered.
+  const activitySteps = safeSteps.flatMap((step, index) =>
+    step.hasActivity ? [index] : []
+  );
+
   return (
     <LessonProvider slug={lesson.meta.slug} title={lesson.meta.title}>
-      <ReviewLesson title={lesson.meta.title}>{compiledSteps}</ReviewLesson>
+      <ReviewLesson title={lesson.meta.title} activitySteps={activitySteps}>
+        {compiledSteps}
+      </ReviewLesson>
     </LessonProvider>
   );
 }

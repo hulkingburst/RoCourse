@@ -23,11 +23,15 @@ export function limiterIdentity(...parts: string[]): string {
 /**
  * Trusted, pseudonymized client identity used as a rate-limit key.
  *
- * The underlying address is resolved from CF-Connecting-IP when present (set
- * by Cloudflare at the edge, not spoofable by the client), then x-real-ip (set
- * by the edge proxy, so not spoofable by the client), then the rightmost
+ * The address is resolved from headers a proxy writes, in an order that
+ * assumes Vercel: x-real-ip is set by the edge itself, then the rightmost
  * x-forwarded-for entry, which is the one appended by the nearest trusted
  * proxy. The leftmost entry is client-supplied and must never be trusted.
+ *
+ * cf-connecting-ip is read first only when a deploy variable says Cloudflare
+ * is in front (`TRUST_CF_CONNECTING_IP=1`), because Cloudflare strips a
+ * client-supplied copy. On Vercel no proxy does that, so trusting the header
+ * there let a caller pick a fresh bucket for every request by sending it.
  *
  * The resolved address is immediately hashed (see `limiterIdentity`) so the
  * raw IP is never stored; callers only ever see the pseudonym. Same address
@@ -39,8 +43,10 @@ export function trustedIp(headers: { get(name: string): string | null }): string
 
 /** The resolved client address, before pseudonymization. Internal only. */
 function rawTrustedIp(headers: { get(name: string): string | null }): string {
-  const cf = headers.get("cf-connecting-ip")?.trim();
-  if (cf) return cf;
+  if (trustsCfConnectingIp()) {
+    const cf = headers.get("cf-connecting-ip")?.trim();
+    if (cf) return cf;
+  }
   const real = headers.get("x-real-ip")?.trim();
   if (real) return real;
   const forwarded = headers.get("x-forwarded-for");
@@ -52,11 +58,18 @@ function rawTrustedIp(headers: { get(name: string): string | null }): string {
     const last = parts[parts.length - 1];
     if (last) return last;
   }
-  // On Vercel x-real-ip is always set; behind Cloudflare cf-connecting-ip is
-  // always set, so "unknown" only surfaces in local/dev where there's no
-  // proxy. It's a shared bucket then, which merely throttles local traffic
-  // together — not a real risk.
+  // On Vercel x-real-ip is always set, so "unknown" only surfaces in local/dev
+  // where there's no proxy. It's a shared bucket then, which merely throttles
+  // local traffic together — not a real risk.
   return "unknown";
+}
+
+/**
+ * True only for a deployment that has Cloudflare in front. The flag is opt-in,
+ * so the default (Vercel) never trusts a header the caller can set.
+ */
+function trustsCfConnectingIp(): boolean {
+  return process.env.TRUST_CF_CONNECTING_IP === "1";
 }
 
 /** Best-effort pseudonymized client identity from a web Request. */

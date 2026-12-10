@@ -3,7 +3,7 @@ import path from "node:path";
 import yaml from "js-yaml";
 import { courseSections } from "@content/course";
 import { slugify } from "@/lib/utils";
-import { countActivitySteps } from "@/lib/steps";
+import { gradedActivitySteps } from "@/lib/steps";
 import type {
   Heading,
   Lesson,
@@ -172,11 +172,13 @@ function extractHeadings(source: string): Heading[] {
 function toMeta(file: LessonFile): LessonMeta {
   const base = normalizeMeta(parseFrontmatter(file.raw), file.fileName);
   const section = courseSections.find((s) => s.id === base.sectionId)!;
+  const activitySteps = gradedActivitySteps(file.raw);
   return {
     ...base,
     sectionTitle: section.title,
     sectionOrder: section.order,
-    activityCount: countActivitySteps(file.raw),
+    activityCount: activitySteps.length,
+    activitySteps,
   };
 }
 

@@ -21,7 +21,10 @@
       "keywords": [],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 1
+      "activityCount": 1,
+      "activitySteps": [
+        3
+      ]
     },
     {
       "slug": "installing-studio",
@@ -45,7 +48,10 @@
       "keywords": [],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 1
+      "activityCount": 1,
+      "activitySteps": [
+        3
+      ]
     },
     {
       "slug": "studio-interface",
@@ -79,7 +85,10 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 1
+      "activityCount": 1,
+      "activitySteps": [
+        4
+      ]
     },
     {
       "slug": "studio-window",
@@ -114,7 +123,12 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "workspace-parts",
@@ -146,7 +160,11 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        3,
+        4
+      ]
     },
     {
       "slug": "play-testing",
@@ -178,7 +196,10 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 1
+      "activityCount": 1,
+      "activitySteps": [
+        2
+      ]
     },
     {
       "slug": "output-errors",
@@ -209,7 +230,12 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "bug-hunt-first",
@@ -241,7 +267,14 @@
       ],
       "sectionTitle": "Getting Started",
       "sectionOrder": 0,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "recap-studio",
@@ -274,7 +307,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "scripts",
@@ -307,7 +345,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "variables",
@@ -339,7 +382,13 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "variable-naming",
@@ -370,7 +419,11 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        2,
+        3
+      ]
     },
     {
       "slug": "types",
@@ -406,7 +459,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "numbers",
@@ -438,7 +496,11 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        3
+      ]
     },
     {
       "slug": "strings",
@@ -470,7 +532,11 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        3
+      ]
     },
     {
       "slug": "string-patterns",
@@ -509,7 +575,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "booleans",
@@ -544,7 +615,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "functions",
@@ -575,7 +651,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "function-returns",
@@ -607,7 +688,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "conditionals",
@@ -640,7 +726,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "loops",
@@ -672,7 +763,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "for-loops",
@@ -703,7 +799,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "tables",
@@ -735,7 +836,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "task-wait",
@@ -769,7 +875,11 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        3
+      ]
     },
     {
       "slug": "comments",
@@ -799,7 +909,11 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        3
+      ]
     },
     {
       "slug": "events",
@@ -833,7 +947,12 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "bug-hunt-basics",
@@ -866,7 +985,15 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "arrange-code-basics",
@@ -899,7 +1026,14 @@
       ],
       "sectionTitle": "Luau Basics",
       "sectionOrder": 1,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "recap-basics",
@@ -932,7 +1066,13 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "leaderstats",
@@ -964,7 +1104,12 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "player-added",
@@ -995,7 +1140,12 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "user-id",
@@ -1026,7 +1176,11 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        2
+      ]
     },
     {
       "slug": "datastores",
@@ -1061,7 +1215,12 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "pcall",
@@ -1096,7 +1255,11 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        2,
+        3
+      ]
     },
     {
       "slug": "loading-data",
@@ -1128,7 +1291,12 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "save-loop",
@@ -1160,7 +1328,12 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "remotes",
@@ -1193,7 +1366,13 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "input-validation",
@@ -1233,7 +1412,13 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        5
+      ]
     },
     {
       "slug": "bug-hunt-data",
@@ -1266,7 +1451,15 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "funnel-analysis",
@@ -1306,7 +1499,16 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 7
+      "activityCount": 7,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     },
     {
       "slug": "arrange-save-loop",
@@ -1339,7 +1541,14 @@
       ],
       "sectionTitle": "Player Data & Security",
       "sectionOrder": 2,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "guis",
@@ -1375,7 +1584,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "udim2",
@@ -1408,7 +1622,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "gui-styling",
@@ -1442,7 +1661,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "user-input-service",
@@ -1478,7 +1702,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "context-action-service",
@@ -1512,7 +1741,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "shop-ui",
@@ -1546,7 +1780,12 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "ui-menus",
@@ -1586,7 +1825,15 @@
       ],
       "sectionTitle": "UI & Screens",
       "sectionOrder": 3,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "recap-data",
@@ -1619,7 +1866,13 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "clicker",
@@ -1654,7 +1907,13 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "idle-loop",
@@ -1686,7 +1945,12 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "upgrades",
@@ -1720,7 +1984,13 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "modules",
@@ -1754,7 +2024,13 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "oop-metatables",
@@ -1795,7 +2071,12 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "teams",
@@ -1834,7 +2115,12 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "proximity-prompt",
@@ -1870,7 +2156,11 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        1,
+        4
+      ]
     },
     {
       "slug": "bug-hunt-systems",
@@ -1903,7 +2193,15 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "arrange-shop",
@@ -1936,7 +2234,14 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "controller-support",
@@ -1973,7 +2278,13 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        4,
+        5
+      ]
     },
     {
       "slug": "quest-systems",
@@ -2014,7 +2325,14 @@
       ],
       "sectionTitle": "Game Systems",
       "sectionOrder": 4,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "recap-gameplay",
@@ -2048,7 +2366,13 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "vector3-cframe",
@@ -2085,7 +2409,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "players",
@@ -2117,7 +2446,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "characters",
@@ -2151,7 +2485,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "custom-movement",
@@ -2193,7 +2532,16 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 7
+      "activityCount": 7,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     },
     {
       "slug": "animations",
@@ -2227,7 +2575,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "npcs",
@@ -2266,7 +2619,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "instances",
@@ -2300,7 +2658,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "attributes",
@@ -2331,7 +2694,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "sounds",
@@ -2363,7 +2731,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "particle-effects",
@@ -2402,7 +2775,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "tweens",
@@ -2435,7 +2813,13 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "camera-control",
@@ -2468,7 +2852,14 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "camera-cutscenes",
@@ -2502,7 +2893,14 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "lighting-atmosphere",
@@ -2544,7 +2942,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        4,
+        5
+      ]
     },
     {
       "slug": "raycasting",
@@ -2579,7 +2982,14 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "bug-hunt-world",
@@ -2612,7 +3022,15 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "arrange-tween",
@@ -2645,7 +3063,14 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "studio-features",
@@ -2681,7 +3106,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "health-damage",
@@ -2719,7 +3149,13 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "melee-combat",
@@ -2761,7 +3197,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "inventory-hotbar",
@@ -2803,7 +3244,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "checkpoints",
@@ -2843,7 +3289,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "vehicles",
@@ -2885,7 +3336,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "teleporting",
@@ -2924,7 +3380,12 @@
       ],
       "sectionTitle": "World & Players",
       "sectionOrder": 5,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        4
+      ]
     },
     {
       "slug": "recap-objects",
@@ -2958,7 +3419,13 @@
       ],
       "sectionTitle": "Publishing & Testing",
       "sectionOrder": 6,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "publishing",
@@ -2992,7 +3459,12 @@
       ],
       "sectionTitle": "Publishing & Testing",
       "sectionOrder": 6,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "sharing-permissions",
@@ -3023,7 +3495,12 @@
       ],
       "sectionTitle": "Publishing & Testing",
       "sectionOrder": 6,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "datastore-testing",
@@ -3058,7 +3535,13 @@
       ],
       "sectionTitle": "Publishing & Testing",
       "sectionOrder": 6,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "monetization",
@@ -3094,7 +3577,12 @@
       ],
       "sectionTitle": "Publishing & Testing",
       "sectionOrder": 6,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "recap-publishing",
@@ -3128,7 +3616,12 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "debugging",
@@ -3160,7 +3653,12 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "print-debugging",
@@ -3192,7 +3690,12 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "common-errors",
@@ -3223,7 +3726,13 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "optimization",
@@ -3256,7 +3765,14 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "client-performance",
@@ -3295,7 +3811,14 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        5,
+        7
+      ]
     },
     {
       "slug": "memory-leaks",
@@ -3331,7 +3854,14 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "refactoring",
@@ -3370,7 +3900,15 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "testing-fundamentals",
@@ -3409,7 +3947,15 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 6
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "next-steps",
@@ -3440,7 +3986,12 @@
       ],
       "sectionTitle": "Leveling Up",
       "sectionOrder": 7,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "recap-course",
@@ -3472,7 +4023,12 @@
       ],
       "sectionTitle": "Final Project",
       "sectionOrder": 8,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "slug": "final-project",
@@ -3507,7 +4063,16 @@
       ],
       "sectionTitle": "Final Project",
       "sectionOrder": 8,
-      "activityCount": 7
+      "activityCount": 7,
+      "activitySteps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
     },
     {
       "slug": "data-security",
@@ -3540,7 +4105,13 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     {
       "slug": "rate-limiting",
@@ -3577,7 +4148,13 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 4
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        5
+      ]
     },
     {
       "slug": "server-authority",
@@ -3616,7 +4193,11 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 2
+      "activityCount": 2,
+      "activitySteps": [
+        3,
+        4
+      ]
     },
     {
       "slug": "cs-understanding-trust-boundaries",
@@ -3656,7 +4237,14 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "security-audit",
@@ -3698,7 +4286,12 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 3
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        3,
+        4
+      ]
     },
     {
       "slug": "cs-identity-proof",
@@ -3737,7 +4330,14 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "cs-shield-test",
@@ -3778,7 +4378,14 @@
       ],
       "sectionTitle": "Anti-Cheat & Safety",
       "sectionOrder": 9,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     },
     {
       "slug": "viewport-frames",
@@ -3816,7 +4423,14 @@
       ],
       "sectionTitle": "Advanced Studio",
       "sectionOrder": 10,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     {
       "slug": "plugin-basics",
@@ -3854,7 +4468,14 @@
       ],
       "sectionTitle": "Advanced Studio",
       "sectionOrder": 10,
-      "activityCount": 5
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
     }
   ],
   "headings": {
