@@ -2,7 +2,7 @@
  * Content integrity checks for `content/lessons/*.mdx`.
  *
  * Run `npm run check:content` after editing a lesson (and before shipping one).
- * Five checks:
+ * Seven checks:
  *
  *   1. Every objective is a readable string. YAML turns an unquoted
  *      `key: value` list item into a mapping, and that used to reach pages as
@@ -19,6 +19,10 @@
  *   5. The committed snapshot in `src/generated/content-snapshot.json` matches
  *      a fresh build, so the Cloudflare bundle can never serve a lesson list
  *      that drifted from the files.
+ *   6. The lesson count and total estimated minutes match the release figures
+ *      below, so a lost lesson file or a minutes typo cannot ship silently.
+ *   7. No lesson renders the literal text "[object Object]" — not in its parsed
+ *      metadata, its headings, or its body outside code fences.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -29,6 +33,29 @@ import yaml from "js-yaml";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT_DIR = path.join(root, "content", "lessons");
 const SNAPSHOT = path.join(root, "src", "generated", "content-snapshot.json");
+
+/**
+ * Release figures: the lesson count and the sum of every estimatedMinutes.
+ * Update both in the same commit as the content change they describe.
+ */
+const EXPECTED_LESSON_COUNT = 111;
+const EXPECTED_TOTAL_MINUTES = 621;
+
+/** Every string in a parsed value, paired with its dotted path. */
+function stringLeaves(value, prefix = "") {
+  if (typeof value === "string") return [[prefix || "value", value]];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) =>
+      stringLeaves(item, prefix ? `${prefix}[${index}]` : `[${index}]`)
+    );
+  }
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, item]) =>
+      stringLeaves(item, prefix ? `${prefix}.${key}` : key)
+    );
+  }
+  return [];
+}
 
 /**
  * The app imports through the tsconfig `paths` aliases, which plain Node does
@@ -117,6 +144,12 @@ for (const file of files) {
         `(${JSON.stringify(objective)})`
     );
   });
+
+  // The body is MDX, so a literal here would render as visible text.
+  const body = close === -1 ? raw : raw.slice(close + 4);
+  if (body.replace(/```[\s\S]*?```/g, "").includes("[object Object]")) {
+    failures.push(`${file}: lesson body renders the literal "[object Object]"`);
+  }
 }
 
 /** Parsed metas must also be clean: a mapping that slips past the raw check. */
@@ -129,10 +162,18 @@ if (failures.length === 0) {
   }
 
   if (snapshot) {
+    const literal = "[object Object]";
     for (const meta of snapshot.metas) {
-      for (const objective of meta.objectives) {
-        if (objective.includes("[object Object]")) {
-          failures.push(`${meta.slug}: parsed objective contains "[object Object]"`);
+      for (const [field, text] of stringLeaves(meta)) {
+        if (text.includes(literal)) {
+          failures.push(`${meta.slug}: parsed ${field} contains the literal "${literal}"`);
+        }
+      }
+    }
+    for (const [slug, headings] of Object.entries(snapshot.headings)) {
+      for (const [field, text] of stringLeaves(headings)) {
+        if (text.includes(literal)) {
+          failures.push(`${slug}: parsed heading ${field} contains the literal "${literal}"`);
         }
       }
     }
@@ -158,6 +199,23 @@ if (failures.length === 0) {
       }
     }
 
+    const totalMinutes = snapshot.metas.reduce(
+      (sum, meta) => sum + meta.estimatedMinutes,
+      0
+    );
+    if (snapshot.metas.length !== EXPECTED_LESSON_COUNT) {
+      failures.push(
+        `lesson count is ${snapshot.metas.length}, expected ${EXPECTED_LESSON_COUNT} — ` +
+          "update EXPECTED_LESSON_COUNT in scripts/check-content.mjs with the release"
+      );
+    }
+    if (totalMinutes !== EXPECTED_TOTAL_MINUTES) {
+      failures.push(
+        `total estimated minutes are ${totalMinutes}, expected ${EXPECTED_TOTAL_MINUTES} — ` +
+          "update EXPECTED_TOTAL_MINUTES in scripts/check-content.mjs with the release"
+      );
+    }
+
     const serialized = `${JSON.stringify(snapshot, null, 2)}\n`;
     const onDisk = existsSync(SNAPSHOT) ? readFileSync(SNAPSHOT, "utf8") : null;
     if (onDisk === null) {
@@ -178,7 +236,11 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
+const totalMinutes = snapshot.metas.reduce(
+  (sum, meta) => sum + meta.estimatedMinutes,
+  0
+);
 console.log(
-  `[content-check] ok — ${files.length} lessons, ${snapshot.metas.length} in the snapshot, ` +
-    "no forward prerequisites, snapshot fresh"
+  `[content-check] ok — ${snapshot.metas.length} lessons, ${totalMinutes} minutes, ` +
+    "no forward prerequisites, no [object Object], snapshot fresh"
 );

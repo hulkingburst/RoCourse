@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "check:content": "node scripts/check-content.mjs",
     "postinstall": "prisma generate",
     "content:snapshot": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-content-snapshot.mjs",
@@ -65,9 +67,11 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "jsdom": "^29.1.1",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vitest": "^4.1.12",
     "wrangler": "^4.170.0"
   },
   "overrides": {
