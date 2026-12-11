@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { countLessons, getCourseStructure } from "@/lib/lessons";
+import { getCompletions } from "@/lib/completions";
+import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
+import { collectCompletedSections } from "@/lib/section-completion";
+import { unionSectionCompletions } from "@/lib/certificates";
+import type { ProgressSnapshot } from "@/lib/sync-types";
 import { extractBadgeStats, type BadgeStats } from "@/lib/badges";
 import { getWeeklyFirstCount } from "@/lib/weekly-first";
 import { getFeedbackResolvedCount } from "@/lib/feedback-resolved";
@@ -210,19 +215,48 @@ export async function getPublicProfile(
   if (!user.publicProfile && user.id !== viewerId) return null;
 
   const totalLessons = countLessons();
-
-  // Stored rows are the proof; the title comes from the live course, so a row
-  // for a section the course no longer has is skipped — the same rule as
-  // unionSectionCompletions. Course order keeps the list stable.
-  const storedSections = new Map(
-    user.sectionCompletions.map((row) => [row.sectionId, row.completedAt])
+  const progress = sanitizeSnapshot(
+    user.progress?.data as Partial<ProgressSnapshot> | null | undefined
   );
-  const sectionCertificates = getCourseStructure().flatMap((section) => {
-    const completedAt = storedSections.get(section.id);
-    return completedAt
-      ? [{ sectionId: section.id, title: section.title, completedAt }]
-      : [];
-  });
+
+  // The progress blob and the completion rows are written in separate steps, so
+  // either side can be ahead. Stored rows are durable proof; the blob adds
+  // anything those rows have not recorded yet, so a partial write cannot leave
+  // the public profile showing less than the learner has finished. A row for a
+  // section the course no longer has is skipped, the same rule as
+  // unionSectionCompletions. Course order keeps the list stable.
+  const sections = getCourseStructure().map((section) => ({
+    id: section.id,
+    title: section.title,
+    slugs: section.lessons.map((lesson) => lesson.slug),
+  }));
+  const sectionCertificates = unionSectionCompletions(
+    sections,
+    collectCompletedSections(sections, progress.lessons),
+    user.sectionCompletions
+  ).map((certificate) => ({
+    ...certificate,
+    completedAt: new Date(certificate.completedAt),
+  }));
+
+  const completionsByCourse = new Map(
+    user.completions.map((completion) => [
+      completion.courseId,
+      {
+        courseId: completion.courseId,
+        title: completion.title,
+        completedAt: completion.completedAt.toISOString(),
+      },
+    ])
+  );
+  for (const completion of getCompletions(progress)) {
+    if (!completionsByCourse.has(completion.courseId)) {
+      completionsByCourse.set(completion.courseId, completion);
+    }
+  }
+  const completions = [...completionsByCourse.values()].sort((a, b) =>
+    a.completedAt < b.completedAt ? -1 : a.completedAt > b.completedAt ? 1 : 0
+  );
 
   const badgeStats = extractBadgeStats(user.progress?.data, totalLessons);
   // Weekly-first placement is global leaderboard data, not in the progress
@@ -242,11 +276,7 @@ export async function getPublicProfile(
     totalLessons,
     stats: extractPublicStats(user.progress?.data),
     badgeStats,
-    completions: user.completions.map((completion) => ({
-      courseId: completion.courseId,
-      title: completion.title,
-      completedAt: completion.completedAt.toISOString(),
-    })),
+    completions,
     sectionCertificates,
     followerCount: user._count.followers,
     followingCount: user._count.following,

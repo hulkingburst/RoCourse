@@ -53,6 +53,12 @@ export interface SyncPayload {
   completions: CompletionRecord[];
   /** When true (user explicitly chose), skip the newer-cloud conflict check. */
   force?: boolean;
+  /**
+   * Set only by `resetProgress`: this snapshot is a deliberate wipe, so the
+   * server may remove the learner's stored certificates and shared links. An
+   * empty snapshot without this flag is a stale or partial client, not a reset.
+   */
+  reset?: boolean;
 }
 
 export interface CloudState {

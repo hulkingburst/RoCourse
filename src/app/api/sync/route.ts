@@ -93,5 +93,8 @@ function isValidPayload(payload: SyncPayload): boolean {
   ) {
     return false;
   }
+  if (payload.reset != null && typeof payload.reset !== "boolean") {
+    return false;
+  }
   return true;
 }

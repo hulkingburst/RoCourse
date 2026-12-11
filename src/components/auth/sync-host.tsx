@@ -96,13 +96,17 @@ export function SyncHost() {
         const snapshot = getSnapshot();
         // `resetProgress` clears `lastUpdated` as well, so a wipe would lose the
         // newer-cloud check against the very state it must erase and never
-        // reach the server. It is an explicit user choice, so push it as one;
-        // the server deletes the certificate rows only when the snapshot has no
-        // lesson records at all.
-        void pushCloud(
-          snapshot,
-          getCompletions(snapshot),
-          state.lastUpdated === null
+        // reach the server. It is an explicit user choice, so push it as one
+        // and say so with the reset flag; the server deletes the learner's
+        // certificate rows only when that flag is present. Once the wipe has
+        // landed the flag is cleared, so later pushes do not claim a reset.
+        const reset = state.resetRequested === true;
+        void pushCloud(snapshot, getCompletions(snapshot), reset, reset).then(
+          (result) => {
+            if (reset && result.status === "ok") {
+              useProgressStore.setState({ resetRequested: false });
+            }
+          }
         );
       }, 1500);
     });

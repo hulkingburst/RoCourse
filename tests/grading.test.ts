@@ -4,6 +4,8 @@ import {
   isAnswerCorrect,
   isAnswerMatch,
   isNumericAnswer,
+  joinGapAnswers,
+  splitPromptGaps,
 } from "@/components/activities/grading";
 
 describe("isAnswerCorrect", () => {
@@ -48,6 +50,29 @@ describe("isAnswerCorrect", () => {
 
   it("rejects an empty answer", () => {
     expect(isAnswerCorrect("   ", "print(1)")).toBe(false);
+  });
+});
+
+describe("fill-in-the-blank gaps", () => {
+  const prompt = "The three pillars are server ____, client ____, and ____ data.";
+
+  it("splits a three-gap prompt into a part per gap", () => {
+    expect(splitPromptGaps(prompt)).toEqual([
+      "The three pillars are server ",
+      ", client ",
+      ", and ",
+      " data.",
+    ]);
+  });
+
+  it("scores one answer per gap as the accepted answer", () => {
+    const answer = "authority / polish / persistent";
+    expect(
+      isAnswerCorrect(joinGapAnswers(["authority", "polish", "persistent"]), answer)
+    ).toBe(true);
+    expect(
+      isAnswerCorrect(joinGapAnswers(["authority", "polish", "wrong"]), answer)
+    ).toBe(false);
   });
 });
 

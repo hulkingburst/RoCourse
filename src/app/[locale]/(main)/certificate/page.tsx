@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { getCloudState } from "@/lib/sync-api";
 import { ensureHandle } from "@/lib/users";
@@ -10,13 +11,20 @@ import { CertificateEmptyState } from "@/components/certificate/certificate-empt
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "RoCourse Certificate of Completion",
-  description:
-    "Download your RoCourse certificate of completion as a PNG or PDF.",
-  robots: { index: false, follow: true },
-  alternates: { canonical: "/certificate" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "certificate" });
+  return {
+    title: t("metadataTitle"),
+    description: t("metadataDescription"),
+    robots: { index: false, follow: true },
+    alternates: { canonical: "/certificate" },
+  };
+}
 
 export default async function CertificatePage({
   searchParams,

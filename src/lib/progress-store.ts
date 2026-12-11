@@ -82,6 +82,12 @@ interface ProgressState {
    * lesson completion, counters, XP, or streaks.
    */
   missedSteps: Record<string, number[]>;
+  /**
+   * True after `resetProgress` until the wipe has reached the cloud. The sync
+   * host turns it into an explicit reset flag, so the server deletes stored
+   * certificates only for a deliberate wipe. Never persisted.
+   */
+  resetRequested: boolean;
 
   setHydrated: (value: boolean) => void;
   recordQuickQuizCompleted: () => void;
@@ -172,6 +178,7 @@ export const useProgressStore = create<ProgressState>()(
       xp: 0,
       weeklyXp: {},
       missedSteps: {},
+      resetRequested: false,
 
       setHydrated: (value) => set({ hydrated: value }),
 
@@ -384,6 +391,7 @@ export const useProgressStore = create<ProgressState>()(
           xp: 0,
           weeklyXp: {},
           missedSteps: {},
+          resetRequested: true,
         }),
     }),
     {

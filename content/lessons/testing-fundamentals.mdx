@@ -63,7 +63,7 @@ Where do you point your claims? For almost any function, four classes of inputs 
 Happy paths catch the obvious stuff; edges and invalid inputs catch the bugs that actually reach players — the withdraw that goes negative, the cap that overflows, the crafted id that slips past the lookup. When a beginner asks "where do I even start testing", the answer is: *start with case one, never stop at it.*
 
 <FillBlank
-  prompt="Depositing the smallest valid amount — a single coin into a fresh wallet — tests the boundary of the function's range. That's an ___ case."
+  prompt="Depositing the smallest valid amount — a single coin into a fresh wallet — tests the boundary of the function's range. That's an ____ case."
   answer={["edge", "edge case", "an edge case", "boundary", "boundary case"]}
   explanation="Edge cases sit at the limits of what's valid: zero, one, the maximum, the minimum. Boundaries are exactly where off-by-one and clamp bugs live."
 />

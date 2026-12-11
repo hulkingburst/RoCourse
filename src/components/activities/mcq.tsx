@@ -83,7 +83,10 @@ export function Mcq({
       status={isCorrect ? "correct" : status}
     >
       <p className="font-medium">{question}</p>
-      <div className="mt-4 grid gap-2">
+      {/* Keep-clear: on a phone the floating GitHub/Feedback group can sit
+          over the last option, so it steps aside while this grid is in its
+          band. */}
+      <div data-keep-clear className="mt-4 grid gap-2">
         {safeOptions.map((option, index) => {
           const isAnswer = index === answerIndex;
           const isSelected = index === selected;

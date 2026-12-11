@@ -196,6 +196,19 @@
     "finalProjectTycoon": "Main Roblox Development Course — Coin Tycoon Path",
     "finalProjectCollector": "Main Roblox Development Course — Collector Path"
   },
+  "section": {
+    "getting-started": "Getting Started",
+    "luau-basics": "Luau Basics",
+    "data": "Player Data & Security",
+    "ui-screens": "UI & Screens",
+    "gameplay": "Game Systems",
+    "objects": "World & Players",
+    "publishing": "Publishing & Testing",
+    "leveling-up": "Leveling Up",
+    "final-project": "Final Project",
+    "anti-cheat": "Anti-Cheat & Safety",
+    "advanced-studio": "Advanced Studio"
+  },
   "lesson": {
     "removeBookmark": "Remove bookmark",
     "bookmarkLesson": "Bookmark lesson",
@@ -227,7 +240,7 @@
   },
   "lessonError": {
     "title": "This lesson hit an error",
-    "body": "Something in this lesson broke while it was displayed. Your progress is saved on this device. Reload the lesson to try again, or go back to the course.",
+    "body": "Something in this lesson broke while it was displayed. The last answer may not have been saved. Reload the lesson to try again, or go back to the course.",
     "errorId": "Error ID: {digest}",
     "reload": "Reload lesson",
     "backToLessons": "Back to the course"
@@ -480,6 +493,8 @@
   "certificate": {
     "title": "Your certificate",
     "intro": "You earned this — pick a background that fits, then download it as a high-resolution PNG or save it as a PDF.",
+    "metadataTitle": "RoCourse Certificate of Completion",
+    "metadataDescription": "Download your RoCourse certificate of completion as a PNG or PDF.",
     "course": "Course",
     "sections": "Sections",
     "background": "Background",

@@ -90,14 +90,13 @@ export async function saveCloudState(
     update: { data: clean as unknown as Prisma.InputJsonValue },
   });
 
-  // A reset is the one thing that removes stored certificates: `resetProgress`
-  // clears the lesson map, so the sanitized snapshot has no lesson records at
-  // all, and the privacy policy says a reset removes synced progress and
-  // completed courses. Every other write keeps at least one lesson record, so
-  // an empty snapshot cannot come from a learner who is still making progress.
-  // Without this branch the rows survived the wipe and the public profile kept
-  // listing certificates the learner had just cleared.
-  if (!hasLessonProgress(clean)) {
+  // A reset is the one thing that removes stored certificates, and the client
+  // marks it explicitly: `resetProgress` sets the payload's `reset` flag. The
+  // privacy policy says a reset removes synced progress and completed courses,
+  // which includes the shared certificate links that need those rows. An empty
+  // lesson map alone is not proof of a reset — a stale or partial client can
+  // push one — so without the flag nothing is deleted.
+  if (payload.reset === true) {
     await prisma.courseCompletion.deleteMany({ where: { userId } });
     await prisma.sectionCompletion.deleteMany({ where: { userId } });
   }

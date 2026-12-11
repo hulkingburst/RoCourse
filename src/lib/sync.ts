@@ -107,7 +107,8 @@ export type PushResult =
 export async function pushCloud(
   snapshot: ProgressSnapshot,
   completions: CompletionRecord[],
-  force = false
+  force = false,
+  reset = false
 ): Promise<PushResult> {
   try {
     const response = await fetch("/api/sync", {
@@ -118,6 +119,7 @@ export async function pushCloud(
         lastUpdated: snapshot.lastUpdated,
         completions,
         force,
+        reset,
       }),
       cache: "no-store",
     });

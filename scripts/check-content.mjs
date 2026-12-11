@@ -23,6 +23,10 @@
  *      below, so a lost lesson file or a minutes typo cannot ship silently.
  *   7. No lesson renders the literal text "[object Object]" — not in its parsed
  *      metadata, its headings, or its body outside code fences.
+ *   8. No lesson uses a three-underscore "___" gap. The fill-in-the-blank
+ *      splitter needs four underscores, so a short gap renders no input.
+ *   9. The FAQ does not write the lesson count as a literal — it reads
+ *      `countLessons()` so the copy cannot drift from the course.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -150,6 +154,15 @@ for (const file of files) {
   if (body.replace(/```[\s\S]*?```/g, "").includes("[object Object]")) {
     failures.push(`${file}: lesson body renders the literal "[object Object]"`);
   }
+
+  // `<FillBlank>` splits its prompt on four underscores; a three-underscore gap
+  // reaches the page as plain text with no input, so the lesson cannot be solved.
+  if (/(?<!_)___(?!_)/.test(body)) {
+    failures.push(
+      `${file}: a "___" gap is not four underscores — the fill-in-the-blank ` +
+        "prompt needs \"____\""
+    );
+  }
 }
 
 /** Parsed metas must also be clean: a mapping that slips past the raw check. */
@@ -230,6 +243,18 @@ if (failures.length === 0) {
   }
 }
 
+/** The FAQ reads the live count; a literal there is what drifted to 85. */
+const FAQ_PAGE = path.join(root, "src", "app", "[locale]", "(main)", "faq", "page.tsx");
+if (existsSync(FAQ_PAGE)) {
+  const faq = readFileSync(FAQ_PAGE, "utf8");
+  if (/\b\d+\s+short lessons/.test(faq)) {
+    failures.push(
+      "src/app/[locale]/(main)/faq/page.tsx: writes the lesson count as a literal — " +
+        "use countLessons() so it cannot drift"
+    );
+  }
+}
+
 if (failures.length > 0) {
   console.error(`[content-check] ${failures.length} problem(s):`);
   for (const failure of failures) console.error(`  - ${failure}`);
@@ -242,5 +267,6 @@ const totalMinutes = snapshot.metas.reduce(
 );
 console.log(
   `[content-check] ok — ${snapshot.metas.length} lessons, ${totalMinutes} minutes, ` +
-    "no forward prerequisites, no [object Object], snapshot fresh"
+    "no forward prerequisites, no [object Object], no short gaps, FAQ count generated, " +
+    "snapshot fresh"
 );

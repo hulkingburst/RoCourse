@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   Award,
@@ -52,11 +52,13 @@ function Stat({
 
 export function PublicProfileView({ profile }: { profile: PublicProfile }) {
   const t = useTranslations("profile");
+  const sectionNs = useTranslations("section");
+  const format = useFormatter();
   const titleNs = useTranslations("title");
   const course = useTranslations("course");
   const { stats } = profile;
   const titleDef = getTitleById(profile.title);
-  const joined = new Date(profile.createdAt).toLocaleDateString(undefined, {
+  const joined = format.dateTime(new Date(profile.createdAt), {
     year: "numeric",
     month: "long",
   });
@@ -80,12 +82,14 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <ShareLinkButton
-              path={`/u/${profile.handle}`}
-              labelKey="shareProfile"
-              variant="outline"
-              size="sm"
-            />
+            {profile.isPublic ? (
+              <ShareLinkButton
+                path={`/u/${profile.handle}`}
+                labelKey="shareProfile"
+                variant="outline"
+                size="sm"
+              />
+            ) : null}
             <Link
               href="/leaderboard"
               className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80"
@@ -214,7 +218,7 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
                   {course(courseTitleKey(completion.courseId))}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {new Date(completion.completedAt).toLocaleDateString()}
+                  {format.dateTime(new Date(completion.completedAt))}
                 </span>
               </div>
             ))}
@@ -238,10 +242,12 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
               >
                 <span className="flex items-center gap-2 font-medium">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  {certificate.title}
+                  {sectionNs.has(certificate.sectionId)
+                    ? sectionNs(certificate.sectionId)
+                    : certificate.title}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(certificate.completedAt).toLocaleDateString()}
+                  {format.dateTime(new Date(certificate.completedAt))}
                 </span>
               </div>
             ))}

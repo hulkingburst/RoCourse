@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getCourseStructure } from "@/lib/lessons";
+import { countLessons, getCourseStructure } from "@/lib/lessons";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateMetadata({
@@ -30,6 +30,7 @@ export default async function FaqPage({
       .flatMap((section) => section.lessons)
       .reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0) / 60
   );
+  const totalLessons = countLessons();
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -72,7 +73,7 @@ export default async function FaqPage({
         name: "How long does the course take?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Around ${totalHours} hours in total across 85 short lessons, but you work at your own pace. Most lessons take 5 to 15 minutes each.`,
+          text: `Around ${totalHours} hours in total across ${totalLessons} short lessons, but you work at your own pace. Most lessons take 5 to 15 minutes each.`,
         },
       },
       {
@@ -144,9 +145,9 @@ export default async function FaqPage({
 
         <h2>{t("q.howLong")}</h2>
         <p>
-          Around {totalHours} hours in total across 85 short lessons, but you
-          work at your own pace. Most lessons take 5 to 15 minutes each, and
-          your progress autosaves as you go.
+          Around {totalHours} hours in total across {totalLessons} short
+          lessons, but you work at your own pace. Most lessons take 5 to 15
+          minutes each, and your progress autosaves as you go.
         </p>
 
         <h2>{t("q.withoutAccount")}</h2>

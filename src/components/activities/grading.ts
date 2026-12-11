@@ -156,6 +156,23 @@ export function isAnswerCorrect(
   );
 }
 
+/**
+ * Splits a fill-in-the-blank prompt on each `____` gap. A prompt with N gaps
+ * gives N + 1 parts; one input renders between each pair.
+ */
+export function splitPromptGaps(prompt: string): string[] {
+  return prompt.split("____");
+}
+
+/**
+ * Joins one typed answer per gap with the separator the lesson content uses in
+ * its accepted answer (`"authority / polish / persistent"`), so the whole line
+ * is graded by the same tolerant comparison as a single gap.
+ */
+export function joinGapAnswers(answers: readonly string[]): string {
+  return answers.join(" / ");
+}
+
 /** True when the input parses as a number equal to `expected`. */
 export function isNumericAnswer(input: string, expected: number): boolean {
   const trimmed = input.trim();

@@ -15,6 +15,7 @@ import { LockedLesson } from "@/components/lessons/locked-lesson";
 import { StepCompletion } from "@/components/lessons/step-completion";
 import { LessonMedalBadge } from "@/components/lessons/lesson-medal";
 import { extractProseText, ReadAloudButton, cancelSpeech } from "@/components/lessons/read-aloud";
+import { isStepSolved } from "@/components/lessons/stepper-solved";
 
 interface StepMeta {
   hasActivity: boolean;
@@ -73,6 +74,7 @@ export function LessonStepper({
   const [active, setActive] = React.useState(0);
   const [maxActive, setMaxActive] = React.useState(0);
   const [solvedSteps, setSolvedSteps] = React.useState<Record<number, boolean>>({});
+  const [replaying, setReplaying] = React.useState(false);
   const [phase, setPhase] = React.useState<"steps" | "done">("steps");
   const topRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
@@ -87,7 +89,10 @@ export function LessonStepper({
 
   const total = stepMetas.length;
   const currentMeta = stepMetas[active] ?? { hasActivity: false };
-  const canContinue = !currentMeta.hasActivity || complete || Boolean(solvedSteps[active]);
+  // While replaying, the lesson's stored completion must not count as solved:
+  // it would mount the activities disabled.
+  const stepSolved = isStepSolved(complete, replaying, solvedSteps, active);
+  const canContinue = !currentMeta.hasActivity || stepSolved;
   const isLast = active === total - 1;
 
   const onResult = React.useCallback(
@@ -132,6 +137,7 @@ export function LessonStepper({
       } catch (error) {
         console.error("[lesson] failed to mark the lesson complete", error);
       }
+      setReplaying(false);
       setPhase("done");
     } else {
       goTo(active + 1);
@@ -144,6 +150,7 @@ export function LessonStepper({
     setActive(0);
     setMaxActive(0);
     setSolvedSteps({});
+    setReplaying(true);
     setPhase("steps");
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
@@ -165,10 +172,10 @@ export function LessonStepper({
   const contextValue = React.useMemo<React.ComponentProps<typeof StepperContext.Provider>["value"]>(
     () => ({
       activeIndex: active,
-      solved: complete || Boolean(solvedSteps[active]),
+      solved: stepSolved,
       onResult,
     }),
-    [active, complete, solvedSteps, onResult]
+    [active, stepSolved, onResult]
   );
 
   if (locked) {
@@ -247,7 +254,7 @@ export function LessonStepper({
         )}
         <div className="mb-5 text-xs font-medium text-muted-foreground">
           {t("stepOf", { current: active + 1, total })}
-          {currentMeta.hasActivity && !complete && !solvedSteps[active] && (
+          {currentMeta.hasActivity && !stepSolved && (
             <span className="ml-2">• {t("activityHint")}</span>
           )}
         </div>

@@ -288,10 +288,10 @@ export interface SetPublicProfileResult {
 
 /**
  * Makes the signed-in learner's /u/<handle> page visible to everyone, or
- * private again. The profile is private on every new account (the column
- * defaults to false), so this is a deliberate opt-in and never an automatic
- * publication. The route is dynamic and reads the column on every request, so
- * the change takes effect immediately without a cache purge.
+ * private again. The profile is public on every new account (the column
+ * defaults to true), so only the private choice is a deliberate opt-in. The
+ * route is dynamic and reads the column on every request, so the change takes
+ * effect immediately without a cache purge.
  */
 export async function setPublicProfile(
   visible: boolean

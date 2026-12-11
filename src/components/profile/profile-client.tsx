@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import * as React from "react";
@@ -82,6 +82,8 @@ export function ProfileClient({
   unlockedTitles,
 }: ProfileClientProps) {
   const t = useTranslations("profile");
+  const sectionNs = useTranslations("section");
+  const format = useFormatter();
   const titleNs = useTranslations("title");
   const course = useTranslations("course");
   const home = useTranslations("home");
@@ -823,7 +825,7 @@ export function ProfileClient({
                       />
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      {new Date(completion.completedAt).toLocaleDateString()}
+                      {format.dateTime(new Date(completion.completedAt))}
                     </span>
                   </div>
                 </div>
@@ -854,7 +856,9 @@ export function ProfileClient({
               >
                 <span className="flex items-center gap-2 font-medium">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
-                  {item.title}
+                  {sectionNs.has(item.sectionId)
+                    ? sectionNs(item.sectionId)
+                    : item.title}
                 </span>
                 <div className="flex items-center gap-3">
                   <Link
@@ -873,7 +877,7 @@ export function ProfileClient({
                     />
                   ) : null}
                   <span className="text-xs text-muted-foreground">
-                    {new Date(item.completedAt).toLocaleDateString()}
+                    {format.dateTime(new Date(item.completedAt))}
                   </span>
                 </div>
               </div>

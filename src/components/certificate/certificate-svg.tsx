@@ -32,9 +32,9 @@ export function CertificateSvg({
   className,
 }: CertificateSvgProps) {
   const t = useTranslations("certificate");
-  // Long course names step down a size so the line stays inside the frame.
-  const courseTitleSize =
-    courseTitle.length > 48 ? 28 : courseTitle.length > 38 ? 34 : 42;
+  // One size for every title: a long course name is condensed to fit the frame
+  // instead of stepping down to a different font size.
+  const condenseCourseTitle = courseTitle.length > 38;
   return (
     <svg
       ref={svgRef}
@@ -79,7 +79,7 @@ export function CertificateSvg({
       <text x="800" y="700" textAnchor="middle" fontFamily={SANS} fontSize="26" fill={theme.muted}>
         {t("svg.completed")}
       </text>
-      <text x="800" y="770" textAnchor="middle" fontFamily={SERIF} fontSize={courseTitleSize} fontWeight="bold" fill={theme.gold}>
+      <text x="800" y="770" textAnchor="middle" fontFamily={SERIF} fontSize="42" fontWeight="bold" fill={theme.gold} textLength={condenseCourseTitle ? 1120 : undefined} lengthAdjust={condenseCourseTitle ? "spacingAndGlyphs" : undefined}>
         {courseTitle}
       </text>
       <text x="800" y="830" textAnchor="middle" fontFamily={SANS} fontSize="20" fill={theme.muted}>

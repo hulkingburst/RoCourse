@@ -196,6 +196,19 @@
     "finalProjectTycoon": "Curso principal de desarrollo de Roblox — Ruta Coin Tycoon",
     "finalProjectCollector": "Curso principal de desarrollo de Roblox — Ruta The Collector"
   },
+  "section": {
+    "getting-started": "Primeros pasos",
+    "luau-basics": "Fundamentos de Luau",
+    "data": "Datos del jugador y seguridad",
+    "ui-screens": "Interfaz y pantallas",
+    "gameplay": "Sistemas de juego",
+    "objects": "Mundo y jugadores",
+    "publishing": "Publicación y pruebas",
+    "leveling-up": "Subir de nivel",
+    "final-project": "Proyecto final",
+    "anti-cheat": "Antitrampas y seguridad",
+    "advanced-studio": "Studio avanzado"
+  },
   "lesson": {
     "removeBookmark": "Quitar marcador",
     "bookmarkLesson": "Marcar lección",
@@ -227,7 +240,7 @@
   },
   "lessonError": {
     "title": "Esta lección tuvo un error",
-    "body": "Algo se rompió mientras se mostraba esta lección. Tu progreso está guardado en este dispositivo. Recarga la lección para intentarlo de nuevo o vuelve al curso.",
+    "body": "Algo se rompió mientras se mostraba esta lección. Puede que la última respuesta no se haya guardado. Recarga la lección para intentarlo de nuevo o vuelve al curso.",
     "errorId": "ID del error: {digest}",
     "reload": "Recargar lección",
     "backToLessons": "Volver al curso"
@@ -480,6 +493,8 @@
   "certificate": {
     "title": "Tu certificado",
     "intro": "Te lo has ganado: elige un fondo que te guste y descárgalo como PNG de alta resolución o guárdalo como PDF.",
+    "metadataTitle": "Certificado de finalización de RoCourse",
+    "metadataDescription": "Descarga tu certificado de finalización de RoCourse como PNG o PDF.",
     "course": "Curso",
     "sections": "Secciones",
     "background": "Fondo",
