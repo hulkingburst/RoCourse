@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Download, Loader2, Palette, Printer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { courseTitleKey } from "@/lib/course-titles";
@@ -67,8 +67,9 @@ export function CertificateClient({
   initialSectionId,
 }: CertificateClientProps) {
   const t = useTranslations("certificate");
-  const course = useTranslations("course");
   const sectionNs = useTranslations("section");
+  const course = useTranslations("course");
+  const format = useFormatter();
   const [selection, setSelection] = React.useState<Selection | null>(() =>
     initialSelection(completions, sections, initialCourseId, initialSectionId)
   );
@@ -116,7 +117,9 @@ export function CertificateClient({
   const title = completion
     ? course(courseTitleKey(completion.courseId))
     : section
-      ? section.title
+      ? sectionNs.has(section.sectionId)
+        ? sectionNs(section.sectionId)
+        : section.title
       : "";
   const completedAt = completion
     ? completion.completedAt
@@ -127,7 +130,7 @@ export function CertificateClient({
   const dateLabel = Number.isNaN(completedAtDate.getTime())
     ? ""
     : t("completedOn", {
-        date: completedAtDate.toLocaleDateString(undefined, {
+        date: format.dateTime(completedAtDate, {
           year: "numeric",
           month: "long",
           day: "numeric",

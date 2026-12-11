@@ -24,10 +24,14 @@ export async function generateMetadata({
   }
 
   const course = await getTranslations({ locale, namespace: "course" });
+  const sections = await getTranslations({ locale, namespace: "section" });
   const title =
     certificate.scope.kind === "course"
       ? course(courseTitleKey(certificate.scope.courseId))
-      : certificate.title ?? "";
+      : certificate.scope.kind === "section" &&
+          sections.has(certificate.scope.sectionId)
+        ? sections(certificate.scope.sectionId)
+        : certificate.title ?? "";
 
   return {
     title: t("metaTitle", { title }),
@@ -48,10 +52,14 @@ export default async function SharedCertificatePage({
   if (!certificate) notFound();
 
   const course = await getTranslations("course");
+  const sections = await getTranslations("section");
   const title =
     certificate.scope.kind === "course"
       ? course(courseTitleKey(certificate.scope.courseId))
-      : certificate.title ?? "";
+      : certificate.scope.kind === "section" &&
+          sections.has(certificate.scope.sectionId)
+        ? sections(certificate.scope.sectionId)
+        : certificate.title ?? "";
 
   return (
     <CertificateShared

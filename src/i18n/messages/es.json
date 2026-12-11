@@ -236,7 +236,9 @@
     "lessonLocked": "Lección bloqueada",
     "lockedBody": "Completa la lección anterior primero — luego <b>{title}</b> se desbloqueará y tu progreso se guardará.",
     "previousLesson": "Lección anterior: {title}",
-    "markComplete": "Marcar como completada"
+    "markComplete": "Marcar como completada",
+    "skipStep": "Saltar paso",
+    "skippedRemaining": "Responde los pasos saltados para terminar esta lección."
   },
   "lessonError": {
     "title": "Esta lección tuvo un error",

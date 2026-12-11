@@ -44,7 +44,6 @@ export default async function ProfilePage() {
       lessonMap={lessonMap}
       handle={handle}
       sectionCertificates={await getCompletedSectionCertificates(
-        session.user.id,
         state.progress
       )}
       unlockedTitles={unlockedTitles}

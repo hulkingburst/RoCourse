@@ -3,7 +3,6 @@ import { countLessons, getCourseStructure } from "@/lib/lessons";
 import { getCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { collectCompletedSections } from "@/lib/section-completion";
-import { unionSectionCompletions } from "@/lib/certificates";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { extractBadgeStats, type BadgeStats } from "@/lib/badges";
 import { getWeeklyFirstCount } from "@/lib/weekly-first";
@@ -202,9 +201,6 @@ export async function getPublicProfile(
         orderBy: { completedAt: "asc" },
         select: { courseId: true, title: true, completedAt: true },
       },
-      sectionCompletions: {
-        select: { sectionId: true, completedAt: true },
-      },
       _count: { select: { followers: true, following: true } },
     },
   });
@@ -219,21 +215,18 @@ export async function getPublicProfile(
     user.progress?.data as Partial<ProgressSnapshot> | null | undefined
   );
 
-  // The progress blob and the completion rows are written in separate steps, so
-  // either side can be ahead. Stored rows are durable proof; the blob adds
-  // anything those rows have not recorded yet, so a partial write cannot leave
-  // the public profile showing less than the learner has finished. A row for a
-  // section the course no longer has is skipped, the same rule as
-  // unionSectionCompletions. Course order keeps the list stable.
+  // A section shows only while every one of its lessons is complete. The same
+  // real course list is used here as on the certificate pages, so a stored row
+  // cannot show a section the learner has not finished. Course order keeps the
+  // list stable.
   const sections = getCourseStructure().map((section) => ({
     id: section.id,
     title: section.title,
     slugs: section.lessons.map((lesson) => lesson.slug),
   }));
-  const sectionCertificates = unionSectionCompletions(
+  const sectionCertificates = collectCompletedSections(
     sections,
-    collectCompletedSections(sections, progress.lessons),
-    user.sectionCompletions
+    progress.lessons
   ).map((certificate) => ({
     ...certificate,
     completedAt: new Date(certificate.completedAt),

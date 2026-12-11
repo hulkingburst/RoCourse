@@ -62,6 +62,8 @@ export function LessonStepper({
   const recordView = useProgressStore((state) => state.recordView);
   const recordActivityResult = useProgressStore((state) => state.recordActivityResult);
   const updateMissedStep = useProgressStore((state) => state.updateMissedStep);
+  const skipStep = useProgressStore((state) => state.skipStep);
+  const clearSkippedStep = useProgressStore((state) => state.clearSkippedStep);
   const markLessonComplete = useProgressStore((state) => state.markLessonComplete);
   const toggleBookmark = useProgressStore((state) => state.toggleBookmark);
   const finishedPath = useProgressStore((state) => state.finishedPath);
@@ -84,6 +86,7 @@ export function LessonStepper({
   }, [slug, recordView]);
 
   const complete = isLessonComplete(lessons, slug);
+  const skippedSteps = lessons[slug]?.skippedSteps ?? [];
   const prevComplete = prevSlug ? isLessonComplete(lessons, prevSlug) : true;
   const locked = mounted && !complete && !startsOpen && !prevComplete;
 
@@ -103,8 +106,10 @@ export function LessonStepper({
       try {
         recordActivityResult(slug, correct, correct && firstTry ? String(active) : null);
         // Keep the review ledger in sync: a wrong answer queues this step,
-        // a correct answer resolves it.
+        // a correct answer resolves it. A correct answer also clears a skip:
+        // the step is now answered, not merely passed over.
         updateMissedStep(slug, active, correct);
+        if (correct) clearSkippedStep(slug, active);
       } catch (error) {
         console.error("[lesson] failed to save the activity result", error);
       }
@@ -112,7 +117,7 @@ export function LessonStepper({
         setSolvedSteps((current) => ({ ...current, [active]: true }));
       }
     },
-    [slug, recordActivityResult, updateMissedStep, active]
+    [slug, recordActivityResult, updateMissedStep, clearSkippedStep, active]
   );
 
   const goTo = (index: number) => {
@@ -130,6 +135,12 @@ export function LessonStepper({
 
   const next = () => {
     if (isLast) {
+      // A skipped step is not an answer: the lesson cannot finish while any
+      // remain. Send the learner back to the first one instead.
+      if (skippedSteps.length > 0) {
+        goTo(skippedSteps[0]);
+        return;
+      }
       // Same rule as activity results: a failed progress write must not stop
       // the learner from reaching the completion screen.
       try {
@@ -145,6 +156,18 @@ export function LessonStepper({
   };
 
   const back = () => goTo(active - 1);
+
+  /**
+   * Passes over an unanswered activity. The step is recorded as skipped (so it
+   * stays distinguishable from an answer) and the next step opens. A completed
+   * lesson, such as a replay, records nothing: its earned completion stands.
+   */
+  const skip = () => {
+    if (!complete && currentMeta.hasActivity && !stepSolved) {
+      skipStep(slug, active);
+    }
+    if (!isLast) goTo(active + 1);
+  };
 
   const replay = React.useCallback(() => {
     setActive(0);
@@ -257,6 +280,9 @@ export function LessonStepper({
           {currentMeta.hasActivity && !stepSolved && (
             <span className="ml-2">• {t("activityHint")}</span>
           )}
+          {skippedSteps.length > 0 && !complete && (
+            <span className="ml-2">• {t("skippedRemaining")}</span>
+          )}
         </div>
 
         {complete && (
@@ -301,6 +327,15 @@ export function LessonStepper({
                 <ArrowLeft className="h-4 w-4" />
                 {t("back")}
               </button>
+              {currentMeta.hasActivity && !stepSolved && (
+                <button
+                  type="button"
+                  onClick={skip}
+                  className="rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  {t("skipStep")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={next}

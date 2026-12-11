@@ -99,7 +99,27 @@ function sanitizeLessonRecord(record: unknown): LessonRecord {
     activitiesSolved: num(raw.activitiesSolved),
     activitiesAttempted: num(raw.activitiesAttempted),
     firstTrySolvedSteps: sanitizeStringArray(raw.firstTrySolvedSteps),
+    skippedSteps: sanitizeStepIndices(raw.skippedSteps),
   };
+}
+
+const MAX_STEP_INDEX = 1000;
+
+/** Bounds the skipped-step list: real step indices only, deduped and sorted. */
+function sanitizeStepIndices(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  const steps = new Set<number>();
+  for (const step of value) {
+    if (
+      typeof step === "number" &&
+      Number.isInteger(step) &&
+      step >= 0 &&
+      step < MAX_STEP_INDEX
+    ) {
+      steps.add(step);
+    }
+  }
+  return [...steps].sort((a, b) => a - b);
 }
 
 function sanitizeStringArray(value: unknown): string[] {

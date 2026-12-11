@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCourseStructure } from "@/lib/lessons";
+import { getCompletions } from "@/lib/completions";
+import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { moderateName } from "@/lib/profanity";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import {
@@ -22,59 +24,19 @@ function certificateSections(): SectionSlugList[] {
 }
 
 /**
- * Unions the sections a progress blob derives today with the durable
- * `SectionCompletion` rows. A stored row is proof: content added after the
- * learner finished cannot remove a certificate, and the stored completion date
- * wins over a later re-derivation. The result follows course order.
- */
-export function unionSectionCompletions(
-  sections: readonly SectionSlugList[],
-  derived: readonly CompletedSection[],
-  stored: readonly { sectionId: string; completedAt: Date }[]
-): CompletedSection[] {
-  const derivedBySection = new Map(
-    derived.map((entry) => [entry.sectionId, entry])
-  );
-  const storedBySection = new Map(
-    stored.map((entry) => [entry.sectionId, entry.completedAt])
-  );
-
-  const completed: CompletedSection[] = [];
-  for (const section of sections) {
-    const proof = storedBySection.get(section.id);
-    const fresh = derivedBySection.get(section.id);
-    // A stored row for a section that no longer exists in the course cannot be
-    // labelled or rendered, so only current sections are returned — the same
-    // set the certificate pages and shared links can show.
-    if (!proof && !fresh) continue;
-    completed.push({
-      sectionId: section.id,
-      title: section.title,
-      completedAt: proof ? proof.toISOString() : fresh!.completedAt,
-    });
-  }
-  return completed;
-}
-
-/**
- * A learner's section certificates: durable rows plus anything their saved
- * progress derives that has not been recorded yet (a device that has not
- * synced since `SectionCompletion` shipped). Never narrower than either half.
+ * A learner's section certificates. A section shows only while every lesson
+ * in that section is complete in the saved progress, using the same real
+ * course list as the rest of the app. A stored `SectionCompletion` row is not
+ * enough on its own: content added after the learner finished must not show a
+ * certificate for lessons they have not done.
  */
 export async function getCompletedSectionCertificates(
-  userId: string,
   progress: ProgressSnapshot | null
 ): Promise<CompletedSection[]> {
-  const sections = certificateSections();
-  const derived = collectCompletedSections(
-    sections,
+  return collectCompletedSections(
+    certificateSections(),
     progress?.lessons ?? null
   );
-  const stored = await prisma.sectionCompletion.findMany({
-    where: { userId },
-    select: { sectionId: true, completedAt: true },
-  });
-  return unionSectionCompletions(sections, derived, stored);
 }
 
 /** A certificate someone can point a friend at. Serialized for public pages. */
@@ -93,10 +55,9 @@ export interface ShareableCertificate {
  * null for unknown handles, malformed refs, unknown sections, or anything the
  * target user hasn't actually completed — so forged links 404.
  *
- * Section certificates read the durable row first. That is what keeps an old
- * shared link working after the section gained a lesson the learner has not
- * taken yet; the derived list is the fallback for learners who have not synced
- * since `SectionCompletion` started recording.
+ * A section certificate resolves only while every lesson in that section is
+ * complete in the saved progress. A stored `SectionCompletion` row is not a
+ * substitute for the current lesson list.
  */
 export async function getShareableCertificate(
   handle: string,
@@ -121,6 +82,10 @@ export async function getShareableCertificate(
   // what that learner finished.
   if (!user.publicProfile && user.id !== viewerId) return null;
 
+  const progress = sanitizeSnapshot(
+    user.progress?.data as Partial<ProgressSnapshot> | null | undefined
+  );
+
   if (scope.kind === "course") {
     const completion = await prisma.courseCompletion.findUnique({
       where: {
@@ -128,12 +93,17 @@ export async function getShareableCertificate(
       },
     });
     if (!completion) return null;
+    // The date is the lesson record that earned the certificate, not the
+    // stored row (which can be stale or clamped). The row is the fallback.
+    const derived = getCompletions(progress).find(
+      (entry) => entry.courseId === scope.courseId
+    );
     return {
       handle,
       name: moderateName(user.name),
       scope,
       title: completion.title,
-      completedAt: completion.completedAt.toISOString(),
+      completedAt: derived?.completedAt ?? completion.completedAt.toISOString(),
     };
   }
 
@@ -142,23 +112,6 @@ export async function getShareableCertificate(
   );
   if (!section || section.lessons.length === 0) return null;
 
-  const stored = await prisma.sectionCompletion.findUnique({
-    where: {
-      userId_sectionId: { userId: user.id, sectionId: section.id },
-    },
-    select: { completedAt: true },
-  });
-  if (stored) {
-    return {
-      handle,
-      name: moderateName(user.name),
-      scope,
-      title: section.title,
-      completedAt: stored.completedAt.toISOString(),
-    };
-  }
-
-  const progress = user.progress?.data as unknown as ProgressSnapshot | null;
   const completedAt = collectCompletedSections(
     [
       {
@@ -167,7 +120,7 @@ export async function getShareableCertificate(
         slugs: section.lessons.map((lesson) => lesson.slug),
       },
     ],
-    progress?.lessons ?? null
+    progress.lessons
   )[0]?.completedAt;
   if (!completedAt) return null;
 

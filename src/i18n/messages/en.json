@@ -236,7 +236,9 @@
     "lessonLocked": "Lesson locked",
     "lockedBody": "Complete the previous lesson first — then <b>{title}</b> will unlock and your progress will be saved.",
     "previousLesson": "Previous lesson: {title}",
-    "markComplete": "Mark complete"
+    "markComplete": "Mark complete",
+    "skipStep": "Skip step",
+    "skippedRemaining": "Answer the skipped steps to finish this lesson."
   },
   "lessonError": {
     "title": "This lesson hit an error",

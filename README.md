@@ -25,10 +25,11 @@ are optional and exist purely to sync your progress across devices.
   concept, a tiny example, one activity. You're never more than a minute from
   the next win.
 - **Solved-activity gating.** Lessons lock in order — the next step unlocks only
-  when you've solved the current one. No skipping ahead, no fake progress. Past
-  the final project, the optional sections (Anti-Cheat & Safety, Advanced
-  Studio) are the exception: their first lesson is open from day one, so you can
-  start there without working through the course first.
+  when you've solved the current one. A step you cannot solve can be skipped to
+  keep moving, but the lesson stays incomplete until you come back and answer
+  it. Past the final project, the optional sections (Anti-Cheat & Safety,
+  Advanced Studio) are the exception: their first lesson is open from day one,
+  so you can start there without working through the course first.
 - **Autosaved progress.** Everything saves as you go, and it syncs to the cloud
   the moment you sign in.
 
@@ -87,8 +88,9 @@ are optional and exist purely to sync your progress across devices.
 
 - Lessons are a chain of short **steps** — a concept, a tiny example, often one
   activity. You never face a wall of text.
-- Every step's activity must be **solved** before the next unlocks. Progress is
-  saved as you go, so you always pick up where you left off.
+- Every step's activity must be **solved** before the next unlocks, or skipped
+  to move on. A lesson is complete only when no skipped step remains. Progress
+  is saved as you go, so you always pick up where you left off.
 - Lessons are organized into **sections** that build on each other, from your
   first script all the way to publishing a finished game.
 - You can **experiment freely** in the built-in Luau playground at any point in

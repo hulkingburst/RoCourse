@@ -53,6 +53,34 @@ describe("quiz and activity results", () => {
   });
 });
 
+describe("skipped steps", () => {
+  it("records a skip without marking the step or lesson solved", () => {
+    store().skipStep("scripts", 1);
+
+    expect(store().lessons.scripts.skippedSteps).toEqual([1]);
+    expect(store().lessons.scripts.completedAt).toBeNull();
+    expect(store().xp).toBe(0);
+  });
+
+  it("clears a skip when the step is answered, then allows completion", () => {
+    store().skipStep("scripts", 1);
+    store().clearSkippedStep("scripts", 1);
+
+    expect(store().lessons.scripts.skippedSteps).toEqual([]);
+    store().markLessonComplete("scripts");
+    expect(store().lessons.scripts.completedAt).not.toBeNull();
+  });
+
+  it("does not complete a lesson while a skipped step remains", () => {
+    store().skipStep("scripts", 0);
+    store().skipStep("scripts", 2);
+    store().markLessonComplete("scripts");
+
+    expect(store().lessons.scripts.completedAt).toBeNull();
+    expect(store().xp).toBe(0);
+  });
+});
+
 describe("review ledger", () => {
   it("tracks missed steps and clears them when solved", () => {
     store().updateMissedStep("scripts", 2, false);

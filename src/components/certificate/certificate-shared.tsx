@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { Download, Loader2, Printer } from "lucide-react";
 import { CERT_THEMES, sectionTheme } from "@/lib/certificate-themes";
 import { Link } from "@/i18n/navigation";
@@ -37,6 +37,7 @@ export function CertificateShared({
 }: CertificateSharedProps) {
   const t = useTranslations("certificateShare");
   const cert = useTranslations("certificate");
+  const format = useFormatter();
   const svgRef = React.useRef<SVGSVGElement>(null);
 
   const theme = isSection && sectionId ? sectionTheme(sectionId) : CERT_THEMES[0];
@@ -45,7 +46,7 @@ export function CertificateShared({
   const dateLabel = Number.isNaN(completedAtDate.getTime())
     ? ""
     : cert("completedOn", {
-        date: completedAtDate.toLocaleDateString(undefined, {
+        date: format.dateTime(completedAtDate, {
           year: "numeric",
           month: "long",
           day: "numeric",

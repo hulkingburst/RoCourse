@@ -35,6 +35,12 @@ export interface LessonRecord {
   activitiesAttempted: number;
   /** Step indices whose question was solved on the first pick (medal basis). */
   firstTrySolvedSteps: string[];
+  /**
+   * Step indices the learner skipped instead of answering. A skipped step is
+   * not solved: while this list is not empty the lesson cannot complete and
+   * cannot earn a section or course certificate.
+   */
+  skippedSteps: number[];
 }
 
 /** Which final-project game the learner chose to build as their capstone. */
@@ -113,6 +119,10 @@ interface ProgressState {
    * effects.
    */
   updateMissedStep: (slug: string, step: number, correct: boolean) => void;
+  /** Records a step the learner skipped instead of answering. */
+  skipStep: (slug: string, step: number) => void;
+  /** Clears a skip once that step has been answered. */
+  clearSkippedStep: (slug: string, step: number) => void;
   restoreProgress: (snapshot: ProgressSnapshot) => void;
   resetProgress: () => void;
 }
@@ -129,6 +139,7 @@ function ensureRecord(lessons: ProgressState["lessons"], slug: string): LessonRe
       activitiesSolved: 0,
       activitiesAttempted: 0,
       firstTrySolvedSteps: [],
+      skippedSteps: [],
     }
   );
 }
@@ -215,6 +226,9 @@ export const useProgressStore = create<ProgressState>()(
       markLessonComplete: (slug) =>
         set((state) => {
           const existing = ensureRecord(state.lessons, slug);
+          // A skipped step is not an answer. The lesson stays incomplete until
+          // the learner returns and solves every step they skipped.
+          if ((existing.skippedSteps ?? []).length > 0) return state;
           const completing = existing.completedAt == null;
           return {
             lessons: {
@@ -353,6 +367,40 @@ export const useProgressStore = create<ProgressState>()(
           return { missedSteps, lastUpdated: nowIso() };
         }),
 
+      skipStep: (slug, step) =>
+        set((state) => {
+          const existing = ensureRecord(state.lessons, slug);
+          const current = existing.skippedSteps ?? [];
+          if (current.includes(step)) return state;
+          return {
+            lessons: {
+              ...state.lessons,
+              [slug]: {
+                ...existing,
+                skippedSteps: [...current, step].sort((a, b) => a - b),
+              },
+            },
+            lastUpdated: nowIso(),
+          };
+        }),
+
+      clearSkippedStep: (slug, step) =>
+        set((state) => {
+          const record = state.lessons[slug];
+          const current = record?.skippedSteps ?? [];
+          if (!record || !current.includes(step)) return state;
+          return {
+            lessons: {
+              ...state.lessons,
+              [slug]: {
+                ...record,
+                skippedSteps: current.filter((n) => n !== step),
+              },
+            },
+            lastUpdated: nowIso(),
+          };
+        }),
+
       restoreProgress: (snapshot) =>
         set((state) => ({
           ...snapshot,
@@ -428,7 +476,8 @@ export function isLessonComplete(
   lessons: Record<string, LessonRecord>,
   slug: string
 ): boolean {
-  return lessons[slug]?.completedAt != null;
+  const record = lessons[slug];
+  return record?.completedAt != null && (record.skippedSteps?.length ?? 0) === 0;
 }
 
 /**
