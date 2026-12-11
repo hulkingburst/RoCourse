@@ -11,6 +11,7 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  ChevronRight,
   Eye,
   EyeOff,
   Flame,
@@ -30,9 +31,9 @@ import {
 import { useAuthUiStore } from "@/lib/auth-ui";
 import { extractBadgeStats } from "@/lib/badges";
 import { maskEmail } from "@/lib/privacy";
-import { useProgressStore } from "@/lib/progress-store";
+import { isLessonComplete, useProgressStore } from "@/lib/progress-store";
 import { courseTitleKey } from "@/lib/course-titles";
-import { courseRef, sectionRef } from "@/lib/certificate-refs";
+import { sectionRef } from "@/lib/certificate-refs";
 import type { CompletedSection } from "@/lib/section-completion";
 import { isStreakActive } from "@/lib/streak";
 import { levelProgress, weekKey } from "@/lib/xp";
@@ -230,6 +231,29 @@ export function ProfileClient({
         : null;
 
   const completions = cloud?.completions ?? [];
+  // Certificate progress counts only fully complete lessons, the same rule the
+  // certificate uses: a skipped step leaves its lesson out.
+  const certificateLessons = cloud?.progress?.lessons ?? lessons;
+  const certificateCompleted = Math.min(
+    Object.keys(certificateLessons).filter((slug) =>
+      isLessonComplete(certificateLessons, slug)
+    ).length,
+    totalLessons
+  );
+  const certificatePercent =
+    completions.length > 0
+      ? 100
+      : totalLessons > 0
+        ? Math.round((certificateCompleted / totalLessons) * 100)
+        : 0;
+  const certificateStateLabel =
+    completions.length > 0
+      ? t("certificateEarned")
+      : loadingSync
+        ? t("syncing")
+        : totalLessons > 0 && certificateCompleted >= totalLessons
+          ? t("certificateReady")
+          : t("certificateInProgress");
   const streakActive = isStreakActive(lastStreakDate);
 
   const badgeStats = extractBadgeStats(
@@ -791,50 +815,42 @@ export function ProfileClient({
           </CardContent>
         </Card>
 
-        <Card>
+                <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" />
-              {t("coursesCompleted")}
+              <Award className="h-5 w-5 text-primary" />
+              {t("certificate")}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-{completions.length > 0 ? (
-              completions.map((completion) => (
-                <div
-                  key={completion.courseId}
-                  className="flex items-center justify-between gap-2"
-                >
-                  <span className="min-w-0 font-medium">
-                    {course(courseTitleKey(completion.courseId))}
-                  </span>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <Link
-                      href={`/certificate?course=${completion.courseId}`}
-                      className="text-xs font-medium text-primary underline underline-offset-4"
-                    >
-                      {t("certificate")}
-                    </Link>
-                    {handle ? (
-                      <ShareLinkButton
-                        path={`/certificate/${handle}/${courseRef(completion.courseId)}`}
-                        labelKey="shareCertificate"
-                        size="iconSm"
-                        variant="ghost"
-                        className="h-auto w-auto p-1 text-muted-foreground"
-                      />
-                    ) : null}
-                    <span className="text-xs text-muted-foreground">
-                      {format.dateTime(new Date(completion.completedAt))}
-                    </span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-muted-foreground">
-                {loadingSync ? t("syncing") : t("noCoursesYet")}
+          <CardContent>
+            <Link
+              href="/certificate"
+              className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="font-medium group-hover:underline">
+                  {t("certificateProgress", {
+                    percent: certificatePercent,
+                    done: certificateCompleted,
+                    total: totalLessons,
+                  })}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+              </div>
+              <Progress
+                value={certificatePercent}
+                className="mt-2 h-2 bg-muted [&>div]:bg-foreground"
+                aria-label={t("certificate")}
+              />
+              <p className="mt-2 text-xs text-muted-foreground">
+                {certificateStateLabel}
               </p>
-            )}
+              {completions[0] ? (
+                <p className="mt-1 truncate text-xs text-muted-foreground">
+                  {course(courseTitleKey(completions[0].courseId))}
+                </p>
+              ) : null}
+            </Link>
           </CardContent>
         </Card>
       </div>
