@@ -68,6 +68,7 @@ export function CertificateClient({
 }: CertificateClientProps) {
   const t = useTranslations("certificate");
   const course = useTranslations("course");
+  const sectionNs = useTranslations("section");
   const [selection, setSelection] = React.useState<Selection | null>(() =>
     initialSelection(completions, sections, initialCourseId, initialSectionId)
   );
@@ -196,7 +197,9 @@ export function CertificateClient({
                         : "text-muted-foreground hover:bg-accent"
                     )}
                   >
-                    {item.title}
+                    {sectionNs.has(item.sectionId)
+                      ? sectionNs(item.sectionId)
+                      : item.title}
                   </button>
                 ))}
               </div>
