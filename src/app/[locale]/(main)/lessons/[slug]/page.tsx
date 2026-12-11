@@ -114,6 +114,7 @@ export default async function LessonPage({
       <JsonLd data={breadcrumbJsonLd} />
       <div className="mx-auto w-full max-w-3xl px-6 py-10">
         <LessonStepper
+          key={lesson.meta.slug}
           title={lesson.meta.title}
           description={lesson.meta.description}
           stepMetas={compiledSteps.map((step) => ({ hasActivity: step.hasActivity }))}

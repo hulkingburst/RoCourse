@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { useProgressStore } from "@/lib/progress-store";
+import { isLessonComplete, isLessonLocked, useProgressStore } from "@/lib/progress-store";
 import { dayKey } from "@/lib/streak";
 import { weekKey, XP_ACTIVITY_FIRST_TRY, XP_LESSON, XP_QUIZ_CORRECT } from "@/lib/xp";
 
@@ -78,6 +78,44 @@ describe("skipped steps", () => {
 
     expect(store().lessons.scripts.completedAt).toBeNull();
     expect(store().xp).toBe(0);
+  });
+});
+
+describe("skipped lessons", () => {
+  it("records a lesson skip without completing it or earning XP", () => {
+    store().skipLesson("scripts");
+
+    expect(store().lessons.scripts.skipped).toBe(true);
+    expect(store().lessons.scripts.completedAt).toBeNull();
+    expect(isLessonComplete(store().lessons, "scripts")).toBe(false);
+    expect(store().xp).toBe(0);
+    expect(store().streak).toBe(0);
+  });
+
+  it("counts the lesson normally once every step is answered", () => {
+    store().skipLesson("scripts");
+    store().markLessonComplete("scripts");
+
+    expect(store().lessons.scripts.skipped).toBe(false);
+    expect(isLessonComplete(store().lessons, "scripts")).toBe(true);
+    expect(store().xp).toBe(XP_LESSON);
+  });
+
+  it("opens the next lesson without making the skipped one complete", () => {
+    const order = [{ slug: "scripts" }, { slug: "loops" }];
+
+    expect(isLessonLocked(store().lessons, order, 1)).toBe(true);
+    store().skipLesson("scripts");
+    expect(isLessonLocked(store().lessons, order, 1)).toBe(false);
+    expect(isLessonComplete(store().lessons, "scripts")).toBe(false);
+  });
+
+  it("never removes an earned completion", () => {
+    store().markLessonComplete("scripts");
+    store().skipLesson("scripts");
+
+    expect(isLessonComplete(store().lessons, "scripts")).toBe(true);
+    expect(store().xp).toBe(XP_LESSON);
   });
 });
 

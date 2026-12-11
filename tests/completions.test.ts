@@ -3,7 +3,11 @@ import type { LessonRecord } from "@/lib/progress-store";
 import { getCompletions } from "@/lib/completions";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 
-function lesson(completedAt: string | null, skippedSteps: number[] = []): LessonRecord {
+function lesson(
+  completedAt: string | null,
+  skippedSteps: number[] = [],
+  skipped = false
+): LessonRecord {
   return {
     completedAt,
     lastVisitedAt: "2026-12-11T00:00:00.000Z",
@@ -15,6 +19,7 @@ function lesson(completedAt: string | null, skippedSteps: number[] = []): Lesson
     activitiesAttempted: 0,
     firstTrySolvedSteps: [],
     skippedSteps,
+    skipped,
   };
 }
 
@@ -56,6 +61,12 @@ describe("getCompletions", () => {
   it("does not complete the course when the capstone has a skipped step", () => {
     expect(
       getCompletions(snapshot(lesson("2026-12-01T10:00:00.000Z", [2])))
+    ).toEqual([]);
+  });
+
+  it("does not complete the course when the capstone lesson was skipped", () => {
+    expect(
+      getCompletions(snapshot(lesson("2026-12-01T10:00:00.000Z", [], true)))
     ).toEqual([]);
   });
 });

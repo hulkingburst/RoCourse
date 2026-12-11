@@ -239,7 +239,10 @@
     "previousLesson": "Lección anterior: {title}",
     "markComplete": "Marcar como completada",
     "skipStep": "Saltar paso",
-    "skippedRemaining": "Responde los pasos saltados para terminar esta lección."
+    "skippedRemaining": "Responde los pasos saltados para terminar esta lección.",
+    "skipLesson": "Saltar lección",
+    "skipLessonConfirm": "Tus respuestas guardadas se mantienen. ¿Saltar esta lección?",
+    "skipLessonStay": "Quedarme"
   },
   "lessonError": {
     "title": "Esta lección tuvo un error",

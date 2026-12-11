@@ -14,6 +14,7 @@ function lesson(overrides: Record<string, unknown> = {}): LessonRecord {
     activitiesAttempted: 0,
     firstTrySolvedSteps: [],
     skippedSteps: [],
+    skipped: false,
     ...overrides,
   } as LessonRecord;
 }
@@ -35,5 +36,21 @@ describe("sanitizeSnapshot skipped steps", () => {
     });
 
     expect(clean.lessons.scripts.skippedSteps).toEqual([]);
+  });
+});
+
+describe("sanitizeSnapshot skipped lessons", () => {
+  it("keeps a real skip flag and defaults missing or junk values", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        scripts: lesson({ skipped: true }),
+        loops: lesson({ skipped: "yes" }),
+        old: lesson({ skipped: undefined }),
+      },
+    });
+
+    expect(clean.lessons.scripts.skipped).toBe(true);
+    expect(clean.lessons.loops.skipped).toBe(false);
+    expect(clean.lessons.old.skipped).toBe(false);
   });
 });

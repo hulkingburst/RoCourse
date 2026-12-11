@@ -23,9 +23,15 @@ const CLOCK_SLACK_MS = 24 * 60 * 60 * 1000;
  */
 export function getCompletions(snapshot: ProgressSnapshot): CompletionRecord[] {
   const record = snapshot.lessons[CAPSTONE_LESSON_SLUG];
-  // A skipped step is not an answer, so a capstone with one still open never
-  // earns the course certificate.
-  if (!record?.completedAt || (record.skippedSteps?.length ?? 0) > 0) return [];
+  // A skipped step or a skipped lesson is not an answer, so a capstone with
+  // one still open never earns the course certificate.
+  if (
+    !record?.completedAt ||
+    record.skipped ||
+    (record.skippedSteps?.length ?? 0) > 0
+  ) {
+    return [];
+  }
 
   const base = { completedAt: record.completedAt };
   if (snapshot.finishedPath === "tycoon") {

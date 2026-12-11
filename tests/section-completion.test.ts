@@ -6,7 +6,8 @@ const sections = [{ id: "basics", title: "Basics", slugs: ["a", "b"] }];
 
 function lesson(
   completedAt: string | null,
-  skippedSteps: number[] = []
+  skippedSteps: number[] = [],
+  skipped = false
 ): LessonRecord {
   return {
     completedAt,
@@ -19,6 +20,7 @@ function lesson(
     activitiesAttempted: 0,
     firstTrySolvedSteps: [],
     skippedSteps,
+    skipped,
   };
 }
 
@@ -36,6 +38,15 @@ describe("collectCompletedSections", () => {
       collectCompletedSections(sections, {
         a: lesson("2026-12-01T10:00:00.000Z"),
         b: lesson("2026-12-02T10:00:00.000Z", [1]),
+      })
+    ).toEqual([]);
+  });
+
+  it("does not count a skipped lesson", () => {
+    expect(
+      collectCompletedSections(sections, {
+        a: lesson("2026-12-01T10:00:00.000Z"),
+        b: lesson("2026-12-02T10:00:00.000Z", [], true),
       })
     ).toEqual([]);
   });

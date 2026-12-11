@@ -16,9 +16,14 @@ export function computeSectionCompletion(
   let latest: string | null = null;
   for (const slug of slugs) {
     const record = lessons[slug];
-    // A skipped step leaves the lesson incomplete even if a completion date
-    // was recorded earlier, so the section does not count it.
-    if (!record || !record.completedAt || (record.skippedSteps?.length ?? 0) > 0) {
+    // A skipped step or a skipped lesson leaves the lesson incomplete even if a
+    // completion date was recorded earlier, so the section does not count it.
+    if (
+      !record ||
+      !record.completedAt ||
+      record.skipped ||
+      (record.skippedSteps?.length ?? 0) > 0
+    ) {
       return null;
     }
     if (latest === null || record.completedAt > latest) {
@@ -68,7 +73,9 @@ export function findAlmostCompleteSections(
     const missing = section.lessons.filter((lesson) => {
       const record = lessons[lesson.slug];
       return (
-        !record?.completedAt || (record.skippedSteps?.length ?? 0) > 0
+        !record?.completedAt ||
+        record.skipped === true ||
+        (record.skippedSteps?.length ?? 0) > 0
       );
     });
     if (missing.length > 0 && missing.length <= maxMissing) {

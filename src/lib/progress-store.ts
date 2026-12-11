@@ -41,6 +41,12 @@ export interface LessonRecord {
    * cannot earn a section or course certificate.
    */
   skippedSteps: number[];
+  /**
+   * True when the learner chose Skip lesson and left before finishing. A
+   * skipped lesson is never complete: it earns no XP and cannot count toward
+   * a section or course certificate. Finishing every step later clears it.
+   */
+  skipped: boolean;
 }
 
 /** Which final-project game the learner chose to build as their capstone. */
@@ -123,6 +129,8 @@ interface ProgressState {
   skipStep: (slug: string, step: number) => void;
   /** Clears a skip once that step has been answered. */
   clearSkippedStep: (slug: string, step: number) => void;
+  /** Records that the learner left this lesson unfinished (Skip lesson). */
+  skipLesson: (slug: string) => void;
   restoreProgress: (snapshot: ProgressSnapshot) => void;
   resetProgress: () => void;
 }
@@ -140,6 +148,7 @@ function ensureRecord(lessons: ProgressState["lessons"], slug: string): LessonRe
       activitiesAttempted: 0,
       firstTrySolvedSteps: [],
       skippedSteps: [],
+      skipped: false,
     }
   );
 }
@@ -236,6 +245,8 @@ export const useProgressStore = create<ProgressState>()(
               [slug]: {
                 ...existing,
                 completedAt: existing.completedAt ?? new Date().toISOString(),
+                // Answering every step clears an earlier lesson skip.
+                skipped: false,
               },
             },
             ...(completing ? recordActivity(state) : {}),
@@ -260,6 +271,21 @@ export const useProgressStore = create<ProgressState>()(
             },
             ...(completing ? recordActivity(state) : {}),
             ...xpPatch(state, completing ? XP_LESSON : -XP_LESSON),
+            lastUpdated: nowIso(),
+          };
+        }),
+
+      skipLesson: (slug) =>
+        set((state) => {
+          const existing = ensureRecord(state.lessons, slug);
+          // An earned completion is never removed by a skip, and a replay only
+          // moves on. Skipping records the gap without XP or a completion date.
+          if (existing.completedAt != null || existing.skipped) return state;
+          return {
+            lessons: {
+              ...state.lessons,
+              [slug]: { ...existing, skipped: true },
+            },
             lastUpdated: nowIso(),
           };
         }),
@@ -477,7 +503,23 @@ export function isLessonComplete(
   slug: string
 ): boolean {
   const record = lessons[slug];
-  return record?.completedAt != null && (record.skippedSteps?.length ?? 0) === 0;
+  return (
+    record?.completedAt != null &&
+    !record.skipped &&
+    (record.skippedSteps?.length ?? 0) === 0
+  );
+}
+
+/**
+ * True when the next lesson may open: this one is complete, or the learner
+ * skipped it. A skip passes the gate only. It adds no completion, XP, activity
+ * day or certificate progress.
+ */
+export function hasPassedLesson(
+  lessons: Record<string, LessonRecord>,
+  slug: string
+): boolean {
+  return isLessonComplete(lessons, slug) || lessons[slug]?.skipped === true;
 }
 
 /**
@@ -496,7 +538,7 @@ export function isLessonLocked(
   if (current && openSlugs?.has(current.slug)) return false;
   const prev = orderedLessons[index - 1];
   if (!prev) return false;
-  return !isLessonComplete(lessons, prev.slug);
+  return !hasPassedLesson(lessons, prev.slug);
 }
 
 export function isBookmarked(bookmarks: string[], slug: string): boolean {

@@ -239,7 +239,10 @@
     "previousLesson": "Previous lesson: {title}",
     "markComplete": "Mark complete",
     "skipStep": "Skip step",
-    "skippedRemaining": "Answer the skipped steps to finish this lesson."
+    "skippedRemaining": "Answer the skipped steps to finish this lesson.",
+    "skipLesson": "Skip lesson",
+    "skipLessonConfirm": "Your saved answers stay saved. Skip this lesson?",
+    "skipLessonStay": "Stay"
   },
   "lessonError": {
     "title": "This lesson hit an error",

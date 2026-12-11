@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { ArrowLeft, ArrowRight, Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StepperContext } from "@/components/activities/activity-context";
 import { useLesson } from "@/components/lessons/lesson-context";
 import {
+  hasPassedLesson,
   isBookmarked,
   isLessonComplete,
   useProgressStore,
@@ -57,6 +59,7 @@ export function LessonStepper({
 }: LessonStepperProps) {
   const { slug } = useLesson();
   const t = useTranslations("lesson");
+  const router = useRouter();
   const lessons = useProgressStore((state) => state.lessons);
   const bookmarks = useProgressStore((state) => state.bookmarks);
   const recordView = useProgressStore((state) => state.recordView);
@@ -64,6 +67,7 @@ export function LessonStepper({
   const updateMissedStep = useProgressStore((state) => state.updateMissedStep);
   const skipStep = useProgressStore((state) => state.skipStep);
   const clearSkippedStep = useProgressStore((state) => state.clearSkippedStep);
+  const skipLesson = useProgressStore((state) => state.skipLesson);
   const markLessonComplete = useProgressStore((state) => state.markLessonComplete);
   const toggleBookmark = useProgressStore((state) => state.toggleBookmark);
   const finishedPath = useProgressStore((state) => state.finishedPath);
@@ -77,6 +81,7 @@ export function LessonStepper({
   const [maxActive, setMaxActive] = React.useState(0);
   const [solvedSteps, setSolvedSteps] = React.useState<Record<number, boolean>>({});
   const [replaying, setReplaying] = React.useState(false);
+  const [confirmingSkip, setConfirmingSkip] = React.useState(false);
   const [phase, setPhase] = React.useState<"steps" | "done">("steps");
   const topRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
@@ -87,10 +92,19 @@ export function LessonStepper({
 
   const complete = isLessonComplete(lessons, slug);
   const skippedSteps = lessons[slug]?.skippedSteps ?? [];
-  const prevComplete = prevSlug ? isLessonComplete(lessons, prevSlug) : true;
-  const locked = mounted && !complete && !startsOpen && !prevComplete;
+  // A skipped lesson opens the next one (access only; it earns nothing).
+  const prevPassed = prevSlug ? hasPassedLesson(lessons, prevSlug) : true;
+  const locked = mounted && !complete && !startsOpen && !prevPassed;
 
   const total = stepMetas.length;
+  const lessonRecord = lessons[slug];
+  // Any recorded answer means leaving now keeps something behind, so the
+  // confirm runs once. A skipped step counts: it is saved state too.
+  const hasSavedAnswers =
+    (lessonRecord?.activitiesAttempted ?? 0) > 0 ||
+    (lessonRecord?.quizAttempted ?? 0) > 0 ||
+    (lessonRecord?.challengesAttempted ?? 0) > 0 ||
+    skippedSteps.length > 0;
   const currentMeta = stepMetas[active] ?? { hasActivity: false };
   // While replaying, the lesson's stored completion must not count as solved:
   // it would mount the activities disabled.
@@ -158,6 +172,30 @@ export function LessonStepper({
   const back = () => goTo(active - 1);
 
   /**
+   * Leaves the lesson unfinished. The skip is saved apart from completion, so
+   * the lesson counts for nothing until every step is answered. The next
+   * lesson opens; on the last lesson the course list does.
+   */
+  const skipLessonAndLeave = () => {
+    try {
+      skipLesson(slug);
+    } catch (error) {
+      console.error("[lesson] failed to record the lesson skip", error);
+    }
+    setConfirmingSkip(false);
+    window.scrollTo({ top: 0, left: 0 });
+    router.push(nextSlug ? `/lessons/${nextSlug}` : "/lessons");
+  };
+
+  const requestSkipLesson = () => {
+    if (hasSavedAnswers) {
+      setConfirmingSkip(true);
+      return;
+    }
+    skipLessonAndLeave();
+  };
+
+  /**
    * Passes over an unanswered activity. The step is recorded as skipped (so it
    * stays distinguishable from an answer) and the next step opens. A completed
    * lesson, such as a replay, records nothing: its earned completion stands.
@@ -215,6 +253,37 @@ export function LessonStepper({
             <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
             {description && (
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+            )}
+            {!complete && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                {confirmingSkip ? (
+                  <>
+                    <span>{t("skipLessonConfirm")}</span>
+                    <button
+                      type="button"
+                      onClick={skipLessonAndLeave}
+                      className="rounded font-medium underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {t("skipLesson")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingSkip(false)}
+                      className="rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {t("skipLessonStay")}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={requestSkipLesson}
+                    className="rounded font-medium underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {t("skipLesson")}
+                  </button>
+                )}
+              </div>
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">

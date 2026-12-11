@@ -100,6 +100,7 @@ function sanitizeLessonRecord(record: unknown): LessonRecord {
     activitiesAttempted: num(raw.activitiesAttempted),
     firstTrySolvedSteps: sanitizeStringArray(raw.firstTrySolvedSteps),
     skippedSteps: sanitizeStepIndices(raw.skippedSteps),
+    skipped: raw.skipped === true,
   };
 }
 
