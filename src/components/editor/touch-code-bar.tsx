@@ -101,10 +101,13 @@ export function TouchCodeBar({
   textareaRef,
   onChange,
   tone = "theme",
+  disabled = false,
 }: {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   onChange: (value: string) => void;
   tone?: Tone;
+  /** The editor is locked, so every key would be a silent no-op. */
+  disabled?: boolean;
 }) {
   const t = useTranslations("codeBar");
   const visible = useShowCodeBar();
@@ -135,7 +138,7 @@ export function TouchCodeBar({
     };
   };
 
-  if (!visible) return null;
+  if (!visible || disabled) return null;
 
   const insert = (before: string, after = "") => {
     const found = read();

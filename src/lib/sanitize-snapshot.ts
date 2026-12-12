@@ -83,11 +83,15 @@ function sanitizeLessonRecord(record: unknown): LessonRecord {
     typeof value === "number" && Number.isFinite(value) && value >= 0
       ? Math.floor(value)
       : fallback;
-  const strOrNull = (value: unknown): string | null =>
-    typeof value === "string" ? value : null;
+  // A completion date is formatted on the profile pages, where an unparseable
+  // string throws and blanks the page. Junk reads as "not completed".
+  const dateOrNull = (value: unknown): string | null =>
+    typeof value === "string" && !Number.isNaN(Date.parse(value))
+      ? value
+      : null;
 
   return {
-    completedAt: strOrNull(raw.completedAt),
+    completedAt: dateOrNull(raw.completedAt),
     lastVisitedAt:
       typeof raw.lastVisitedAt === "string"
         ? raw.lastVisitedAt

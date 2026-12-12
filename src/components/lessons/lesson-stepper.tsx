@@ -18,6 +18,7 @@ import { StepCompletion } from "@/components/lessons/step-completion";
 import { LessonMedalBadge } from "@/components/lessons/lesson-medal";
 import { extractProseText, ReadAloudButton, cancelSpeech } from "@/components/lessons/read-aloud";
 import { isStepSolved } from "@/components/lessons/stepper-solved";
+import { showSkipStep } from "@/components/lessons/stepper-skip";
 
 interface StepMeta {
   hasActivity: boolean;
@@ -111,6 +112,8 @@ export function LessonStepper({
   const stepSolved = isStepSolved(complete, replaying, solvedSteps, active);
   const canContinue = !currentMeta.hasActivity || stepSolved;
   const isLast = active === total - 1;
+  // On the last step Skip would record the step and go nowhere, so it is gone.
+  const canSkipStep = showSkipStep(currentMeta.hasActivity, stepSolved, isLast);
 
   const onResult = React.useCallback(
     (correct: boolean, firstTry?: boolean) => {
@@ -396,7 +399,7 @@ export function LessonStepper({
                 <ArrowLeft className="h-4 w-4" />
                 {t("back")}
               </button>
-              {currentMeta.hasActivity && !stepSolved && (
+              {canSkipStep && (
                 <button
                   type="button"
                   onClick={skip}

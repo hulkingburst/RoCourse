@@ -17,6 +17,15 @@ export interface UsernameChangeInfo {
   publicProfile: boolean;
 }
 
+/** Whether the learner's /u/<handle> page is visible to other people. */
+export async function isPublicProfileVisible(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { publicProfile: true },
+  });
+  return user?.publicProfile ?? false;
+}
+
 /** Whether a username change is allowed given the user's last change date. */
 export function canChangeUsername(nameChangedAt: Date | null): {
   canChange: boolean;

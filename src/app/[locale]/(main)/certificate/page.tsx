@@ -5,6 +5,7 @@ import { getCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { getCloudState } from "@/lib/sync-api";
 import { ensureHandle } from "@/lib/users";
+import { isPublicProfileVisible } from "@/lib/account";
 import { getCompletedSectionCertificates } from "@/lib/certificates";
 import { findAlmostCompleteSections } from "@/lib/section-completion";
 import { getCourseStructure } from "@/lib/lessons";
@@ -42,9 +43,10 @@ export default async function CertificatePage({
     return <CertificateEmptyState signedIn={false} />;
   }
 
-  const [state, handle] = await Promise.all([
+  const [state, handle, isPublic] = await Promise.all([
     getCloudState(session.user.id),
     ensureHandle(session.user.id),
+    isPublicProfileVisible(session.user.id),
   ]);
   // The date on a certificate is the lesson record that earned it, not the
   // page load time and not a stored row that may have drifted. The stored row
@@ -84,6 +86,7 @@ export default async function CertificatePage({
       }))}
       sections={sections}
       handle={handle}
+      isPublic={isPublic}
       initialCourseId={initialCourseId}
       initialSectionId={initialSectionId}
     />

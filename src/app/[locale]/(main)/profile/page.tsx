@@ -3,6 +3,7 @@ import { countLessons, getCourseStructure } from "@/lib/lessons";
 import { auth } from "@/lib/auth";
 import { getCloudState } from "@/lib/sync-api";
 import { ensureHandle } from "@/lib/users";
+import { isPublicProfileVisible } from "@/lib/account";
 import { getCompletedSectionCertificates } from "@/lib/certificates";
 import { getUnlockedTitleIds } from "@/lib/title-data";
 import { ProfileClient } from "@/components/profile/profile-client";
@@ -24,14 +25,16 @@ export default async function ProfilePage() {
         handle={null}
         sectionCertificates={[]}
         unlockedTitles={[]}
+        isPublic={false}
       />
     );
   }
 
-  const [state, handle, unlockedTitles] = await Promise.all([
+  const [state, handle, unlockedTitles, isPublic] = await Promise.all([
     getCloudState(session.user.id),
     ensureHandle(session.user.id),
     getUnlockedTitleIds(session.user.id),
+    isPublicProfileVisible(session.user.id),
   ]);
 
   const lessonMap = getCourseStructure()
@@ -47,6 +50,7 @@ export default async function ProfilePage() {
         state.progress
       )}
       unlockedTitles={unlockedTitles}
+      isPublic={isPublic}
     />
   );
 }

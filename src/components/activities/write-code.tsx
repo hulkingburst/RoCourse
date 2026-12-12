@@ -151,7 +151,11 @@ export function WriteCode({
           <code>{starterCode}</code>
         </pre>
       )}
-      <TouchCodeBar textareaRef={textareaRef} onChange={setValue} />
+      <TouchCodeBar
+        textareaRef={textareaRef}
+        onChange={setValue}
+        disabled={correct}
+      />
       <textarea
         ref={textareaRef}
         value={value}

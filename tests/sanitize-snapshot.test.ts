@@ -39,6 +39,30 @@ describe("sanitizeSnapshot skipped steps", () => {
   });
 });
 
+describe("sanitizeSnapshot completion dates", () => {
+  it("drops a date the profile pages cannot format", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        scripts: lesson({ completedAt: "not a date" }),
+        loops: lesson({ completedAt: "2026-13-45T99:00:00.000Z" }),
+      },
+    });
+
+    expect(clean.lessons.scripts.completedAt).toBeNull();
+    expect(clean.lessons.loops.completedAt).toBeNull();
+  });
+
+  it("keeps a valid date unchanged", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        scripts: lesson({ completedAt: "2026-12-11T08:30:00.000Z" }),
+      },
+    });
+
+    expect(clean.lessons.scripts.completedAt).toBe("2026-12-11T08:30:00.000Z");
+  });
+});
+
 describe("sanitizeSnapshot skipped lessons", () => {
   it("keeps a real skip flag and defaults missing or junk values", () => {
     const clean = sanitizeSnapshot({

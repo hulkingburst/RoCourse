@@ -31,6 +31,8 @@ interface CertificateClientProps {
   completions: CertificateCompletion[];
   sections: CompletedSection[];
   handle: string | null;
+  /** False when the profile is private: a shared certificate link would 404. */
+  isPublic: boolean;
   initialCourseId?: string | null;
   initialSectionId?: string | null;
 }
@@ -63,6 +65,7 @@ export function CertificateClient({
   completions,
   sections,
   handle,
+  isPublic,
   initialCourseId,
   initialSectionId,
 }: CertificateClientProps) {
@@ -273,7 +276,7 @@ export function CertificateClient({
           <Printer className="h-4 w-4" />
           {t("savePdf")}
         </Button>
-        {handle && sharedRef ? (
+        {handle && sharedRef && isPublic ? (
           <>
             <ShareLinkButton
               path={`/certificate/${handle}/${sharedRef}`}

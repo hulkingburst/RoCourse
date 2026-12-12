@@ -73,6 +73,8 @@ interface ProfileClientProps {
   sectionCertificates: CompletedSection[];
   /** Title ids the user has genuinely earned (computed server-side). */
   unlockedTitles: string[];
+  /** False when the /u/<handle> page is private: its share links go nowhere. */
+  isPublic: boolean;
 }
 
 export function ProfileClient({
@@ -81,6 +83,7 @@ export function ProfileClient({
   handle,
   sectionCertificates,
   unlockedTitles,
+  isPublic,
 }: ProfileClientProps) {
   const t = useTranslations("profile");
   const sectionNs = useTranslations("section");
@@ -883,7 +886,7 @@ export function ProfileClient({
                   >
                     {t("certificate")}
                   </Link>
-                  {handle ? (
+                  {handle && isPublic ? (
                     <ShareLinkButton
                       path={`/certificate/${handle}/${sectionRef(item.sectionId)}`}
                       labelKey="shareCertificate"

@@ -120,7 +120,11 @@ export function FixBug({
     <ActivityCard label={resolvedLabel} icon={Bug} status={correct ? "correct" : status}>
       <div className="overflow-hidden rounded-lg bg-[#0d1117]/60 p-1">{children}</div>
       <p className="mt-4 font-medium">{resolvedInstruction}</p>
-      <TouchCodeBar textareaRef={textareaRef} onChange={setValue} />
+      <TouchCodeBar
+        textareaRef={textareaRef}
+        onChange={setValue}
+        disabled={correct}
+      />
       <textarea
         ref={textareaRef}
         value={value}

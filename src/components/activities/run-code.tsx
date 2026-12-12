@@ -120,6 +120,7 @@ export function RunCode({
         textareaRef={textareaRef}
         onChange={setValue}
         tone="dark"
+        disabled={correct}
       />
       <textarea
         ref={textareaRef}
