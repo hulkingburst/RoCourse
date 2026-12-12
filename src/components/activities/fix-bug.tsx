@@ -17,6 +17,7 @@ import {
   type AnswerSpec,
 } from "@/components/activities/grading";
 import { Mcq } from "@/components/activities/mcq";
+import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { useTabIndent } from "@/lib/tab-indent";
 
 interface FixBugProps {
@@ -74,6 +75,7 @@ export function FixBug({
   );
   const [wrongAttempts, setWrongAttempts] = React.useState(0);
   const indentOnTab = useTabIndent(setValue);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const isTypeMode = fix !== undefined;
 
@@ -118,7 +120,9 @@ export function FixBug({
     <ActivityCard label={resolvedLabel} icon={Bug} status={correct ? "correct" : status}>
       <div className="overflow-hidden rounded-lg bg-[#0d1117]/60 p-1">{children}</div>
       <p className="mt-4 font-medium">{resolvedInstruction}</p>
+      <TouchCodeBar textareaRef={textareaRef} onChange={setValue} />
       <textarea
+        ref={textareaRef}
         value={value}
         disabled={correct}
         onChange={(event) => setValue(event.target.value)}

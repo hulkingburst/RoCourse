@@ -16,6 +16,7 @@ import {
   parseCheckResult,
   stripResultMarker,
 } from "@/lib/luau-checks";
+import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { useTabIndent } from "@/lib/tab-indent";
 
 interface RunCodeProps {
@@ -69,6 +70,7 @@ export function RunCode({
     total: number;
   } | null>(null);
   const indentOnTab = useTabIndent(setValue);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const run = async () => {
     if (running) return;
@@ -114,7 +116,13 @@ export function RunCode({
       {hint && (
         <p className="mt-2 text-sm text-muted-foreground">Hint: {hint}</p>
       )}
+      <TouchCodeBar
+        textareaRef={textareaRef}
+        onChange={setValue}
+        tone="dark"
+      />
       <textarea
+        ref={textareaRef}
         value={value}
         disabled={correct}
         onChange={(event) => setValue(event.target.value)}

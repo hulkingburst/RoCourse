@@ -10,6 +10,7 @@ import {
   Square,
   Terminal,
 } from "lucide-react";
+import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { runLuau, stopLuau } from "@/lib/luau-runtime";
 
 const EXAMPLE_KEYS = [
@@ -109,6 +110,7 @@ export function PlaygroundClient() {
   const [elapsed, setElapsed] = React.useState<number | null>(null);
   const [running, setRunning] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const run = async (source = code) => {
     if (running) return;
@@ -224,7 +226,13 @@ export function PlaygroundClient() {
               </button>
             </div>
           </div>
+          <TouchCodeBar
+            textareaRef={textareaRef}
+            onChange={setCode}
+            tone="dark"
+          />
           <textarea
+            ref={textareaRef}
             value={code}
             onChange={(event) => setCode(event.target.value)}
             onKeyDown={(event) => {

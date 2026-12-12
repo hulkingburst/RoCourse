@@ -270,6 +270,24 @@
     "noOutput": "(no output)",
     "runHint": "Run the code to see output here."
   },
+  "codeBar": {
+    "label": "Code insert keys",
+    "indent": "Insert indent",
+    "outdent": "Remove indent",
+    "openBrace": "Insert opening brace",
+    "closeBrace": "Insert closing brace",
+    "openBracket": "Insert opening bracket",
+    "closeBracket": "Insert closing bracket",
+    "openParen": "Insert opening parenthesis",
+    "closeParen": "Insert closing parenthesis",
+    "doubleQuote": "Insert double quote",
+    "singleQuote": "Insert single quote",
+    "equals": "Insert equals sign",
+    "comma": "Insert comma",
+    "period": "Insert period",
+    "colon": "Insert colon",
+    "newline": "Insert new line"
+  },
   "solution": {
     "defaultLabel": "One possible solution",
     "hide": "Hide",

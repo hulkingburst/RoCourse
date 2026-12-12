@@ -270,6 +270,24 @@
     "noOutput": "(sin salida)",
     "runHint": "Ejecuta el código para ver la salida aquí."
   },
+  "codeBar": {
+    "label": "Teclas para insertar código",
+    "indent": "Insertar sangría",
+    "outdent": "Quitar sangría",
+    "openBrace": "Insertar llave de apertura",
+    "closeBrace": "Insertar llave de cierre",
+    "openBracket": "Insertar corchete de apertura",
+    "closeBracket": "Insertar corchete de cierre",
+    "openParen": "Insertar paréntesis de apertura",
+    "closeParen": "Insertar paréntesis de cierre",
+    "doubleQuote": "Insertar comilla doble",
+    "singleQuote": "Insertar comilla simple",
+    "equals": "Insertar signo igual",
+    "comma": "Insertar coma",
+    "period": "Insertar punto",
+    "colon": "Insertar dos puntos",
+    "newline": "Insertar línea nueva"
+  },
   "solution": {
     "defaultLabel": "Una posible solución",
     "hide": "Ocultar",

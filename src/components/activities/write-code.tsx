@@ -22,6 +22,7 @@ import {
   parseCheckResult,
   stripResultMarker,
 } from "@/lib/luau-checks";
+import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { useTabIndent } from "@/lib/tab-indent";
 
 interface WriteCodeProps {
@@ -83,6 +84,7 @@ export function WriteCode({
   const [checking, setChecking] = React.useState(false);
   const [hiddenOutput, setHiddenOutput] = React.useState<string | null>(null);
   const indentOnTab = useTabIndent(setValue);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const check = async () => {
     if (checking) return;
@@ -149,7 +151,9 @@ export function WriteCode({
           <code>{starterCode}</code>
         </pre>
       )}
+      <TouchCodeBar textareaRef={textareaRef} onChange={setValue} />
       <textarea
+        ref={textareaRef}
         value={value}
         disabled={correct}
         onChange={(event) => setValue(event.target.value)}

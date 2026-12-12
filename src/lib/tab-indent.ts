@@ -75,6 +75,63 @@ export function applyTabIndent(
   };
 }
 
+export interface InsertResult {
+  value: string;
+  /** Caret (or selection start) after the edit. */
+  start: number;
+  /** Selection end after the edit. */
+  end: number;
+}
+
+/**
+ * Insert `before` at the caret, with `after` behind it.
+ *
+ * With a selection and a closing character (`after` not empty), the selection
+ * is wrapped — `{` around `name` gives `{name}` with `name` still highlighted.
+ * Without a selection, the pair is inserted and the caret lands between the two
+ * characters, ready for typing. A lone symbol (`=`, `,`, `.`, `:`) replaces the
+ * selection and leaves the caret after it.
+ */
+export function applyInsert(
+  value: string,
+  start: number,
+  end: number,
+  before: string,
+  after = ""
+): InsertResult {
+  if (after === "") {
+    return {
+      value: value.slice(0, start) + before + value.slice(end),
+      start: start + before.length,
+      end: start + before.length,
+    };
+  }
+
+  // A selection keeps its own text and stays selected inside the pair, so a
+  // second key press can replace it.
+  const selected = value.slice(start, end);
+  const inner = selected === "" ? after : selected + after;
+  return {
+    value: value.slice(0, start) + before + inner + value.slice(end),
+    start: start + before.length,
+    end: end + before.length,
+  };
+}
+
+/**
+ * Insert a newline that keeps the indentation of the line being typed on, so a
+ * touch keyboard's Return key behaves like Tab-then-Return on a desktop.
+ */
+export function applyNewline(
+  value: string,
+  start: number,
+  end: number
+): InsertResult {
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  const indent = /^[ \t]*/.exec(value.slice(lineStart, start))?.[0] ?? "";
+  return applyInsert(value, start, end, "\n" + indent);
+}
+
 /**
  * `onKeyDown` handler for a controlled code textarea that makes Tab insert an
  * indent (and Shift+Tab remove one) instead of leaving the field.

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Play, RefreshCw, Square, Terminal } from "lucide-react";
+import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { runLuau, stopLuau } from "@/lib/luau-runtime";
 import { useTabIndent } from "@/lib/tab-indent";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ export function TryIt({ code }: { code: string }) {
   const [elapsed, setElapsed] = React.useState<number | null>(null);
   const [running, setRunning] = React.useState(false);
   const indentOnTab = useTabIndent(setValue);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   const run = async () => {
     if (running) return;
@@ -90,7 +92,13 @@ export function TryIt({ code }: { code: string }) {
                 </button>
               </div>
             </div>
+            <TouchCodeBar
+              textareaRef={textareaRef}
+              onChange={setValue}
+              tone="dark"
+            />
             <textarea
+              ref={textareaRef}
               value={value}
               onChange={(event) => setValue(event.target.value)}
               onKeyDown={(event) => {
