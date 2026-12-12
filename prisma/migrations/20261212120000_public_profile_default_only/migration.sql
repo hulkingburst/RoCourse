@@ -1,0 +1,16 @@
+-- Profile pages are public by default, and this forward migration touches no row.
+--
+-- Migration 20261209140000 already re-asserted the default and set
+-- "publicProfile" = true on every account that existed on 9 December 2026. That
+-- blanket UPDATE could not tell a learner who had used the private switch from
+-- a row that still held the earlier private-by-default column default: both
+-- store false. A private choice made before that run was therefore overwritten,
+-- and no column keeps the old value, so it cannot be restored from the data.
+--
+-- The applied migration is left as it is. Editing it changes its checksum, and
+-- Prisma can then refuse to deploy (the same reason 20261209160000 was added).
+--
+-- Keep this migration default-only. A row-level UPDATE here would again
+-- override a stored private choice, and the column is the only record of that
+-- choice.
+ALTER TABLE "User" ALTER COLUMN "publicProfile" SET DEFAULT true;
