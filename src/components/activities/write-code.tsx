@@ -46,6 +46,11 @@ interface WriteCodeProps {
    */
   checks?: string;
   /**
+   * Luau code that runs before the answer when `checks` grade it. Use it when
+   * the visible starter code uses Roblox objects the sandbox does not have.
+   */
+  checkSetup?: string;
+  /**
    * A nudge shown after two wrong attempts, before the answer reveal. Activities
    * graded by `checks` get no generated hint, so they can pass one here.
    */
@@ -67,6 +72,7 @@ export function WriteCode({
   starterCode,
   requireLocal = false,
   checks,
+  checkSetup,
   hint: hintProp,
   placeholder = "local …",
   explanation,
@@ -93,7 +99,9 @@ export function WriteCode({
 
     if (checks) {
       setChecking(true);
-      const result = await runLuau(buildChecksScript(value, checks));
+      const result = await runLuau(
+        buildChecksScript(value, checks, checkSetup ?? "")
+      );
       setChecking(false);
 
       // The sandbox failing to start is not a wrong answer — the learner's

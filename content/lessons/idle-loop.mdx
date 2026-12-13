@@ -97,6 +97,22 @@ The client's `OnClientEvent` doesn't care *why* the total changed. It just refle
   answer={["clickEvent:FireClient(player, coins.Value)"]}
   starterCode="-- inside the for loop, after coins.Value + 1
 "
+  checkSetup={`
+local sentTarget = nil
+local sentTotal = nil
+local clickEvent = {
+    FireClient = function(self, target, total)
+        sentTarget = target
+        sentTotal = total
+    end,
+}
+local player = { Name = "Sam" }
+local coins = { Value = 7 }
+`}
+  checks={`
+check(sentTarget == player, "FireClient should receive the player")
+check(sentTotal == 7, "FireClient should receive the new total, 7")
+`}
   explanation="Same FireClient the clicks use — the label updates no matter where the coins came from."
 />
 

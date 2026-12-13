@@ -98,6 +98,13 @@ The most common beginner error is 'attempt to index nil' — `thing.Name` where 
   starterCode="local coins = player.leaderstats.Coins
 -- reveal what coins is
 "
+  checkSetup={`
+local player = { leaderstats = { Coins = nil } }
+local coins = player.leaderstats.Coins
+`}
+  checks={`
+check(__log[1] == "coins is:\tnil", "print the label and the value: coins is: nil")
+`}
   explanation="Print the variable itself — if it shows nil, the object wasn't found."
 />
 

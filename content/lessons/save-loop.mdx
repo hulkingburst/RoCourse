@@ -97,6 +97,24 @@ Two habits keep autosave from causing trouble:
   starterCode="Players.PlayerRemoving:Connect(function(player)
     -- save their coins
 end)"
+  checkSetup={`
+local savedKey = nil
+local savedValue = nil
+local coinsStore = {
+    SetAsync = function(self, key, value)
+        savedKey = key
+        savedValue = value
+    end,
+}
+local player = {
+    UserId = 12345,
+    leaderstats = { Coins = { Value = 42 } },
+}
+`}
+  checks={`
+check(savedKey == 12345, "SetAsync should use the UserId as the key")
+check(savedValue == 42, "SetAsync should save the Coins value, 42")
+`}
   explanation="Read the player's Coins value and write it to the store under their UserId."
 />
 

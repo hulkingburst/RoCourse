@@ -78,6 +78,10 @@ The message stays the same shape, but the number inside changes as the game chan
   starterCode="local lives = 3
 -- your print here
 "
+  checkSetup={`local lives = 3`}
+  checks={`
+check(__log[1] == "Lives: 3", "the printed message should be Lives: 3")
+`}
   explanation="Glue the label, the space, and the lives box together with .. ."
 />
 

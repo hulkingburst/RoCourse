@@ -74,6 +74,11 @@ print(#powerups)  --> 3  (# is "how many slots")
   ]}
   starterCode="-- build your inventory
 "
+  checks={`
+check(type(inventory) == "table", "inventory should be a table")
+check(#inventory == 1, "inventory should hold exactly one item")
+check(inventory[1] == "sword", "inventory[1] should be the string sword")
+`}
   explanation="Start with an empty {} table, then table.insert pushes 'sword' onto the end."
 />
 

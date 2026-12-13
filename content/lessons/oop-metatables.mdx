@@ -139,6 +139,24 @@ OOP is overkill for:
   instruction="A Enemy class has a constructor Enemy.new(name, health). Add a method TakeDamage that subtracts damage from health and returns the new health."
   answer={["function Enemy:TakeDamage(damage)", "    self.health = self.health - damage", "    return self.health", "end"]}
   starterCode="local Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, health)\n    local self = setmetatable({}, Enemy)\n    self.name = name\n    self.health = health\n    return self\nend\n\n-- add the TakeDamage method"
+  checkSetup={`
+local Enemy = {}
+Enemy.__index = Enemy
+
+function Enemy.new(name, health)
+    local self = setmetatable({}, Enemy)
+    self.name = name
+    self.health = health
+    return self
+end
+`}
+  checks={`
+local enemy = Enemy.new("Goblin", 10)
+check(type(enemy.TakeDamage) == "function", "Enemy should have a TakeDamage method")
+check(enemy.health == 10, "creating the enemy should keep its health")
+check(enemy:TakeDamage(3) == 7, "TakeDamage(3) should return the new health, 7")
+check(enemy.health == 7, "TakeDamage should subtract the damage from health")
+`}
   explanation="Define Enemy:TakeDamage with the colon syntax so it receives self, subtract damage, and return the new health."
 />
 

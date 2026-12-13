@@ -121,6 +121,10 @@ local text = tostring(lives)  -- 3 becomes "3"
   starterCode='local typed = "7"
 -- your line here
 '
+  checkSetup={`local typed = "7"`}
+  checks={`
+check(__log[1] == "10", "the printed result should be 10")
+`}
   explanation="tonumber turns the string into the number 7, then + 3 gives 10."
 />
 

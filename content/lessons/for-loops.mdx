@@ -105,6 +105,16 @@ The first example is a countdown — a negative step counts down. The second ski
   answer={["for i = 1, 5 do", "print(\"Spawn\")", "end"]}
   starterCode="-- your for loop
 "
+  checks={`
+local wrongLine = false
+for _, line in ipairs(__log) do
+    if line ~= "Spawn" then
+        wrongLine = true
+    end
+end
+check(#__log == 5, "print Spawn exactly five times")
+check(not wrongLine, "every printed line should be Spawn")
+`}
   explanation="for i = 1, 5 runs the body five times; the body just prints."
 />
 

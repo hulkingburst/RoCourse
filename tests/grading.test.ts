@@ -53,6 +53,13 @@ describe("isAnswerCorrect", () => {
   });
 });
 
+describe("normalization", () => {
+  it("ignores case and extra whitespace in the accepted-answer fallback", () => {
+    expect(isAnswerCorrect("  local   COINS = 0  ", "local coins = 0")).toBe(true);
+    expect(isAnswerCorrect("PRINT( 'HELLO' )", "print('hello')")).toBe(true);
+  });
+});
+
 describe("fill-in-the-blank gaps", () => {
   const prompt = "The three pillars are server ____, client ____, and ____ data.";
 

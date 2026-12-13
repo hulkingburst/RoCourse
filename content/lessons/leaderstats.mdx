@@ -101,6 +101,12 @@ end)
   answer={["player.leaderstats.Coins.Value += 100", "player.leaderstats.Coins.Value = player.leaderstats.Coins.Value + 100"]}
   starterCode="-- reward the player
 "
+  checkSetup={`
+local player = { leaderstats = { Coins = { Value = 25 } } }
+`}
+  checks={`
+check(player.leaderstats.Coins.Value == 125, "the Coins value should become 125")
+`}
   explanation="Reach into leaderstats, grab the Coins NumberValue, and raise its Value by 100."
 />
 

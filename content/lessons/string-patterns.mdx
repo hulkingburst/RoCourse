@@ -137,6 +137,10 @@ The `^` means "must be at the start" and `$` means "must be at the end" — toge
   instruction="Extract the number from 'Score: 42' using string.match with a digit pattern. Store it in a variable called score."
   answer={["local score = string.match(\"Score: 42\", \"%d+\")"]}
   starterCode={"local text = \"Score: 42\"\n-- your match line here"}
+  checkSetup={`local text = "Score: 42"`}
+  checks={`
+check(score == "42", "score should hold the digits from the text, as a string")
+`}
   explanation="string.match with %d+ grabs the first run of digits."
 />
 

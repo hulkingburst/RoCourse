@@ -102,6 +102,10 @@ But the real rule is: **name it what it is.** The difference between `local x = 
   starterCode='local coins = 0
 
 print("Coins: " .. coins)'
+  checkSetup={`local coins = 0`}
+  checks={`
+check(coins == 1, "coins should be 1 after one pickup")
+`}
   explanation="coins = coins + 1 reads the box, adds 1, and stores the result back in the same box."
 />
 

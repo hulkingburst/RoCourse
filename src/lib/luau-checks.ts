@@ -15,10 +15,15 @@ export interface CheckSummary {
 }
 
 /**
- * Builds the full script: harness prelude, user code, then the hidden checks,
- * then a marker line with the pass count.
+ * Builds the full script: harness prelude, optional setup, user code, then the
+ * hidden checks, then a marker line with the pass count. `setupCode` runs
+ * before the learner's answer, so a snippet can use the starter context.
  */
-export function buildChecksScript(userCode: string, checks: string): string {
+export function buildChecksScript(
+  userCode: string,
+  checks: string,
+  setupCode = ""
+): string {
   return [
     "local __realPrint = print",
     "local __log = {}",
@@ -42,6 +47,7 @@ export function buildChecksScript(userCode: string, checks: string): string {
     "    __realPrint(line)",
     "end",
     "",
+    ...(setupCode ? [setupCode, ""] : []),
     userCode,
     "",
     checks,
