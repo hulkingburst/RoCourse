@@ -616,13 +616,15 @@ export function ProfileClient({
               >
                 @{handle}
               </Link>
-              <ShareLinkButton
-                path={`/u/${handle}`}
-                labelKey="shareProfile"
-                variant="ghost"
-                size="sm"
-                className="h-auto gap-1.5 px-1 text-xs underline-offset-4 hover:underline"
-              />
+              {isPublic ? (
+                <ShareLinkButton
+                  path={`/u/${handle}`}
+                  labelKey="shareProfile"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto gap-1.5 px-1 text-xs underline-offset-4 hover:underline"
+                />
+              ) : null}
             </>
           ) : null}
         </div>
