@@ -23,8 +23,9 @@
  *      below, so a lost lesson file or a minutes typo cannot ship silently.
  *   7. No lesson renders the literal text "[object Object]" — not in its parsed
  *      metadata, its headings, or its body outside code fences.
- *   8. No lesson uses a three-underscore "___" gap. The fill-in-the-blank
- *      splitter needs four underscores, so a short gap renders no input.
+ *   8. Every `<FillBlank>` prompt carries at least one four-underscore
+ *      "____" gap, and no lesson uses a shorter "___" gap. The splitter needs
+ *      four underscores, so a prompt without one renders no input at all.
  *   9. The FAQ does not write the lesson count as a literal — it reads
  *      `countLessons()` so the copy cannot drift from the course.
  */
@@ -44,6 +45,15 @@ const SNAPSHOT = path.join(root, "src", "generated", "content-snapshot.json");
  */
 const EXPECTED_LESSON_COUNT = 111;
 const EXPECTED_TOTAL_MINUTES = 621;
+
+/** Text of a JSX string prop: `{`...`}`, "..." or '...'. Null when absent. */
+function propText(block, name) {
+  const braced = block.match(new RegExp(`${name}=\\{\`([\\s\\S]*?)\`\\}`));
+  if (braced) return braced[1];
+  const quoted = block.match(new RegExp(`${name}=(?:"([^"]*)"|'([^']*)')`));
+  if (quoted) return quoted[1] ?? quoted[2];
+  return null;
+}
 
 /** Every string in a parsed value, paired with its dotted path. */
 function stringLeaves(value, prefix = "") {
@@ -163,6 +173,19 @@ for (const file of files) {
         "prompt needs \"____\""
     );
   }
+
+  // A gap-free prompt renders no input: `FillBlank` draws one input per gap and
+  // disables Check while there are none, so the step can never be solved.
+  const fillBlanks = body.match(/<FillBlank\b[\s\S]*?\/>/g) ?? [];
+  fillBlanks.forEach((block, index) => {
+    const prompt = propText(block, "prompt");
+    if (prompt !== null && !prompt.includes("____")) {
+      failures.push(
+        `${file}: fill-in-the-blank ${index + 1} has no "____" gap — the page ` +
+          "renders no input, so the step cannot be solved"
+      );
+    }
+  });
 }
 
 /** Parsed metas must also be clean: a mapping that slips past the raw check. */
