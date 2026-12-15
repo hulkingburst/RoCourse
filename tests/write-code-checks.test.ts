@@ -198,4 +198,31 @@ describe("converted WriteCode checks", () => {
       expect(failed, output).toBe(true);
     }
   );
+
+  it("print-debugging accepts spaces between the label and the name", () => {
+    const { checks, setup } = extractActivity(
+      "Before doing work, print that a click arrived",
+      "print-debugging.mdx"
+    );
+    expect(checks).toBeTruthy();
+
+    const output = run(
+      buildChecksScript('print("click from " .. player.Name)', checks!, setup)
+    );
+    expect(output.startsWith("ERROR:"), output).toBe(false);
+    expect(parseCheckResult(output), output).toEqual({ passed: 1, total: 1 });
+  });
+
+  it("does not let an answer replace the hidden check or counters", () => {
+    const answer = [
+      "check = function() end",
+      "__passed = 99",
+      "__total = 99",
+    ].join("\n");
+    const output = run(
+      buildChecksScript(answer, 'check(false, "hidden condition still fails")')
+    );
+    expect(output).toContain("FAIL: hidden condition still fails");
+    expect(parseCheckResult(output), output).toEqual({ passed: 0, total: 1 });
+  });
 });

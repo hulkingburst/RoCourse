@@ -25,7 +25,7 @@ const LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const limitKey = (ip: string) => `resource-submit:${ip}`;
 
 const clean = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
-const cleanLine = (value: unknown): string => clean(value).replace(/[\r\n]+/g, " ");
+const cleanLine = (value: unknown): string => clean(value).replace(/[\r\n]+/g, " ").replace(/-->/g, "");
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {

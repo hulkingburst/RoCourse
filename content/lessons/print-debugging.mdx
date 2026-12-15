@@ -96,7 +96,7 @@ If nothing prints, the connection never fired — wrong event, wrong name, or th
 end)"
   checkSetup={`local player = { Name = "Sam" }`}
   checks={`
-check(__log[1] == "click from\tSam", "the print should say click from and the player's name")
+check((__log[1] or ""):match("^click from%s+Sam$") ~= nil, "the print should say click from and the player's name")
 `}
   explanation="A print at the top of the handler tells you whether the event fired at all."
 />

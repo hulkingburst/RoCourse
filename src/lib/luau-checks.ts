@@ -15,18 +15,19 @@ export interface CheckSummary {
 }
 
 /**
- * Builds the full script: harness prelude, optional setup, user code, then the
- * hidden checks, then a marker line with the pass count. `setupCode` runs
- * before the learner's answer, so a snippet can use the starter context.
+ * Builds the full script: harness prelude, optional setup, user code, then a
+ * fresh check harness and the hidden checks, then a marker line with the pass
+ * count. `setupCode` runs before the learner's answer, so a snippet can use
+ * the starter context. The hidden check and counters are declared again after
+ * the answer, so an answer that assigns to `check`, `__passed` or `__total`
+ * only changes the earlier bindings.
  */
 export function buildChecksScript(
   userCode: string,
   checks: string,
   setupCode = ""
 ): string {
-  return [
-    "local __realPrint = print",
-    "local __log = {}",
+  const checkHarness = [
     "local __passed = 0",
     "local __total = 0",
     "local function check(condition, message)",
@@ -37,6 +38,11 @@ export function buildChecksScript(
     '        __realPrint("FAIL: " .. tostring(message))',
     "    end",
     "end",
+  ];
+  return [
+    "local __realPrint = print",
+    "local __log = {}",
+    ...checkHarness,
     "print = function(...)",
     "    local parts = {}",
     '    for i = 1, select("#", ...) do',
@@ -50,6 +56,7 @@ export function buildChecksScript(
     ...(setupCode ? [setupCode, ""] : []),
     userCode,
     "",
+    ...checkHarness,
     checks,
     `__realPrint("${RESULT_MARKER} " .. tostring(__passed) .. "/" .. tostring(__total))`,
   ].join("\n");

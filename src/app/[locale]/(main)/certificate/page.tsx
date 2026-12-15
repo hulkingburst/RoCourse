@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
-import { getCompletions } from "@/lib/completions";
+import { getVerifiedCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { getCloudState } from "@/lib/sync-api";
 import { ensureHandle } from "@/lib/users";
@@ -52,7 +52,7 @@ export default async function CertificatePage({
   // page load time and not a stored row that may have drifted. The stored row
   // is the fallback when the saved progress has no matching completion.
   const derivedDates = new Map(
-    getCompletions(sanitizeSnapshot(state.progress)).map((completion) => [
+    getVerifiedCompletions(sanitizeSnapshot(state.progress)).map((completion) => [
       completion.courseId,
       completion.completedAt,
     ])
@@ -61,7 +61,10 @@ export default async function CertificatePage({
     ...completion,
     completedAt: derivedDates.get(completion.courseId) ?? completion.completedAt,
   }));
-  const sections = await getCompletedSectionCertificates(state.progress);
+  const sections = await getCompletedSectionCertificates(
+    session.user.id,
+    state.progress
+  );
   if (completions.length === 0 && sections.length === 0) {
     const almost =
       findAlmostCompleteSections(

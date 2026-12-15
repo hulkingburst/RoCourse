@@ -204,8 +204,9 @@ export function ProfileClient({
   // Prefer the saved snapshot once it has loaded: section and course
   // certificates are read from that same server-side copy, so the progress
   // card and the certificate cards cannot disagree about what was finished.
-  const completedCount = Object.values(cloud?.progress?.lessons ?? lessons).filter(
-    (record) => record.completedAt != null
+  const knownSlugs = new Set(lessonMap.map((lesson) => lesson.slug));
+  const completedCount = Object.entries(cloud?.progress?.lessons ?? lessons).filter(
+    ([slug, record]) => knownSlugs.has(slug) && record.completedAt != null
   ).length;
   const pct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
@@ -238,8 +239,9 @@ export function ProfileClient({
   // certificate uses: a skipped step leaves its lesson out.
   const certificateLessons = cloud?.progress?.lessons ?? lessons;
   const certificateCompleted = Math.min(
-    Object.keys(certificateLessons).filter((slug) =>
-      isLessonComplete(certificateLessons, slug)
+    Object.keys(certificateLessons).filter(
+      (slug) =>
+        knownSlugs.has(slug) && isLessonComplete(certificateLessons, slug)
     ).length,
     totalLessons
   );

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { countLessons, getCourseStructure } from "@/lib/lessons";
+import { countLessons, getAllLessonMetas, getCourseStructure } from "@/lib/lessons";
 import { getCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { collectCompletedSections } from "@/lib/section-completion";
@@ -102,8 +102,10 @@ export function extractPublicStats(data: unknown): PublicStats {
     typeof record.lessons === "object" && record.lessons !== null
       ? (record.lessons as Record<string, unknown>)
       : {};
+  const knownSlugs = new Set(getAllLessonMetas().map((meta) => meta.slug));
   let lessonsCompleted = 0;
-  for (const lesson of Object.values(lessons)) {
+  for (const [slug, lesson] of Object.entries(lessons)) {
+    if (!knownSlugs.has(slug)) continue;
     if (typeof lesson === "object" && lesson !== null) {
       const lessonRecord = lesson as Record<string, unknown>;
       if (typeof lessonRecord.completedAt === "string" && lessonRecord.completedAt) {
