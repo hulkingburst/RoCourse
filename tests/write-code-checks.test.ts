@@ -129,6 +129,16 @@ const ACTIVITIES: ConvertedActivity[] = [
     wrong:
       "coinsStore:SetAsync(player.leaderstats.Coins.Value, player.UserId)",
   },
+  {
+    file: "remotefunctions.mdx",
+    marker: "Write the OnServerInvoke handler for BuyItem",
+    correct:
+      'buyFunction.OnServerInvoke = function(player, itemId)\n    if typeof(itemId) ~= "string" then\n        return false\n    end\n    local price = PRICES[itemId]\n    if not price then\n        return false\n    end\n    local coins = player:WaitForChild("leaderstats").Coins\n    if coins.Value < price then\n        return false\n    end\n    coins.Value -= price\n    return true, coins.Value\nend',
+    spaced:
+      'buyFunction.OnServerInvoke = function( player , itemId )\n  if type(itemId) ~= "string" then return false end\n  local price = PRICES[ itemId ]\n  if price == nil then return false end\n  local coins = player.leaderstats.Coins\n  if coins.Value < price then return false end\n  coins.Value = coins.Value - price\n  return true , coins.Value\nend',
+    wrong:
+      'buyFunction.OnServerInvoke = function(player, itemId)\n    local price = PRICES[itemId] or 0\n    local coins = player.leaderstats.Coins\n    coins.Value -= price\n    return true, coins.Value\nend',
+  },
 ];
 
 /** Reads one prop written as a backtick template, e.g. checks={`...`}. */

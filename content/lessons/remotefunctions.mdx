@@ -1,0 +1,315 @@
+---
+slug: remotefunctions
+title: RemoteFunctions — ask the server and wait for the answer
+description: Request a value from the server, wait for its reply, and validate every argument so InvokeServer is only a request — never authority.
+sectionId: data
+order: 17
+difficulty: intermediate
+estimatedMinutes: 6
+tags: [remotefunction, invokeserver, onserverinvoke, request, response, validation]
+objectives:
+  - Create a RemoteFunction shared between client and server
+  - Call InvokeServer from a client and return a value from OnServerInvoke
+  - Validate arguments and server-side values before answering or acting
+  - Explain why InvokeServer is a request and never authority
+prerequisites: [remotes]
+keywords: [remotefunction, invokeserver, onserverinvoke, request, response, validation, remotes]
+---
+
+A **RemoteEvent** is one-way: the client fires and keeps going. Sometimes the client needs an answer before it can move on — the price of an item, the player's coin total, or whether a purchase worked. A **RemoteFunction** is the request/response bridge. The client asks, waits, and the server returns a value.
+
+<Note title="Studio only">
+This lesson needs a **Script** in `ServerScriptService` and a **LocalScript** in `StarterPlayerScripts`. Press **Play** in Roblox Studio to test the pair. The browser Try it runner cannot run Roblox services.
+</Note>
+
+<Step>
+
+## The request/response pair
+
+A RemoteFunction lives in **ReplicatedStorage**, like a RemoteEvent, so both sides can see it. Create it on the server and assign its handler:
+
+```luau
+-- Script (ServerScriptService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local coinFunction = Instance.new("RemoteFunction")
+coinFunction.Name = "GetCoins"
+coinFunction.Parent = ReplicatedStorage
+
+coinFunction.OnServerInvoke = function(player)
+    local stats = player:WaitForChild("leaderstats")
+    return stats.Coins.Value
+end
+```
+
+The client calls `:InvokeServer()` and **waits** for the answer:
+
+```luau
+-- LocalScript (StarterPlayerScripts)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local coinFunction = ReplicatedStorage.GetCoins
+
+local coins = coinFunction:InvokeServer()
+print("Coins:", coins)
+```
+
+`OnServerInvoke` is not an event you `:Connect` to — it is one function the server owns. Roblox passes the `player` first, just like `OnServerEvent`, so the identity cannot be forged. Whatever the function returns goes back to the client's `InvokeServer` call.
+
+<Mcq
+  question="Which method does a LocalScript call to ask a RemoteFunction for a value?"
+  options={[
+    "FireServer",
+    "InvokeServer",
+    "OnServerInvoke",
+    "FireClient",
+  ]}
+  answer={1}
+  explanation="InvokeServer sends the request and waits for the value returned by OnServerInvoke."
+/>
+
+</Step>
+
+<Step>
+
+## Send the request, return the answer
+
+Most requests need an argument. With a `RemoteFunction` named `GetPrice` in ReplicatedStorage, the client passes `"Sword"` and receives the price:
+
+```luau
+-- LocalScript (StarterPlayerScripts)
+local price = ReplicatedStorage.GetPrice:InvokeServer("Sword")
+if price then
+    priceLabel.Text = "Cost: " .. price
+else
+    priceLabel.Text = "Not for sale"
+end
+```
+
+The server validates the argument and returns the answer from its own catalog:
+
+```luau
+-- Script (ServerScriptService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local priceFunction = ReplicatedStorage.GetPrice
+
+local PRICES = {
+    Sword = 50,
+    Potion = 5,
+}
+
+priceFunction.OnServerInvoke = function(player, itemId)
+    if typeof(itemId) ~= "string" then
+        return nil
+    end
+    return PRICES[itemId]
+end
+```
+
+Arguments after `player` are whatever the client sent. The `typeof` guard rejects numbers, tables, and anything else that is not a string before the lookup. An unknown item returns `nil`, so the client gets no price and shows "Not for sale."
+
+A handler can return more than one value. `return true, coins.Value` arrives on the client as `local ok, newTotal = buyFunction:InvokeServer(...)`.
+
+<FillBlank
+  prompt="The client waits for the server's answer with the method :____()."
+  answer="InvokeServer"
+  explanation="InvokeServer sends the request and yields until OnServerInvoke returns."
+/>
+
+</Step>
+
+<Step>
+
+## Validate before you act
+
+A RemoteFunction can also ask for an action — "can I buy this?" — and wait for a yes or no. The server must check everything before any coins move. With a `RemoteFunction` named `BuyItem` in ReplicatedStorage:
+
+```luau
+-- LocalScript (StarterPlayerScripts)
+local ok, newTotal = buyFunction:InvokeServer("Sword")
+if ok then
+    coinsLabel.Text = "Coins: " .. newTotal
+else
+    coinsLabel.Text = "Not enough coins"
+end
+```
+
+```luau
+-- Script (ServerScriptService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local buyFunction = ReplicatedStorage.BuyItem
+
+local PRICES = {
+    Sword = 50,
+    Potion = 5,
+}
+
+buyFunction.OnServerInvoke = function(player, itemId)
+    if typeof(itemId) ~= "string" then
+        return false
+    end
+
+    local price = PRICES[itemId]
+    if not price then
+        return false
+    end
+
+    local stats = player:WaitForChild("leaderstats")
+    local coins = stats.Coins
+    if coins.Value < price then
+        return false
+    end
+
+    coins.Value -= price
+    return true, coins.Value
+end
+```
+
+Three checks happen on the server before the charge:
+
+1. **Type:** is `itemId` a string?
+2. **Catalog:** is it an item this game sells, with a price the server owns?
+3. **Balance:** can this player afford it?
+
+Every failed check returns `false` and changes nothing. A successful purchase returns `true` and the new total. The client only displays what the server decided.
+
+<WriteCode
+  instruction="Write the OnServerInvoke handler for BuyItem. Reject non-string item ids, unknown items, and players who cannot afford the price, then charge the player and return true with the new coin total."
+  answer={[
+    "buyFunction.OnServerInvoke = function(player, itemId)",
+    "    if typeof(itemId) ~= \"string\" then",
+    "        return false",
+    "    end",
+    "    local price = PRICES[itemId]",
+    "    if not price then",
+    "        return false",
+    "    end",
+    "    local coins = player:WaitForChild(\"leaderstats\").Coins",
+    "    if coins.Value < price then",
+    "        return false",
+    "    end",
+    "    coins.Value -= price",
+    "    return true, coins.Value",
+    "end",
+  ]}
+  starterCode={`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local buyFunction = ReplicatedStorage.BuyItem
+
+local PRICES = {
+    Sword = 50,
+    Potion = 5,
+}
+
+-- write the OnServerInvoke handler`}
+  checkSetup={`
+local PRICES = { Sword = 50, Potion = 5 }
+local buyFunction = {}
+local coins = { Value = 100 }
+local leaderstats = { Coins = coins }
+local player = {
+    leaderstats = leaderstats,
+    WaitForChild = function(self, name)
+        if name == "leaderstats" then
+            return leaderstats
+        end
+        return nil
+    end,
+}
+`}
+  checks={`
+check(type(buyFunction.OnServerInvoke) == "function", "set buyFunction.OnServerInvoke to a function")
+
+coins.Value = 100
+local ok, newTotal = buyFunction.OnServerInvoke(player, "Sword")
+check(ok == true, "a valid purchase should return true")
+check(coins.Value == 50, "Sword should cost 50 coins")
+check(newTotal == 50, "return the new coin total after paying")
+
+coins.Value = 30
+local poorOk = buyFunction.OnServerInvoke(player, "Sword")
+check(poorOk == false, "a player who cannot afford the item should get false")
+check(coins.Value == 30, "a rejected purchase must not change coins")
+
+coins.Value = 100
+local unknownOk = buyFunction.OnServerInvoke(player, "Mythic")
+check(unknownOk == false, "an unknown item should get false")
+check(coins.Value == 100, "an unknown item must not cost coins")
+
+local badTypeOk = buyFunction.OnServerInvoke(player, 1337)
+check(badTypeOk == false, "a non-string itemId should get false")
+check(coins.Value == 100, "a forged argument must not cost coins")
+
+coins.Value = 100
+local potionOk = buyFunction.OnServerInvoke(player, "Potion")
+check(potionOk == true and coins.Value == 95, "Potion should cost 5 coins")
+`}
+  hint="Check the type, look up the price in PRICES, check the balance, then charge and return true with the new total."
+  explanation="The handler validates the request on the server: type, catalog entry, and balance. Only then does it subtract the server's price and return the new total."
+/>
+
+</Step>
+
+<Step>
+
+## The anti-pattern: trusting InvokeServer with authority
+
+The name is misleading. `InvokeServer` does not give the client power over the server. It sends a request and waits. The function the server assigned to `OnServerInvoke` still decides what happens.
+
+The bug looks like this:
+
+```luau
+-- Script (ServerScriptService) — DON'T DO THIS
+buyFunction.OnServerInvoke = function(player, itemId, price)
+    local coins = player.leaderstats.Coins
+    coins.Value -= price        -- the client chose the price
+    giveItem(player, itemId)    -- and the item
+    return true
+end
+```
+
+The client can skip your button and call the function directly:
+
+```luau
+-- on the exploiter's machine
+buyFunction:InvokeServer("Sword", -1000)
+buyFunction:InvokeServer("MythicSword", 0)
+buyFunction:InvokeServer("Sword", 0)
+```
+
+Every argument is a claim from the player's computer. If the server subtracts the price it was handed or awards the item it was handed, the exploiter writes their own price and catalog. The fix is the Step 3 version: take only the item id (or just the intention), look up the price in the server's table, check the server's balance, then act.
+
+<Warning>
+Never trust `InvokeServer` with authority. The client can call it with any arguments, any number of times, with no button at all. `InvokeServer` is a request — the server validates it and decides. The same rule as RemoteEvents applies: **the client asks, the server owns the rules.**
+</Warning>
+
+<Mcq
+  question="An exploiter calls buyFunction:InvokeServer('Sword', 0) on your remote. What should the server handler do?"
+  options={[
+    "Use the 0 the client sent as the price",
+    "Ignore the client's price and look up the real price on the server",
+    "Charge 50 coins and also send 0 back to the client",
+    "Kick the player from the game",
+  ]}
+  answer={1}
+  explanation="Price is a server rule. The handler should take only the item id, look up its own price, check the balance, and reject silently when a check fails."
+/>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Using a RemoteFunction for everything.** If the client does not need an answer back, use a RemoteEvent. A blocking call waits for a round trip.
+- **Forgetting to assign `OnServerInvoke`.** A RemoteFunction with no handler errors when the client invokes it.
+- **Trusting arguments.** `itemId`, `price`, `amount` — any value sent with `InvokeServer` can be forged. Validate type, ownership, and balance on the server.
+- **Charging before validating.** Check shape, catalog, and balance first; only then subtract coins and award the item.
+- **Putting the RemoteFunction in `ServerScriptService`.** The client cannot see it there. ReplicatedStorage is the shared home.
+- **Doing the same write twice.** A RemoteFunction returns a result; the client should not also run its own copy of the purchase logic. One decision, one place.
+
+<Note>
+On the client, the returned value is for display and flow, not permission. Real changes already happened on the server. Use a RemoteFunction when the client needs a value back; use a RemoteEvent when it only needs to report.
+</Note>
+
+Next section: **UI & Screens** — building the player's interface from scratch.
+
+</Step>

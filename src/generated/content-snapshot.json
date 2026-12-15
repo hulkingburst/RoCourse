@@ -1551,6 +1551,50 @@
       ]
     },
     {
+      "slug": "remotefunctions",
+      "title": "RemoteFunctions — ask the server and wait for the answer",
+      "description": "Request a value from the server, wait for its reply, and validate every argument so InvokeServer is only a request — never authority.",
+      "sectionId": "data",
+      "order": 17,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "remotefunction",
+        "invokeserver",
+        "onserverinvoke",
+        "request",
+        "response",
+        "validation"
+      ],
+      "objectives": [
+        "Create a RemoteFunction shared between client and server",
+        "Call InvokeServer from a client and return a value from OnServerInvoke",
+        "Validate arguments and server-side values before answering or acting",
+        "Explain why InvokeServer is a request and never authority"
+      ],
+      "prerequisites": [
+        "remotes"
+      ],
+      "keywords": [
+        "remotefunction",
+        "invokeserver",
+        "onserverinvoke",
+        "request",
+        "response",
+        "validation",
+        "remotes"
+      ],
+      "sectionTitle": "Player Data & Security",
+      "sectionOrder": 2,
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
       "slug": "guis",
       "title": "GUIs — building interfaces in code",
       "description": "Create ScreenGui, Frame, and TextButton elements from a script, and lay out a simple on-screen button.",
@@ -6589,6 +6633,33 @@
       {
         "id": "split-the-giant-into-pieces",
         "text": "Split the giant into pieces",
+        "level": 2
+      }
+    ],
+    "remotefunctions": [
+      {
+        "id": "the-requestresponse-pair",
+        "text": "The request/response pair",
+        "level": 2
+      },
+      {
+        "id": "send-the-request-return-the-answer",
+        "text": "Send the request, return the answer",
+        "level": 2
+      },
+      {
+        "id": "validate-before-you-act",
+        "text": "Validate before you act",
+        "level": 2
+      },
+      {
+        "id": "the-anti-pattern-trusting-invokeserver-with-authority",
+        "text": "The anti-pattern: trusting InvokeServer with authority",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],
