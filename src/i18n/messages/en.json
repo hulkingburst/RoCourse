@@ -84,6 +84,8 @@
     "fixBugLabel": "Fix the bug",
     "arrangeCodeLabel": "Arrange the code",
     "chooseBuildLabel": "Choose the build",
+    "buildCheckpointLabel": "Build checkpoint",
+    "buildCheckpointPieces": "Pieces to build",
     "mcqLabel": "Quiz",
     "runChecks": "Run checks",
     "checksPassed": "{passed}/{total} checks passed — keep going.",

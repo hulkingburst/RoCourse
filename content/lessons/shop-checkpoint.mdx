@@ -1,0 +1,230 @@
+---
+slug: shop-checkpoint
+title: Build checkpoint — the shop purchase flow
+description: Assemble the four pieces of the shop — a server-owned catalog, the wallet, a buy function, and the result sent back to the player — and pass the hidden checks.
+sectionId: gameplay
+order: 4
+difficulty: intermediate
+estimatedMinutes: 6
+tags: [checkpoint, shop, purchase, build, review]
+objectives:
+  - Assemble a shop catalog, wallet, buy function, and result event into one purchase flow
+  - Check the item and the funds before deducting coins on the server
+  - Send the result back to the player on success and on refusal
+prerequisites: [upgrades]
+keywords: [checkpoint, shop, purchase, inventory, buy, result, event, build]
+---
+
+A purchase flow is four pieces working as one: a shop table, the player's wallet, a buy function that checks the bill, and the result sent back to the player. The upgrades lesson built one purchase. This checkpoint asks you to assemble the whole flow yourself — and the checks test every piece, including the ways a purchase can fail.
+
+<Step>
+
+## The four pieces
+
+Every working shop has the same four pieces:
+
+1. **Shop table** — the server's catalog of item ids and prices. The client sends an id like `"Sword"`; it never sends a price.
+2. **Wallet** — `player.leaderstats.Coins.Value` holds the player's coins. The server reads the balance and is the only side that changes it.
+3. **Buy function** — `buy(player, itemId)` checks the catalog and the wallet, then deducts the price. Unknown items and short wallets are refused.
+4. **Result back to the player** — `resultEvent:FireClient(player, ok, newTotal)` sends the outcome on success and on refusal, so the UI mirrors what the server decided.
+
+```
+buy(player, "Sword")
+  ├─ price = SHOP["Sword"]        → 50
+  ├─ coins.Value >= price?        → enough?
+  ├─ coins.Value -= price         → only on success
+  ├─ resultEvent:FireClient(...)  → true, new balance (or false, old balance)
+  └─ return true, coins.Value     → or false on refusal
+```
+
+The server owns the price, the balance check, and the result. It is the same rule as every remote: the client asks, the server decides.
+
+<FillBlank
+  prompt="The client sends an item id, and the server looks up the ____ in its own shop table."
+  answer="price"
+  explanation="The client asks; the server owns the price and checks the balance before spending."
+/>
+
+</Step>
+
+<Step>
+
+## Build checkpoint — assemble the purchase flow
+
+Time to put the pieces together. Complete the scaffold so the catalog, wallet check, deduction, and result all work as one purchase flow.
+
+<Note>
+This checkpoint runs in the browser runner. `player.leaderstats.Coins` is a stand-in NumberValue (a table with `.Value`) and `resultEvent` is a stand-in RemoteEvent that records what you send. In Roblox, the same `buy` function would be called from a RemoteEvent handler with the real `player`.
+</Note>
+
+The contract for this checkpoint:
+
+- **Catalog:** `SHOP` holds `Sword = 50` and `Potion = 5`.
+- **Success:** deduct the item's price from `player.leaderstats.Coins.Value`, send `(player, true, newTotal)` with `resultEvent:FireClient`, and return `true, newTotal`.
+- **Refusal** (unknown item, non-string id, or not enough coins): change nothing, send `(player, false, coins.Value)` with the real balance, and return `false`.
+
+<BuildCheckpoint
+  instruction="Build the complete shop purchase flow: a server-owned SHOP table, a buy function that checks the wallet and deducts the price, and the result sent back to the player."
+  pieces={[
+    { name: "Shop table", detail: "SHOP holds the server-owned catalog: Sword costs 50, Potion costs 5." },
+    { name: "Wallet", detail: "Read the balance from player.leaderstats.Coins.Value and change it only after the checks pass." },
+    { name: "Buy function", detail: "buy(player, itemId) rejects unknown items and short wallets, then deducts the item's price." },
+    { name: "Result back to the player", detail: "resultEvent:FireClient(player, ok, newTotal) sends the outcome on success and refusal, and buy returns it." },
+  ]}
+  starterCode={`-- The server side of the shop.
+-- 1. Fill SHOP with the server-owned catalog: Sword = 50, Potion = 5.
+local SHOP = {
+}
+
+-- Stand-in for the shop's RemoteEvent in the browser runner.
+-- In Roblox this is a real RemoteEvent in ReplicatedStorage.
+local resultEvent = {
+    FireClient = function(self, player, ok, newTotal)
+        -- send the result back to the player's UI
+    end,
+}
+
+-- 2. Complete buy(player, itemId).
+-- player.leaderstats.Coins.Value holds the wallet.
+-- Success: deduct the price, send (player, true, newTotal), return true, newTotal.
+-- Refusal: change nothing, send (player, false, coins.Value), return false.
+local function buy(player, itemId)
+
+end`}
+  checks={`-- Piece 1: the server-owned catalog
+check(type(SHOP) == "table", "Shop table: SHOP must be a table")
+check(type(SHOP) == "table" and SHOP.Sword == 50, "Shop table: Sword should cost 50")
+check(type(SHOP) == "table" and SHOP.Potion == 5, "Shop table: Potion should cost 5")
+
+-- Piece 2: the buy function and the result event stand-in
+check(type(buy) == "function", "Buy function: complete buy(player, itemId)")
+check(type(resultEvent) == "table" and type(resultEvent.FireClient) == "function",
+    "Result event: keep the resultEvent stand-in from the starter")
+
+local sentTarget, sentOk, sentTotal, sentCount = nil, nil, nil, 0
+
+local function watch()
+    sentTarget, sentOk, sentTotal, sentCount = nil, nil, nil, 0
+    if type(resultEvent) == "table" then
+        resultEvent.FireClient = function(self, target, ok, total)
+            sentTarget = target
+            sentOk = ok
+            sentTotal = total
+            sentCount += 1
+        end
+    end
+end
+
+local function makePlayer(coins)
+    return { leaderstats = { Coins = { Value = coins } } }
+end
+
+local function tryBuy(player, itemId)
+    if type(buy) ~= "function" then
+        return nil
+    end
+    return buy(player, itemId)
+end
+
+-- Piece 3: a purchase the player can afford checks the wallet and deducts the price
+local buyer = makePlayer(100)
+watch()
+local ok, newTotal = tryBuy(buyer, "Sword")
+check(ok == true, "Buy function: a player who can afford Sword should get true")
+check(buyer.leaderstats.Coins.Value == 50, "Wallet: buying Sword should deduct 50 coins")
+check(newTotal == 50, "Buy function: return the new total (50) after a successful purchase")
+check(sentCount == 1 and sentTarget == buyer and sentOk == true and sentTotal == 50,
+    "Result event: send (player, true, 50) after a successful purchase")
+
+-- Each item uses its own price
+local potionBuyer = makePlayer(12)
+watch()
+local potionOk, potionTotal = tryBuy(potionBuyer, "Potion")
+check(potionOk == true, "Buy function: a player who can afford Potion should get true")
+check(potionBuyer.leaderstats.Coins.Value == 7, "Wallet: Potion should cost 5 coins, not Sword's price")
+check(potionTotal == 7, "Buy function: return the new total (7) after buying Potion")
+check(sentCount == 1 and sentTarget == potionBuyer and sentOk == true and sentTotal == 7,
+    "Result event: send (player, true, 7) after buying Potion")
+
+-- Two purchases in a row keep deducting from the same wallet
+local repeatBuyer = makePlayer(60)
+watch()
+local firstOk = tryBuy(repeatBuyer, "Sword")
+local secondOk = tryBuy(repeatBuyer, "Potion")
+check(firstOk == true and secondOk == true and repeatBuyer.leaderstats.Coins.Value == 5,
+    "Wallet: each purchase should deduct its own price from the same balance")
+check(sentCount == 2 and sentTarget == repeatBuyer and sentOk == true and sentTotal == 5,
+    "Result event: send the new balance after every purchase")
+
+-- Refusal: not enough coins leaves the wallet unchanged and sends false
+local poor = makePlayer(10)
+watch()
+local poorOk = tryBuy(poor, "Sword")
+check(poorOk == false, "Buy function: a player who cannot afford the item should get false")
+check(poor.leaderstats.Coins.Value == 10, "Wallet: a refused purchase must not change coins")
+check(sentCount == 1 and sentTarget == poor and sentOk == false and sentTotal == 10,
+    "Result event: send (player, false, 10) when the player cannot afford the item")
+
+-- Piece 4: unknown items and forged ids are rejected
+local stranger = makePlayer(100)
+watch()
+local unknownOk = tryBuy(stranger, "Mythic")
+check(unknownOk == false, "Shop table: an item not in SHOP should get false")
+check(stranger.leaderstats.Coins.Value == 100, "Shop table: an unknown item must not cost coins")
+check(sentCount == 1 and sentTarget == stranger and sentOk == false and sentTotal == 100,
+    "Result event: send the refusal with the real balance for an unknown item")
+
+watch()
+local forgedOk = tryBuy(stranger, 42)
+check(forgedOk == false, "Shop table: a non-string item id should get false")
+check(stranger.leaderstats.Coins.Value == 100, "Shop table: a forged item id must not cost coins")
+check(sentCount == 1 and sentTarget == stranger and sentOk == false and sentTotal == 100,
+    "Result event: send the refusal for a forged item id")
+
+-- Exact change is allowed: paying every last coin ends at 0
+local exact = makePlayer(50)
+watch()
+local exactOk, exactTotal = tryBuy(exact, "Sword")
+check(exactOk == true and exact.leaderstats.Coins.Value == 0 and exactTotal == 0,
+    "Buy function: a player with exactly the price can buy and end at 0")
+check(sentCount == 1 and sentOk == true and sentTotal == 0,
+    "Result event: send the new balance (0) after an exact purchase")`}
+  hint="Check the item in SHOP, check coins.Value against its price, deduct the price, call resultEvent:FireClient on both branches, and return (true, coins.Value) on success or false on refusal."
+  explanation="The four pieces now work together: SHOP prices the request, the wallet check refuses what the player cannot afford, the deduction changes the balance only on success, and resultEvent sends the truth back to the player on every outcome."
+/>
+
+</Step>
+
+<Step>
+
+## The refusal paths matter too
+
+It is easy to make the success path work and forget that most of a shop's security lives in the refusals. A player with 10 coins must not get a Sword, an item id the shop does not sell must not cost anything, and a number sent in place of an item id must be ignored. Every refusal leaves the balance unchanged and sends the real balance back so the UI never lies.
+
+<Mcq
+  question="A player with 10 coins asks the server for the 50-coin Sword. What must the purchase flow do?"
+  options={[
+    "Return true and set the balance to 50",
+    "Return false, leave the coins unchanged, and send the refusal with the real balance back to the player",
+    "Deduct 50 coins anyway so the balance goes negative",
+    "Ignore the request and send nothing back",
+  ]}
+  answer={1}
+  explanation="A short wallet gets false, the balance stays untouched, and resultEvent sends (player, false, 10) so the UI keeps mirroring the server's truth."
+/>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Trusting the item id.** `SHOP[itemId]` returning `nil` is the signal to refuse. A numeric or unknown id must never reach the deduction.
+- **Checking the price on the client.** The client sends the item id, never the price. The catalog and the balance check live on the server.
+- **Deducting before checking.** Check the item and `coins.Value >= price` first. Only the success branch changes the wallet.
+- **Silent refusals.** Send the result on both branches with the real balance, or the shop panel drifts out of sync.
+- **Forgetting to return the result.** The caller needs `true, coins.Value` on success and `false` on refusal — that is the result back to the player.
+
+Next: ModuleScripts — organizing your code as it grows.
+
+</Step>

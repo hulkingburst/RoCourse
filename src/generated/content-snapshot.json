@@ -2037,11 +2037,53 @@
       ]
     },
     {
+      "slug": "shop-checkpoint",
+      "title": "Build checkpoint — the shop purchase flow",
+      "description": "Assemble the four pieces of the shop — a server-owned catalog, the wallet, a buy function, and the result sent back to the player — and pass the hidden checks.",
+      "sectionId": "gameplay",
+      "order": 4,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "checkpoint",
+        "shop",
+        "purchase",
+        "build",
+        "review"
+      ],
+      "objectives": [
+        "Assemble a shop catalog, wallet, buy function, and result event into one purchase flow",
+        "Check the item and the funds before deducting coins on the server",
+        "Send the result back to the player on success and on refusal"
+      ],
+      "prerequisites": [
+        "upgrades"
+      ],
+      "keywords": [
+        "checkpoint",
+        "shop",
+        "purchase",
+        "inventory",
+        "buy",
+        "result",
+        "event",
+        "build"
+      ],
+      "sectionTitle": "Game Systems",
+      "sectionOrder": 4,
+      "activityCount": 3,
+      "activitySteps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
       "slug": "modules",
       "title": "ModuleScripts — organizing your code",
       "description": "Split one giant script into reusable, readable pieces with ModuleScripts and require.",
       "sectionId": "gameplay",
-      "order": 4,
+      "order": 5,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -2081,7 +2123,7 @@
       "title": "OOP with metatables — building classes in Luau",
       "description": "Use metatables to create reusable objects with constructors, methods, and inheritance — the pattern behind every Roblox API.",
       "sectionId": "gameplay",
-      "order": 5,
+      "order": 6,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -2127,7 +2169,7 @@
       "title": "Teams — splitting players into sides",
       "description": "Use the Teams service to assign players to teams, show team colors, and build round-based gameplay with scores.",
       "sectionId": "gameplay",
-      "order": 6,
+      "order": 7,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -2171,7 +2213,7 @@
       "title": "ProximityPrompt — walk up and interact",
       "description": "The modern way to let players interact with objects — a floating E prompt that works on every device, no ClickDetector needed.",
       "sectionId": "gameplay",
-      "order": 7,
+      "order": 8,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -2211,7 +2253,7 @@
       "title": "Bug hunt — game systems",
       "description": "Find the security slips, the runaway loops, and the silent failures in your clicker, idle income, and shop.",
       "sectionId": "gameplay",
-      "order": 8,
+      "order": 9,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -2252,7 +2294,7 @@
       "title": "Drag and drop — the shop",
       "description": "Assemble the buy button, the server's checkout counter, idle income, and the live UI updates from shuffled lines.",
       "sectionId": "gameplay",
-      "order": 9,
+      "order": 10,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -2292,7 +2334,7 @@
       "title": "Controller support — gamepads and the virtual cursor",
       "description": "Detect gamepads, read their buttons and sticks, and let console players navigate your GUI with VirtualCursorMode.",
       "sectionId": "gameplay",
-      "order": 10,
+      "order": 11,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -2335,7 +2377,7 @@
       "title": "Quest Systems — design reusable objectives, progress tracking, and rewards",
       "description": "Design reusable objectives, progress tracking, and rewards with one engine — quests as data, a single progress funnel, and server-paid rewards.",
       "sectionId": "gameplay",
-      "order": 11,
+      "order": 12,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -6817,6 +6859,28 @@
       {
         "id": "private-servers-and-test-servers",
         "text": "Private servers and test servers",
+        "level": 2
+      }
+    ],
+    "shop-checkpoint": [
+      {
+        "id": "the-four-pieces",
+        "text": "The four pieces",
+        "level": 2
+      },
+      {
+        "id": "build-checkpoint-assemble-the-purchase-flow",
+        "text": "Build checkpoint — assemble the purchase flow",
+        "level": 2
+      },
+      {
+        "id": "the-refusal-paths-matter-too",
+        "text": "The refusal paths matter too",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],

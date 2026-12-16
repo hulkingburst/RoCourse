@@ -38,13 +38,13 @@ are optional and exist purely to sync your progress across devices.
 
 ## What's inside
 
-- **112 lessons across two complete games** — a Coin Tycoon and a collection
+- **113 lessons across two complete games** — a Coin Tycoon and a collection
   game — covering real Roblox Studio workflows and Luau fundamentals, plus
   optional extra sections: an Anti-Cheat & Safety practice track and an
   Advanced Studio section on ViewportFrames rendering and plugin development.
-- **Eight activity types** that make you write, predict, fix, and arrange real
+- **Nine activity types** that make you write, predict, fix, and arrange real
   code: multiple choice, fill-in-the-blank, write-the-code, predict-the-output,
-  fix-the-bug, arrange-the-code, run-the-code, and choose-your-build.
+  fix-the-bug, arrange-the-code, run-the-code, choose-your-build, and build-checkpoint.
 - **A live Luau playground** running in your browser, so you can experiment
   anywhere in the course.
 - **Daily challenges and a final certificate** to keep your streak alive and

@@ -4,6 +4,7 @@ import { GlossaryLi, GlossaryP } from "@/components/lessons/glossary-text";
 import { Solution } from "@/components/lessons/solution";
 import { Step } from "@/components/lessons/step";
 import { ArrangeCode } from "@/components/activities/arrange-code";
+import { BuildCheckpoint } from "@/components/activities/build-checkpoint";
 import { ChooseBuild } from "@/components/activities/choose-build";
 import { FillBlank } from "@/components/activities/fill-blank";
 import { FixBug } from "@/components/activities/fix-bug";
@@ -52,6 +53,7 @@ export const mdxComponents: MDXComponents = {
   RunCode,
   FixBug,
   ArrangeCode,
+  BuildCheckpoint,
   ChooseBuild,
   Variant,
 };

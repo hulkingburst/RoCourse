@@ -6,7 +6,7 @@ import * as React from "react";
  * into steps.
  *
  * Authoring rule: keep **one activity per step** (a `FillBlank`, `WriteCode`,
- * `PredictOutput`, `FixBug`, `ArrangeCode`, `Mcq`, `Quiz`…). A step unlocks
+ * `PredictOutput`, `FixBug`, `ArrangeCode`, `BuildCheckpoint`, `Mcq`, `Quiz`…). A step unlocks
  * "Continue" once its activity is solved, so a step with two activities would
  * unlock too early.
  *

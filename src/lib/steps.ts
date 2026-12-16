@@ -25,6 +25,7 @@ const ACTIVITY_TAGS = [
   "ArrangeCode",
   "Mcq",
   "ChooseBuild",
+  "BuildCheckpoint",
 ];
 
 const ACTIVITY_TAG_RE = new RegExp(`<(${ACTIVITY_TAGS.join("|")})\\b`);
