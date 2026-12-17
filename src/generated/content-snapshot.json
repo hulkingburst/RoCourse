@@ -2843,11 +2843,58 @@
       ]
     },
     {
+      "slug": "collection-service",
+      "title": "CollectionService — tags that drive gameplay",
+      "description": "Tag objects once, then find every tagged instance with GetTagged, react to new ones with GetInstanceAddedSignal, and stop keeping manual lists in sync.",
+      "sectionId": "objects",
+      "order": 9,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 6,
+      "tags": [
+        "collectionservice",
+        "tags",
+        "gettagged",
+        "getinstanceaddedsignal",
+        "events"
+      ],
+      "objectives": [
+        "Add, check, and remove tags on any Instance",
+        "Find every tagged instance with GetTagged instead of a manual list",
+        "React to tags arriving and leaving with GetInstanceAddedSignal and GetInstanceRemovedSignal",
+        "Keep tag-driven gameplay on the server and handle streamed instances on the client"
+      ],
+      "prerequisites": [
+        "instances",
+        "attributes",
+        "events"
+      ],
+      "keywords": [
+        "collectionservice",
+        "tag",
+        "tags",
+        "gettagged",
+        "getinstanceaddedsignal",
+        "getinstanceremovedsignal",
+        "addtag",
+        "hastag",
+        "manual list"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 4,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
       "slug": "sounds",
       "title": "Sounds — giving the world a voice",
       "description": "Add Sound objects, load audio with a SoundId, and play effects where the player can actually hear them.",
       "sectionId": "objects",
-      "order": 9,
+      "order": 10,
       "difficulty": "intermediate",
       "estimatedMinutes": 4,
       "tags": [
@@ -2884,7 +2931,7 @@
       "title": "Particle effects — making the world feel alive",
       "description": "Sparkle, smoke, and glow — add ParticleEmitters to parts so your game looks as good as it plays.",
       "sectionId": "objects",
-      "order": 10,
+      "order": 11,
       "difficulty": "intermediate",
       "estimatedMinutes": 4,
       "tags": [
@@ -2928,7 +2975,7 @@
       "title": "Tweens — smooth movement and polish",
       "description": "Animate parts and UI with TweenService instead of teleporting them, and feel the difference polish makes.",
       "sectionId": "objects",
-      "order": 11,
+      "order": 12,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -2967,7 +3014,7 @@
       "title": "Custom cameras — taking control",
       "description": "Point the camera anywhere you want with a LocalScript — the foundation of cutscenes, cinematic views, and locked-camera puzzles.",
       "sectionId": "objects",
-      "order": 12,
+      "order": 13,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -3007,7 +3054,7 @@
       "title": "Cutscenes — directing the camera",
       "description": "Choreograph scripted camera moves with tweens, shakes, and FOV punches — the director's toolkit for intros, reveals, and boss moments.",
       "sectionId": "objects",
-      "order": 13,
+      "order": 14,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3048,7 +3095,7 @@
       "title": "Lighting and atmosphere — setting the mood",
       "description": "Use Lighting, Sky, Atmosphere, and PostEffects to turn a flat workspace into a world with time of day, fog, and bloom.",
       "sectionId": "objects",
-      "order": 14,
+      "order": 15,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -3095,7 +3142,7 @@
       "title": "Raycasting — asking the world what's in the way",
       "description": "Fire an invisible ray from any point and read exactly what it hits — the tool behind line of sight, ground checks, and laser beams.",
       "sectionId": "objects",
-      "order": 15,
+      "order": 16,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3137,7 +3184,7 @@
       "title": "Bug hunt — the world around you",
       "description": "Hunt down the nil characters, the silent tweens, and the sounds nobody hears.",
       "sectionId": "objects",
-      "order": 16,
+      "order": 17,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -3178,7 +3225,7 @@
       "title": "Drag and drop — polish and objects",
       "description": "Assemble a tween, a safe character grab, a sound, and a coin pickup from shuffled lines.",
       "sectionId": "objects",
-      "order": 17,
+      "order": 18,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3218,7 +3265,7 @@
       "title": "Built-in features — spawns, force fields, highlights",
       "description": "Use Studio's built-in objects — SpawnLocation, ForceField, and SelectionBox — to add instant polish without re-inventing the wheel.",
       "sectionId": "objects",
-      "order": 18,
+      "order": 19,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -3259,7 +3306,7 @@
       "title": "Health and damage — keeping score",
       "description": "Build a fall-damage system, a reusable damage function, and a health bar that updates in real time.",
       "sectionId": "objects",
-      "order": 20,
+      "order": 21,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3303,7 +3350,7 @@
       "title": "Melee combat — click-to-hit with a cooldown",
       "description": "Build a close-range attack that uses raycasting to detect what you hit, applies damage through the server, and pauses between swings.",
       "sectionId": "objects",
-      "order": 21,
+      "order": 22,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3350,7 +3397,7 @@
       "title": "Inventory and hotbar — collect, store, equip",
       "description": "Build a slot-based hotbar UI, pick up items from the world, and equip them with a click.",
       "sectionId": "objects",
-      "order": 22,
+      "order": 23,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -3397,7 +3444,7 @@
       "title": "Checkpoints — respawn where you left off",
       "description": "Place checkpoint Parts that remember a player's position, then spawn them back there instead of at the start.",
       "sectionId": "objects",
-      "order": 23,
+      "order": 24,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -3442,7 +3489,7 @@
       "title": "Vehicles — drive a welded model",
       "description": "Move a multi-part vehicle forward with the keyboard by updating the model's CFrame, and steer by rotating it.",
       "sectionId": "objects",
-      "order": 24,
+      "order": 25,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -3489,7 +3536,7 @@
       "title": "Teleporting — jump between zones and places",
       "description": "Move a player to another part of a map or into an entirely different place with TeleportService.",
       "sectionId": "objects",
-      "order": 25,
+      "order": 26,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -5128,6 +5175,33 @@
       {
         "id": "the-checklist-on-your-toolbelt",
         "text": "The checklist on your toolbelt",
+        "level": 2
+      }
+    ],
+    "collection-service": [
+      {
+        "id": "tags-labels-on-an-instance",
+        "text": "Tags: labels on an Instance",
+        "level": 2
+      },
+      {
+        "id": "gettagged-find-every-tagged-instance",
+        "text": "GetTagged: find every tagged instance",
+        "level": 2
+      },
+      {
+        "id": "react-to-tags-arriving-and-leaving",
+        "text": "React to tags arriving and leaving",
+        "level": 2
+      },
+      {
+        "id": "build-it-a-tag-driven-coin-tracker",
+        "text": "Build it — a tag-driven coin tracker",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],

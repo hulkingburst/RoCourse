@@ -38,7 +38,7 @@ are optional and exist purely to sync your progress across devices.
 
 ## What's inside
 
-- **114 lessons across two complete games** — a Coin Tycoon and a collection
+- **115 lessons across two complete games** — a Coin Tycoon and a collection
   game — covering real Roblox Studio workflows and Luau fundamentals, plus
   optional extra sections: an Anti-Cheat & Safety practice track and an
   Advanced Studio section on ViewportFrames rendering and plugin development.

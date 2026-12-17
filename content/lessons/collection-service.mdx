@@ -1,0 +1,341 @@
+---
+slug: collection-service
+title: CollectionService — tags that drive gameplay
+description: Tag objects once, then find every tagged instance with GetTagged, react to new ones with GetInstanceAddedSignal, and stop keeping manual lists in sync.
+sectionId: objects
+order: 9
+difficulty: intermediate
+estimatedMinutes: 6
+tags: [collectionservice, tags, gettagged, getinstanceaddedsignal, events]
+objectives:
+  - Add, check, and remove tags on any Instance
+  - Find every tagged instance with GetTagged instead of a manual list
+  - React to tags arriving and leaving with GetInstanceAddedSignal and GetInstanceRemovedSignal
+  - Keep tag-driven gameplay on the server and handle streamed instances on the client
+prerequisites: [instances, attributes, events]
+keywords: [collectionservice, tag, tags, gettagged, getinstanceaddedsignal, getinstanceremovedsignal, addtag, hastag, manual list]
+---
+
+A hardcoded list of objects goes stale as soon as the game changes. `local coins = { workspace.Coin1, workspace.Coin2 }` works until a spawner clones a third coin or a level adds a moving hazard. **CollectionService** lets objects carry their own labels, called **tags**, so one script can find every tagged object and react when new ones appear.
+
+<Step>
+
+## Tags: labels on an Instance
+
+A tag is a string attached to an instance. A part can have `"Coin"`, `"Hazard"`, and `"Breakable"` at the same time. Tags are saved with the place, and you can edit them in Studio's Properties window or from a script with the methods on `Instance`:
+
+```luau
+local coin = workspace.Coin
+
+coin:AddTag("Coin")
+print(coin:HasTag("Coin")) --> true
+
+local tags = coin:GetTags() -- {"Coin"}
+
+coin:RemoveTag("Coin")
+```
+
+- `AddTag(tag)` adds one label. Adding a tag that is already there does nothing.
+- `HasTag(tag)` answers true or false.
+- `GetTags()` returns every tag on that instance.
+- `RemoveTag(tag)` takes one label off.
+
+`CollectionService` also has older versions of these calls that take the instance first — `CollectionService:AddTag(coin, "Coin")` — and they still work. You still need `CollectionService` for `GetTagged` and the tag signals in the next steps. Tags describe what an object **is**; keep numbers and other per-object data in attributes with `SetAttribute`, like `Value = 10`.
+
+<Note>
+Tags added on the server replicate to every client. A tag added in a LocalScript stays on that device and never reaches the server, and the server's next tag change on that instance overwrites the client's whole tag set. For gameplay that changes state, tag on the server only.
+</Note>
+
+<FillBlank
+  prompt='To put the tag "Coin" on a part, call part:____("Coin").'
+  answer="AddTag"
+  explanation="AddTag applies a tag to an instance. HasTag checks it, GetTags lists them all, and RemoveTag takes one off."
+/>
+
+</Step>
+
+<Step>
+
+## GetTagged: find every tagged instance
+
+Instead of typing every coin into a list, ask the service for every instance that carries the tag:
+
+```luau
+local CollectionService = game:GetService("CollectionService")
+
+local coins = CollectionService:GetTagged("Coin")
+for _, coin in ipairs(coins) do
+    coin.Touched:Connect(onCoinTouched)
+end
+```
+
+`GetTagged("Coin")` returns an array of every instance tagged `"Coin"` that is a descendant of the DataModel. It does not guarantee an order, and an instance whose `Parent` is `nil` is not returned. The array is a snapshot: an object tagged after the call does not appear in the old array.
+
+<Note>
+On a client with StreamingEnabled, `GetTagged` returns only the tagged instances that are currently streamed in. The signals in the next step also fire as tagged instances stream in and out, so the same pattern works on both sides.
+</Note>
+
+<WriteCode
+  instruction='Complete the line so coins holds every instance currently tagged "Coin".'
+  answer={["local coins = CollectionService:GetTagged(\"Coin\")"]}
+  starterCode={`local CollectionService = game:GetService("CollectionService")
+
+-- Write the line that stores every instance tagged "Coin" in coins.
+`}
+  checkSetup={`local __testCoins = {
+    { Name = "CoinA" },
+    { Name = "CoinB" },
+}
+local __testLamp = { Name = "Lamp" }
+
+local CollectionService = {
+    GetTagged = function(self, tag)
+        if tag == "Coin" then
+            local list = {}
+            for _, coin in ipairs(__testCoins) do
+                table.insert(list, coin)
+            end
+            return list
+        end
+        return {}
+    end,
+    GetTags = function(self, instance)
+        if instance == __testCoins[1] or instance == __testCoins[2] then
+            return { "Coin" }
+        end
+        return {}
+    end,
+}
+
+local game = {
+    GetService = function(self, name)
+        if name == "CollectionService" then
+            return CollectionService
+        end
+        return nil
+    end,
+}`}
+  checks={`local function contains(list, item)
+    for _, value in ipairs(list) do
+        if value == item then
+            return true
+        end
+    end
+    return false
+end
+
+check(type(coins) == "table", "GetTagged should store the returned array in coins")
+check(type(coins) == "table" and #coins == 2,
+    "coins should contain both instances tagged 'Coin'")
+check(type(coins) == "table" and contains(coins, __testCoins[1]) and contains(coins, __testCoins[2]),
+    "coins should hold the tagged instances themselves")
+check(type(coins) == "table" and not contains(coins, __testLamp),
+    "untagged instances must not be in coins")`}
+  hint='Call CollectionService:GetTagged("Coin") and store the returned array in coins.'
+  explanation="GetTagged returns the array of every instance carrying that tag, so the loop works without a hand-written list."
+/>
+
+</Step>
+
+<Step>
+
+## React to tags arriving and leaving
+
+A coin that spawns after your script starts will not be in an earlier `GetTagged` array. `GetInstanceAddedSignal(tag)` returns an event that fires when an instance gets the tag, or when an already-tagged instance enters the game (for example, a pre-tagged template cloned and parented into the workspace).
+
+Connect first, then loop `GetTagged` for the objects that were already there:
+
+```luau
+local function setupCoin(coin)
+    -- connect Touched, store state, and so on
+end
+
+local function cleanupCoin(coin)
+    -- disconnect Touched and clear stored state
+end
+
+CollectionService:GetInstanceAddedSignal("Coin"):Connect(setupCoin)
+CollectionService:GetInstanceRemovedSignal("Coin"):Connect(cleanupCoin)
+
+for _, coin in ipairs(CollectionService:GetTagged("Coin")) do
+    setupCoin(coin)
+end
+```
+
+The added signal does not replay instances that already have the tag when you connect, so the `GetTagged` loop covers the ones that exist now. `GetInstanceRemovedSignal("Coin")` fires when the tag is removed or the tagged instance leaves the game (destroyed or unparented; on a streaming client, also when it streams out). Use it to disconnect events and clear that instance from your tables.
+
+<Mcq
+  question="A coin in the workspace already has the 'Coin' tag when your script connects GetInstanceAddedSignal('Coin'). What happens?"
+  options={[
+    "The signal fires once for every coin that already has the tag",
+    "Nothing fires for old coins: the signal only covers later tag changes and tagged instances entering the game, so also loop GetTagged('Coin') for existing ones",
+    "GetInstanceAddedSignal returns a table of the existing tagged coins",
+    "The signal fires only when the tag is removed",
+  ]}
+  answer={1}
+  explanation="GetInstanceAddedSignal reports tags added after you connect and tagged instances entering the game. Existing tagged instances do not replay, so pair it with GetTagged."
+/>
+
+</Step>
+
+<Step>
+
+## Build it — a tag-driven coin tracker
+
+Complete the tracker so it follows every coin tagged `"Coin"`: coins already tagged when the script starts, coins tagged later, and coins whose tag goes away. Track a coin in the `active` table by setting `active[coin]` to a truthy value; untrack it by setting `active[coin] = nil`.
+
+<Note>
+This checkpoint runs in the browser runner. Hidden checks provide a stand-in `CollectionService` with `GetTagged`, `GetInstanceAddedSignal`, `GetInstanceRemovedSignal`, and signal objects. The `game` service and the coin instances are stand-ins too.
+</Note>
+
+<RunCode
+  instruction='Complete addCoin, removeCoin, and watchCoins so active follows every coin tagged "Coin" — existing coins, coins tagged later, and coins whose tag is removed.'
+  checkSetup={`local __test = {
+    getTaggedCalls = 0,
+    addedHandlers = {},
+    removedHandlers = {},
+}
+
+local function __makeSignal(handlers)
+    return {
+        Connect = function(self, callback)
+            table.insert(handlers, callback)
+            return {
+                Disconnect = function()
+                    for index, existing in ipairs(handlers) do
+                        if existing == callback then
+                            table.remove(handlers, index)
+                            break
+                        end
+                    end
+                end,
+            }
+        end,
+    }
+end
+
+local __addedSignal = __makeSignal(__test.addedHandlers)
+local __removedSignal = __makeSignal(__test.removedHandlers)
+
+local __coinA = { Name = "CoinA" }
+local __coinB = { Name = "CoinB" }
+local __coinC = { Name = "CoinC" }
+local __lamp = { Name = "Lamp" }
+local __initial = { __coinA, __coinB }
+
+local CollectionService = {
+    GetTagged = function(self, tag)
+        __test.getTaggedCalls += 1
+        if tag ~= "Coin" then
+            return {}
+        end
+        local result = {}
+        for _, instance in ipairs(__initial) do
+            table.insert(result, instance)
+        end
+        return result
+    end,
+    GetInstanceAddedSignal = function(self, tag)
+        if tag == "Coin" then
+            return __addedSignal
+        end
+        return __makeSignal({})
+    end,
+    GetInstanceRemovedSignal = function(self, tag)
+        if tag == "Coin" then
+            return __removedSignal
+        end
+        return __makeSignal({})
+    end,
+}
+
+local game = {
+    GetService = function(self, name)
+        if name == "CollectionService" then
+            return CollectionService
+        end
+        return nil
+    end,
+}
+
+local function __fireAdded(instance)
+    for _, handler in ipairs(__test.addedHandlers) do
+        handler(instance)
+    end
+end
+
+local function __fireRemoved(instance)
+    for _, handler in ipairs(__test.removedHandlers) do
+        handler(instance)
+    end
+end`}
+  starterCode={`local CollectionService = game:GetService("CollectionService")
+
+-- active tracks every coin currently tagged "Coin".
+local active = {}
+
+local function addCoin(coin)
+    -- TODO: addCoin
+end
+
+local function removeCoin(coin)
+    -- TODO: removeCoin
+end
+
+local function watchCoins()
+    -- TODO: watchCoins
+end
+
+watchCoins()`}
+  checks={`local function isActive(instance)
+    if type(active) ~= "table" then
+        return false
+    end
+    return active[instance] ~= nil and active[instance] ~= false
+end
+
+check(type(active) == "table", "Tag tracker: keep the active table from the starter code")
+check(__test.getTaggedCalls >= 1,
+    "Tag tracker: call GetTagged('Coin') to find coins tagged at startup")
+check(isActive(__coinA), "Tag tracker: track a coin that already has the 'Coin' tag")
+check(isActive(__coinB), "Tag tracker: track every coin that already has the 'Coin' tag")
+check(not isActive(__lamp), "Tag tracker: untagged instances must not be tracked")
+
+check(#__test.addedHandlers >= 1,
+    "Tag tracker: connect GetInstanceAddedSignal('Coin')")
+check(#__test.removedHandlers >= 1,
+    "Tag tracker: connect GetInstanceRemovedSignal('Coin')")
+
+__fireAdded(__coinC)
+check(isActive(__coinC), "Tag tracker: track a coin that gets the tag after startup")
+check(isActive(__coinA) and isActive(__coinB),
+    "Tag tracker: adding a coin must keep existing coins active")
+
+__fireRemoved(__coinA)
+check(not isActive(__coinA), "Tag tracker: stop tracking a coin when its tag is removed")
+check(isActive(__coinB) and isActive(__coinC),
+    "Tag tracker: removing one coin must leave the other coins active")
+
+__fireAdded(__coinA)
+check(isActive(__coinA), "Tag tracker: track a coin again if the tag returns")
+check(not isActive(__lamp), "Tag tracker: untagged instances stay untracked throughout")`}
+  hint='In addCoin set active[coin] = true, and in removeCoin set active[coin] = nil. In watchCoins, connect the added and removed signals to those functions, then loop over GetTagged("Coin") and call addCoin for each coin.'
+  explanation="Connecting the added and removed signals catches coins tagged after startup, and looping GetTagged catches the ones that were already there. Both handlers update one active table, so gameplay no longer needs a hand-maintained list of coins."
+/>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Keeping a manual list of parts.** A clone or a runtime-spawned object never joins it. Tag the object and query the tag; use attributes for per-object data like a coin's value.
+- **Calling `GetTagged` only once for objects that appear later.** `GetTagged` is a snapshot. Also connect `GetInstanceAddedSignal`, or newly spawned and newly tagged objects never reach your script.
+- **Waiting for the added signal to replay existing objects.** It does not fire for objects that already had the tag when you connected. Loop `GetTagged` as well, and connect first so nothing tagged during startup is missed.
+- **Skipping cleanup.** When a tag is removed or an object is destroyed, disconnect its events and clear it from your tables inside the removed signal handler. Otherwise the connections and table entries leak.
+- **Adding gameplay tags on the client.** Client-added tags do not replicate to the server, and a later server tag change overwrites them. Add tags that change game state on the server.
+- **Assuming `GetTagged` is ordered.** It returns an array with no guaranteed order. Sort it yourself if index 1 matters.
+
+Next: giving the world a voice — sounds.
+
+</Step>
