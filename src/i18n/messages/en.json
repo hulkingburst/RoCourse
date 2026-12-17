@@ -86,6 +86,8 @@
     "chooseBuildLabel": "Choose the build",
     "buildCheckpointLabel": "Build checkpoint",
     "buildCheckpointPieces": "Pieces to build",
+    "saveCheckpointLabel": "Save hardening checkpoint",
+    "saveCheckpointPieces": "Pieces to harden",
     "mcqLabel": "Quiz",
     "runChecks": "Run checks",
     "checksPassed": "{passed}/{total} checks passed — keep going.",

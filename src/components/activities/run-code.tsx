@@ -34,6 +34,12 @@ interface RunCodeProps {
    *   check(__log[1] == "Hello", "your code should print Hello")
    */
   checks: string;
+  /**
+   * Optional Luau setup code placed before the learner's code, e.g. stand-in
+   * globals or counters used by the hidden checks. It is not shown to the
+   * learner.
+   */
+  checkSetup?: string;
   /** A spoiler-free nudge shown dimmed under the instruction. */
   hint?: string;
   explanation?: string;
@@ -51,6 +57,7 @@ export function RunCode({
   instruction,
   starterCode = "",
   checks,
+  checkSetup,
   hint,
   explanation,
   label,
@@ -78,7 +85,7 @@ export function RunCode({
     setRunning(true);
     setStatus("idle");
     setResultCounts(null);
-    const result = await runLuau(buildChecksScript(value, checks));
+    const result = await runLuau(buildChecksScript(value, checks, checkSetup));
     setRunning(false);
 
     // The sandbox failing to start means the code never ran — show that as a

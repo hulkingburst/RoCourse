@@ -86,6 +86,8 @@
     "chooseBuildLabel": "Elige la versión",
     "buildCheckpointLabel": "Punto de control de construcción",
     "buildCheckpointPieces": "Piezas a construir",
+    "saveCheckpointLabel": "Punto de control de robustez de guardado",
+    "saveCheckpointPieces": "Piezas a reforzar",
     "mcqLabel": "Cuestionario",
     "runChecks": "Ejecutar comprobaciones",
     "checksPassed": "{passed}/{total} comprobaciones superadas — sigue así.",

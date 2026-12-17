@@ -11,6 +11,7 @@ import { FixBug } from "@/components/activities/fix-bug";
 import { Mcq } from "@/components/activities/mcq";
 import { PredictOutput } from "@/components/activities/predict-output";
 import { RunCode } from "@/components/activities/run-code";
+import { SaveCheckpoint } from "@/components/activities/save-checkpoint";
 import { Variant } from "@/components/activities/variant";
 import { WriteCode } from "@/components/activities/write-code";
 import {
@@ -54,6 +55,7 @@ export const mdxComponents: MDXComponents = {
   FixBug,
   ArrangeCode,
   BuildCheckpoint,
+  SaveCheckpoint,
   ChooseBuild,
   Variant,
 };

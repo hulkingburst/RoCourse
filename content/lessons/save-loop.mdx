@@ -129,6 +129,6 @@ check(savedValue == 42, "SetAsync should save the Coins value, 42")
 - **Saving before data exists.** Guard with `if player.leaderstats then` so early joins don't write nil.
 - **Starting the autosave loop without task.spawn.** A plain while loop at the top of the script would block everything after it. Wrap it.
 
-Next: the uncomfortable truth about who you can trust.
+Next: hardening the save loop — locks, retries, and backups.
 
 </Step>

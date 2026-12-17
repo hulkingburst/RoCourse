@@ -1336,11 +1336,66 @@
       ]
     },
     {
+      "slug": "save-data-hardening",
+      "title": "Hardening save data — locks, retries, and idempotent receipts",
+      "description": "Protect player saves across servers and failures with UpdateAsync, session locks, BindToClose, backoff retries, versioned backups, and an idempotent ProcessReceipt.",
+      "sectionId": "data",
+      "order": 9,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 9,
+      "tags": [
+        "datastore",
+        "updateasync",
+        "session-locking",
+        "bindtoclose",
+        "retry",
+        "backups",
+        "processreceipt",
+        "idempotency"
+      ],
+      "objectives": [
+        "Choose UpdateAsync over SetAsync when a write depends on the current value or multiple servers can write",
+        "Claim, renew, and release a session lock so one server owns a player's save",
+        "Save remaining players in parallel during BindToClose within its 30-second limit",
+        "Retry transient DataStore failures with bounded exponential backoff",
+        "Keep schema versions and a backup snapshot, and explain Roblox's built-in key versions",
+        "Explain why ProcessReceipt must be idempotent and key grants on PurchaseId"
+      ],
+      "prerequisites": [
+        "save-loop",
+        "pcall"
+      ],
+      "keywords": [
+        "datastore",
+        "updateasync",
+        "setasync",
+        "session lock",
+        "bindtoclose",
+        "retry",
+        "backoff",
+        "version",
+        "backup",
+        "processreceipt",
+        "idempotent"
+      ],
+      "sectionTitle": "Player Data & Security",
+      "sectionOrder": 2,
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
       "slug": "remotes",
       "title": "RemoteEvents — the client asks, the server decides",
       "description": "The secure bridge between player and server, and the pattern that keeps your economy safe.",
       "sectionId": "data",
-      "order": 9,
+      "order": 10,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -1379,7 +1434,7 @@
       "title": "Input validation — never trust a string",
       "description": "Double-check everything a player types or sends — shape, length, and control characters — before the server acts on it.",
       "sectionId": "data",
-      "order": 12,
+      "order": 13,
       "difficulty": "intermediate",
       "estimatedMinutes": 8,
       "tags": [
@@ -1425,7 +1480,7 @@
       "title": "Bug hunt — player data",
       "description": "Hunt down the classic save-and-load bugs — swapped keys, missing defaults, and a leaderboard that never appears.",
       "sectionId": "data",
-      "order": 14,
+      "order": 15,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -1466,7 +1521,7 @@
       "title": "Funnel analysis — find where players leave",
       "description": "Use player drop-off data to find where players leave or get stuck, then fix the one leak that costs you the most players.",
       "sectionId": "data",
-      "order": 15,
+      "order": 16,
       "difficulty": "intermediate",
       "estimatedMinutes": 10,
       "tags": [
@@ -1515,7 +1570,7 @@
       "title": "Drag and drop — the save loop",
       "description": "Assemble load-on-join, save-on-leave, autosave, and the secure click flow from shuffled lines.",
       "sectionId": "data",
-      "order": 16,
+      "order": 17,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -1555,7 +1610,7 @@
       "title": "RemoteFunctions — ask the server and wait for the answer",
       "description": "Request a value from the server, wait for its reply, and validate every argument so InvokeServer is only a request — never authority.",
       "sectionId": "data",
-      "order": 17,
+      "order": 18,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -6729,6 +6784,43 @@
       {
         "id": "the-full-secure-coin-flow",
         "text": "The full secure coin flow",
+        "level": 2
+      }
+    ],
+    "save-data-hardening": [
+      {
+        "id": "setasync-overwrites-updateasync-reads-first",
+        "text": "SetAsync overwrites; UpdateAsync reads first",
+        "level": 2
+      },
+      {
+        "id": "session-locking-one-server-owns-the-save",
+        "text": "Session locking: one server owns the save",
+        "level": 2
+      },
+      {
+        "id": "build-checkpoint-harden-the-save-loop",
+        "text": "Build checkpoint — harden the save loop",
+        "level": 2
+      },
+      {
+        "id": "versioned-backups-keep-a-way-back",
+        "text": "Versioned backups: keep a way back",
+        "level": 2
+      },
+      {
+        "id": "bindtoclose-saving-during-shutdown",
+        "text": "BindToClose: saving during shutdown",
+        "level": 2
+      },
+      {
+        "id": "idempotent-receipts-grant-once-even-when-the-callback-repeats",
+        "text": "Idempotent receipts: grant once, even when the callback repeats",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],

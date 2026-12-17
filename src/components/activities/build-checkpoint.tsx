@@ -28,8 +28,10 @@ export interface CheckpointPiece {
 
 interface BuildCheckpointProps {
   instruction: string;
-  /** The pieces the purchase flow must contain, shown as a checklist. */
+  /** The pieces the build must contain, shown as a checklist. */
   pieces: CheckpointPiece[];
+  /** Heading for the piece checklist. Defaults to the shared build heading. */
+  piecesLabel?: string;
   /** Editable starting scaffold shown in the editor. */
   starterCode?: string;
   /**
@@ -56,6 +58,7 @@ interface BuildCheckpointProps {
 export function BuildCheckpoint({
   instruction,
   pieces,
+  piecesLabel,
   starterCode = "",
   checks,
   checkSetup,
@@ -136,7 +139,7 @@ export function BuildCheckpoint({
 
       <div className="mt-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {t("buildCheckpointPieces")}
+          {piecesLabel ?? t("buildCheckpointPieces")}
         </p>
         <ol className="mt-2 grid gap-2 sm:grid-cols-2">
           {pieces.map((piece, index) => (

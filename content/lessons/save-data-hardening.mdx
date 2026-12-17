@@ -1,0 +1,814 @@
+---
+slug: save-data-hardening
+title: Hardening save data — locks, retries, and idempotent receipts
+description: Protect player saves across servers and failures with UpdateAsync, session locks, BindToClose, backoff retries, versioned backups, and an idempotent ProcessReceipt.
+sectionId: data
+order: 9
+difficulty: intermediate
+estimatedMinutes: 9
+tags: [datastore, updateasync, session-locking, bindtoclose, retry, backups, processreceipt, idempotency]
+objectives:
+  - Choose UpdateAsync over SetAsync when a write depends on the current value or multiple servers can write
+  - Claim, renew, and release a session lock so one server owns a player's save
+  - Save remaining players in parallel during BindToClose within its 30-second limit
+  - Retry transient DataStore failures with bounded exponential backoff
+  - Keep schema versions and a backup snapshot, and explain Roblox's built-in key versions
+  - Explain why ProcessReceipt must be idempotent and key grants on PurchaseId
+prerequisites: [save-loop, pcall]
+keywords: [datastore, updateasync, setasync, session lock, bindtoclose, retry, backoff, version, backup, processreceipt, idempotent]
+---
+
+The save loop from the earlier lessons works for one player on one server: load on join, save on leave, and autosave every minute. Real games run many servers at once. A player can leave server A and join server B before A's final save finishes. A DataStore request can fail halfway. A server can shut down. Roblox can deliver the same purchase receipt more than once. Each case can erase progress or grant coins twice.
+
+This lesson hardens the save loop. A save must never overwrite newer data, a failed request must retry a bounded number of times, and a purchase must grant its coins once — even when Roblox calls the handler again.
+
+<Step>
+
+## SetAsync overwrites; UpdateAsync reads first
+
+`SetAsync(key, value)` writes blindly. It never looks at what is already stored, so if two servers write the same key at the same time, the last write wins and the other server's work disappears. It only counts against the write limit.
+
+`UpdateAsync(key, transform)` is different. It reads the latest stored value, passes it to your transform function, and writes whatever the function returns:
+
+```luau
+-- The blind write: it never looks at what is already stored.
+coinsStore:SetAsync(key, newCoins)
+
+-- The safe update: it reads the latest value, then writes what the function returns.
+local success, result = pcall(function()
+    return coinsStore:UpdateAsync(key, function(current)
+        if current == nil then
+            return { coins = 0 }
+        end
+        return { coins = current.coins + 10 }
+    end)
+end)
+```
+
+If another server changed the key between the read and the write, Roblox calls your transform again with the newer value and discards the old result. The function runs as many times as needed until the write succeeds. Three rules follow from that:
+
+- **Return `nil` to cancel.** If the transform returns `nil`, Roblox stops and leaves the stored value unchanged. Use that to refuse a write when the key belongs to another live session or the player is not ready.
+- **Do not yield inside the transform.** It cannot call `task.wait`, `UpdateAsync`, `GetAsync`, or any other yielding function. Do the waiting outside the call.
+- **Keep the transform pure.** Because it can run again, calculate the new value from the value it receives instead of firing events or granting items inside it.
+
+`UpdateAsync` does more work than `SetAsync`: it spends one read request and one write request from your budgets.
+
+<Note>
+DataStore limits are shared, not per request. By default a server gets `60 + 40 × players` read requests and the same for writes each minute. Across the experience, standard stores get `300 + 40 × concurrent users` reads and `300 + 20 × concurrent users` writes per minute. `UpdateAsync` spends from both budgets. A key name is at most 50 characters, a value is at most 4 MB, and one key is also limited to 25 MB of reads and 4 MB of writes per minute. Keep player data in memory and save on a schedule so you stay far below these limits.
+</Note>
+
+<FillBlank
+  prompt="If an UpdateAsync transform function returns ____, the write is cancelled and the stored value stays unchanged."
+  answer="nil"
+  explanation="Returning nil stops the update without changing the key — useful when the lock belongs to another server or the player is not ready."
+/>
+
+</Step>
+
+<Step>
+
+## Session locking: one server owns the save
+
+`UpdateAsync` protects one write. It does not stop two servers from holding two copies of the same save in memory. Suppose the player leaves server A and joins server B before A's final save finishes. Server B loads the old save. Then server A's delayed write lands over B's newer data. The player loses progress, or worse, duplicates items.
+
+A **session lock** fixes this: the saved record carries a lock that names the server that owns the session. Because the lock sits in the same value as the player's data, one `UpdateAsync` call checks the lock and claims it atomically.
+
+- On join, claim the key with `UpdateAsync`. If a lock exists for another server and `expiresAt > os.time()`, return `nil` from the transform and retry later with backoff. Never play or write with unclaimed data.
+- If the lock is missing or expired, write your own lock: `lock = { jobId = jobId, expiresAt = os.time() + LOCK_SECONDS }`. An expired lock lets another server take over after a crash.
+- On every autosave, refresh `expiresAt`. Set `LOCK_SECONDS` longer than the autosave interval — a 120-second lock with a 60-second autosave leaves room for one missed save.
+- On save, check `lock.jobId == jobId` inside the transform. If another server took over while this server was paused, return `nil` so the stale server cannot overwrite the new owner's data.
+- On leave, do the final save and clear the lock in the same update.
+
+```luau
+local LOCK_SECONDS = 120
+
+local function readCoins(saved)
+    if type(saved) == "number" then
+        return saved
+    end
+    if type(saved) == "table" and type(saved.coins) == "number" then
+        return saved.coins
+    end
+    return 0
+end
+
+local function claimSession(key, jobId)
+    -- Production wraps this call in retry(...) with backoff.
+    local ok, record = pcall(function()
+        return store:UpdateAsync(key, function(saved)
+            local old = if type(saved) == "table" then saved else nil
+            local lock = old and old.lock
+
+            if lock and lock.jobId ~= jobId and lock.expiresAt > os.time() then
+                return nil -- cancel the write: another live server owns this key
+            end
+
+            return {
+                schemaVersion = 2,
+                coins = readCoins(saved),
+                backup = old and old.backup,
+                lock = { jobId = jobId, expiresAt = os.time() + LOCK_SECONDS },
+            }
+        end)
+    end)
+
+    if not ok then
+        return nil
+    end
+    return record
+end
+```
+
+`game.JobId` is a unique ID for the running server, so it works as `jobId` in a live game. In Studio it is an empty string, so use a generated test ID there.
+
+<Mcq
+  question="Server A holds a live session lock on a player's key (its expiresAt is in the future). The player joins server B, whose claim runs inside UpdateAsync. What should the transform return?"
+  options={[
+    "The new record with server B's lock",
+    "nil, which cancels the write, then server B waits and retries the claim",
+    "A record with zero coins",
+    "The existing record with the lock removed",
+  ]}
+  answer={1}
+  explanation="Returning nil cancels the write, so server B cannot take the key while server A's lock is live. Server B waits and retries the claim with backoff."
+/>
+
+</Step>
+
+<Step>
+
+## Build checkpoint — harden the save loop
+
+Every DataStore call can fail with a network error, a throttle, or an internal server error. Wrap each call with `pcall` and retry transient failures with **exponential backoff**: wait a short time, double it after each failure, cap the wait, and stop after a fixed number of attempts. Add a little random jitter on top so many servers do not retry at the same instant. Process retries for one key in order, so an old retry cannot wake up after a newer save and undo it.
+
+```luau
+local function retry(call)
+    local delay = 1
+    for attempt = 1, 4 do
+        local ok, result = pcall(call)
+        if ok then
+            return true, result
+        end
+        if attempt < 4 then
+            task.wait(delay)
+            delay = math.min(delay * 2, 8)
+        end
+    end
+    return false, "DataStore failed"
+end
+```
+
+<Note>
+This checkpoint runs in the browser runner. `store` is a stand-in DataStore with `UpdateAsync` and `SetAsync`, `task.wait` records delays instead of sleeping, and `os.time` uses a stand-in clock. In Roblox these are `DataStoreService`, `task`, and `os`.
+</Note>
+
+Complete the scaffold so the save loop is hardened:
+
+- **Constants:** `MAX_ATTEMPTS = 4`, `BASE_DELAY = 1`, `MAX_DELAY = 8`, `LOCK_SECONDS = 120`, `CURRENT_VERSION = 2`.
+- **Retry with backoff:** `retry(call)` runs `call` with `pcall`. On success return `true, result`. On failure, wait and try again, up to `MAX_ATTEMPTS` attempts total. Backoff starts at `BASE_DELAY` and doubles after each failure, capped at `MAX_DELAY`; optional jitter is fine if the final wait never exceeds `MAX_DELAY`. After the last failed attempt return `false, lastError` — and do not wait after the last attempt.
+- **Record shape:** `{ schemaVersion = 2, coins = number, backup = { schemaVersion = number, coins = number } or nil, lock = { jobId = string, expiresAt = number } or nil }`. An old save may be a plain number of coins or a table; `coins` defaults to 0 and a missing schema version defaults to 1.
+- **Session lock:** `claimSession(key, jobId)` uses `retry` and `store:UpdateAsync(key, transform)` — never `store:SetAsync`. Inside the transform, if a lock exists for another job and `expiresAt > os.time()`, return `nil` to cancel the write; `claimSession` then returns `nil`. Otherwise return the record with `schemaVersion = CURRENT_VERSION`, the old `coins` and any old `backup` preserved, and a new lock `{ jobId = jobId, expiresAt = os.time() + LOCK_SECONDS }`. Return `nil` if every attempt fails.
+- **Safe save:** `saveSession(key, jobId, coins, release)` uses `retry` and `store:UpdateAsync(key, transform)` — never `store:SetAsync`. Inside the transform, if there is no saved record, no lock, or `lock.jobId ~= jobId`, return `nil`; `saveSession` then returns `false`. Otherwise return a record with `schemaVersion = CURRENT_VERSION`, `coins = coins`, `backup = { schemaVersion = saved.schemaVersion or 1, coins = saved.coins or 0 }`, and `lock = nil` when `release` is `true` or a refreshed lock `{ jobId = jobId, expiresAt = os.time() + LOCK_SECONDS }` when `release` is `false`. Return `true` when the write succeeds or `false` when every attempt fails.
+
+<SaveCheckpoint
+  instruction="Harden the save loop: add a retry helper with backoff, claim a session lock with UpdateAsync, and save with a versioned backup and safe release."
+  pieces={[
+    { name: "Retry with backoff", detail: "retry(call) uses pcall, waits with growing delays up to MAX_DELAY, and stops after MAX_ATTEMPTS." },
+    { name: "Session lock", detail: "claimSession claims the key with UpdateAsync, respects another live lock, and takes over an expired one." },
+    { name: "Safe save", detail: "saveSession writes only while jobId still owns the lock, refreshes it on autosave, and clears it on release." },
+    { name: "Versioned backup", detail: "Every record carries schemaVersion; each save keeps the replaced snapshot in backup." },
+  ]}
+  starterCode={`-- The hardened save module.
+-- Hidden checks provide store, task, and os stand-ins.
+local MAX_ATTEMPTS = 4
+local BASE_DELAY = 1
+local MAX_DELAY = 8
+local LOCK_SECONDS = 120
+local CURRENT_VERSION = 2
+
+local function retry(call)
+    -- TODO: retry
+end
+
+local function claimSession(key, jobId)
+    -- TODO: claimSession
+end
+
+local function saveSession(key, jobId, coins, release)
+    -- TODO: saveSession
+end`}
+  checkSetup={`local __test = {
+    now = 100,
+    waits = {},
+    stored = {},
+    setCalls = 0,
+    failCount = 0,
+    calls = 0,
+    pcallCalls = 0,
+}
+
+local __testError = { __testError = true, message = "simulated DataStore failure" }
+local __realPcall = pcall
+local function pcall(callback, ...)
+    __test.pcallCalls += 1
+    local result = callback(...)
+    if type(result) == "table" and result.__testError then
+        return false, result.message
+    end
+    return true, result
+end
+
+local os = {
+    time = function()
+        return __test.now
+    end,
+}
+
+local task = {
+    wait = function(seconds)
+        table.insert(__test.waits, seconds)
+    end,
+}
+
+local function __copy(value)
+    if type(value) ~= "table" then
+        return value
+    end
+    local out = {}
+    for key, item in pairs(value) do
+        out[key] = __copy(item)
+    end
+    return out
+end
+
+local store = {
+    UpdateAsync = function(self, key, transform)
+        __test.calls += 1
+        if __test.failCount > 0 then
+            __test.failCount -= 1
+            return __testError
+        end
+        local previous = __copy(__test.stored[key])
+        local proposed = transform(previous)
+        if proposed == nil then
+            return nil
+        end
+        __test.stored[key] = __copy(proposed)
+        return __copy(proposed)
+    end,
+    SetAsync = function(self, key, value)
+        __test.setCalls += 1
+        __test.stored[key] = __copy(value)
+        return __copy(value)
+    end,
+}`}
+  checks={`-- Retry with backoff
+check(type(retry) == "function", "Retry with backoff: complete retry(call)")
+
+local function callRetry(call)
+    if type(retry) ~= "function" then
+        return false, "retry is missing"
+    end
+    return retry(call)
+end
+
+__test.waits = {}
+__test.pcallCalls = 0
+local transientAttempts = 0
+local transientOk, transientResult = callRetry(function()
+    transientAttempts += 1
+    if transientAttempts < 3 then
+        return __testError
+    end
+    return "saved"
+end)
+check(transientOk == true, "Retry with backoff: retry should succeed after transient failures")
+check(transientResult == "saved", "Retry with backoff: return the value from the successful call")
+check(transientAttempts == 3, "Retry with backoff: stop as soon as a call succeeds")
+check(__test.pcallCalls == transientAttempts,
+    "Retry with backoff: wrap each attempt in pcall")
+check(#__test.waits == 2, "Retry with backoff: wait between failed attempts")
+check(#__test.waits == 2 and __test.waits[1] >= 1 and __test.waits[1] <= 8,
+    "Retry with backoff: the first wait should start at BASE_DELAY and stay within MAX_DELAY")
+check(#__test.waits == 2 and __test.waits[2] >= 1 and __test.waits[2] <= 8,
+    "Retry with backoff: every wait should stay within MAX_DELAY")
+
+__test.waits = {}
+__test.pcallCalls = 0
+local failingAttempts = 0
+local failingOk = callRetry(function()
+    failingAttempts += 1
+    return __testError
+end)
+check(failingOk == false, "Retry with backoff: retry should give up after MAX_ATTEMPTS failures")
+check(failingAttempts == 4, "Retry with backoff: retry exactly MAX_ATTEMPTS (4) times")
+check(__test.pcallCalls == failingAttempts,
+    "Retry with backoff: keep each attempt inside pcall")
+check(#__test.waits == 3, "Retry with backoff: wait only between attempts, not after the last one")
+check(#__test.waits == 3 and __test.waits[3] > __test.waits[1],
+    "Retry with backoff: later waits should grow (exponential backoff)")
+check(#__test.waits == 3 and __test.waits[3] <= 8,
+    "Retry with backoff: grow the wait up to MAX_DELAY (8), not past it")
+
+-- Session lock
+check(type(claimSession) == "function", "Session lock: complete claimSession(key, jobId)")
+
+local function callClaim(key, jobId)
+    if type(claimSession) ~= "function" then
+        return nil
+    end
+    return claimSession(key, jobId)
+end
+
+__test.stored = {}
+__test.now = 100
+__test.setCalls = 0
+local fresh = callClaim("User_1", "server-A")
+check(type(fresh) == "table", "Session lock: claiming a new key should return the record")
+check(type(fresh) == "table" and fresh.schemaVersion == 2,
+    "Versioned backup: a claimed record should carry schemaVersion 2")
+check(type(fresh) == "table" and fresh.coins == 0,
+    "Session lock: a new player starts with 0 coins")
+check(type(fresh) == "table" and type(fresh.lock) == "table" and fresh.lock.jobId == "server-A",
+    "Session lock: claimSession should write a lock owned by this job")
+check(type(fresh) == "table" and type(fresh.lock) == "table" and fresh.lock.expiresAt == 220,
+    "Session lock: the lock should expire LOCK_SECONDS (120) after now")
+check(type(__test.stored.User_1) == "table" and type(__test.stored.User_1.lock) == "table"
+    and __test.stored.User_1.lock.jobId == "server-A",
+    "Session lock: the claimed lock should be stored in the key")
+check(__test.setCalls == 0, "Session lock: claimSession must use UpdateAsync, not SetAsync")
+
+__test.stored = { User_2 = 75 }
+__test.now = 100
+local legacy = callClaim("User_2", "server-A")
+check(type(legacy) == "table" and legacy.coins == 75,
+    "Versioned backup: claimSession should keep coins from an old plain-number save")
+check(type(legacy) == "table" and legacy.schemaVersion == 2,
+    "Versioned backup: claimSession should upgrade an old save to schemaVersion 2")
+
+__test.stored = {
+    User_3 = {
+        schemaVersion = 1,
+        coins = 40,
+        backup = { schemaVersion = 1, coins = 20 },
+    },
+}
+local upgraded = callClaim("User_3", "server-A")
+check(type(upgraded) == "table" and upgraded.coins == 40 and upgraded.schemaVersion == 2,
+    "Versioned backup: claimSession should keep coins from an old table and upgrade its version")
+check(type(upgraded) == "table" and type(upgraded.backup) == "table"
+    and upgraded.backup.coins == 20 and upgraded.backup.schemaVersion == 1,
+    "Versioned backup: claimSession should preserve the existing backup")
+
+__test.stored = {
+    User_4 = {
+        schemaVersion = 2,
+        coins = 40,
+        lock = { jobId = "server-A", expiresAt = 150 },
+    },
+}
+__test.now = 100
+local blocked = callClaim("User_4", "server-B")
+check(blocked == nil, "Session lock: a live lock owned by another server should block the claim")
+check(type(__test.stored.User_4) == "table" and __test.stored.User_4.coins == 40
+    and type(__test.stored.User_4.lock) == "table"
+    and __test.stored.User_4.lock.jobId == "server-A"
+    and __test.stored.User_4.lock.expiresAt == 150,
+    "Session lock: a blocked claim must leave the stored record untouched")
+
+__test.stored = {
+    User_5 = {
+        schemaVersion = 2,
+        coins = 40,
+        lock = { jobId = "server-A", expiresAt = 100 },
+    },
+}
+__test.now = 100
+local takeover = callClaim("User_5", "server-B")
+check(type(takeover) == "table" and takeover.coins == 40
+    and type(takeover.lock) == "table" and takeover.lock.jobId == "server-B",
+    "Session lock: an expired lock can be taken over by a new server")
+check(type(takeover) == "table" and type(takeover.lock) == "table" and takeover.lock.expiresAt == 220,
+    "Session lock: taking over sets a fresh LOCK_SECONDS expiry")
+
+__test.stored = {
+    User_6 = {
+        schemaVersion = 2,
+        coins = 12,
+        lock = { jobId = "server-A", expiresAt = 220 },
+    },
+}
+__test.now = 110
+local reclaim = callClaim("User_6", "server-A")
+check(type(reclaim) == "table" and reclaim.coins == 12
+    and type(reclaim.lock) == "table" and reclaim.lock.jobId == "server-A"
+    and reclaim.lock.expiresAt == 230,
+    "Session lock: the owning server can claim again and refresh the lease")
+
+__test.stored = { User_7 = 25 }
+__test.now = 100
+__test.failCount = 1
+__test.calls = 0
+__test.waits = {}
+__test.pcallCalls = 0
+local retriedClaim = callClaim("User_7", "server-A")
+check(type(retriedClaim) == "table" and retriedClaim.coins == 25,
+    "Retry with backoff: claimSession should retry a transient DataStore failure")
+check(__test.calls == 2, "Retry with backoff: claimSession should try UpdateAsync again after a failure")
+check(#__test.waits == 1 and __test.waits[1] >= 1,
+    "Retry with backoff: claimSession should wait before retrying")
+check(__test.pcallCalls == 2,
+    "Retry with backoff: claimSession should wrap its UpdateAsync attempts in pcall")
+
+__test.failCount = 10
+local failedClaim = callClaim("User_8", "server-A")
+check(failedClaim == nil, "Retry with backoff: claimSession should return nil when every attempt fails")
+__test.failCount = 0
+
+-- Safe save
+check(type(saveSession) == "function", "Safe save: complete saveSession(key, jobId, coins, release)")
+
+local function callSave(key, jobId, coins, release)
+    if type(saveSession) ~= "function" then
+        return false
+    end
+    return saveSession(key, jobId, coins, release)
+end
+
+__test.stored = {
+    User_10 = {
+        schemaVersion = 1,
+        coins = 40,
+        lock = { jobId = "server-A", expiresAt = 220 },
+    },
+}
+__test.now = 110
+__test.setCalls = 0
+local firstSave = callSave("User_10", "server-A", 75, false)
+local saved10 = __test.stored.User_10
+check(firstSave == true, "Safe save: the lock owner should save successfully")
+check(type(saved10) == "table" and saved10.coins == 75,
+    "Safe save: saveSession should write the new coin total")
+check(type(saved10) == "table" and saved10.schemaVersion == 2,
+    "Versioned backup: saveSession should write the current schemaVersion")
+check(type(saved10) == "table" and type(saved10.backup) == "table"
+    and saved10.backup.coins == 40 and saved10.backup.schemaVersion == 1,
+    "Versioned backup: saveSession should keep the replaced snapshot with its old schema version")
+check(type(saved10) == "table" and type(saved10.lock) == "table"
+    and saved10.lock.jobId == "server-A" and saved10.lock.expiresAt == 230,
+    "Session lock: an autosave should refresh the lock lease")
+
+__test.now = 120
+local secondSave = callSave("User_10", "server-A", 90, false)
+saved10 = __test.stored.User_10
+check(secondSave == true and type(saved10) == "table" and saved10.coins == 90,
+    "Safe save: a second save should update the balance again")
+check(type(saved10) == "table" and type(saved10.backup) == "table"
+    and saved10.backup.coins == 75 and saved10.backup.schemaVersion == 2,
+    "Versioned backup: each save replaces the backup with the snapshot it replaced")
+check(type(saved10) == "table" and type(saved10.lock) == "table" and saved10.lock.expiresAt == 240,
+    "Session lock: each autosave renews the lease from the current clock")
+
+__test.now = 121
+local wrongOwner = callSave("User_10", "server-B", 999, true)
+check(wrongOwner == false, "Safe save: a server that does not own the lock should get false")
+check(type(__test.stored.User_10) == "table" and __test.stored.User_10.coins == 90
+    and type(__test.stored.User_10.lock) == "table"
+    and __test.stored.User_10.lock.jobId == "server-A"
+    and __test.stored.User_10.lock.expiresAt == 240,
+    "Safe save: a save from another server must leave the record and lock untouched")
+
+__test.stored.User_11 = { schemaVersion = 2, coins = 30 }
+local noLock = callSave("User_11", "server-A", 999, false)
+check(noLock == false, "Safe save: saving a record with no lock should get false")
+check(type(__test.stored.User_11) == "table" and __test.stored.User_11.coins == 30,
+    "Safe save: a save without a lock must not change the record")
+
+__test.now = 130
+local released = callSave("User_10", "server-A", 120, true)
+local final10 = __test.stored.User_10
+check(released == true, "Safe save: the owner should be able to release the lock with a final save")
+check(type(final10) == "table" and final10.coins == 120,
+    "Safe save: the final save should write the latest coins")
+check(type(final10) == "table" and final10.lock == nil,
+    "Session lock: releasing should clear the lock after saving")
+check(type(final10) == "table" and type(final10.backup) == "table" and final10.backup.coins == 90,
+    "Versioned backup: the final save should keep the previous snapshot too")
+
+local lateSave = callSave("User_10", "server-A", 130, false)
+check(lateSave == false and type(__test.stored.User_10) == "table" and __test.stored.User_10.coins == 120,
+    "Session lock: a late autosave after release must not write again")
+
+check(__test.setCalls == 0, "Safe save: claimSession and saveSession must never call SetAsync")
+
+__test.stored = {
+    User_12 = {
+        schemaVersion = 2,
+        coins = 10,
+        lock = { jobId = "server-A", expiresAt = 300 },
+    },
+}
+__test.now = 150
+__test.failCount = 2
+__test.calls = 0
+__test.waits = {}
+local retriedSave = callSave("User_12", "server-A", 20, false)
+check(retriedSave == true and type(__test.stored.User_12) == "table" and __test.stored.User_12.coins == 20,
+    "Retry with backoff: saveSession should retry transient DataStore failures")
+check(__test.calls == 3, "Retry with backoff: saveSession should try UpdateAsync until it succeeds")
+check(#__test.waits == 2 and __test.waits[1] >= 1 and __test.waits[2] > __test.waits[1]
+    and __test.waits[2] <= 8,
+    "Retry with backoff: saveSession should wait with growing backoff between failures")
+
+__test.now = 160
+__test.failCount = 10
+local failedSave = callSave("User_12", "server-A", 30, false)
+check(failedSave == false, "Retry with backoff: saveSession should return false when every attempt fails")
+check(type(__test.stored.User_12) == "table" and __test.stored.User_12.coins == 20,
+    "Retry with backoff: a save that never succeeds must leave the stored record unchanged")
+__test.failCount = 0`}
+  hint="Start with retry: pcall each call, wait BASE_DELAY, double it up to MAX_DELAY, and stop at MAX_ATTEMPTS. In claimSession, return nil inside UpdateAsync when another job's lock is live. In saveSession, return nil inside UpdateAsync unless lock.jobId matches, copy the old snapshot into backup, and omit the lock when release is true."
+  explanation="The hardened save loop now does four jobs: bounded backoff around every DataStore call, an atomic UpdateAsync claim that respects live locks and takes over expired ones, a save that writes only while this server still owns the lock, and a versioned backup that keeps the replaced snapshot on every write."
+/>
+
+</Step>
+
+<Step>
+
+## Versioned backups: keep a way back
+
+Roblox keeps key versions for you. `SetAsync`, `UpdateAsync`, and `IncrementAsync` create a version using the first write to each key in each UTC hour; later writes to that key in the same UTC hour permanently overwrite the previous data. Versions expire 30 days after a new write replaces them, and the latest version never expires. `ListVersionsAsync` lists the versions of a key and `GetVersionAsync` reads one, so you can restore an earlier save by writing it back. Roblox also offers full snapshots of all data stores through Open Cloud, and recommends taking one before a data-logic update.
+
+Built-in versions are a safety net, not a save format. Keep your own `schemaVersion` in every record and keep the replaced snapshot in `backup`: that makes migrations explicit, lets your game roll back a bad save immediately, and gives you something to fall back on inside the game. Rule of thumb: store one key per player and use versions for history — do not create a new key for every revision.
+
+<Mcq
+  question="Which statement about Roblox's built-in DataStore key versions is correct?"
+  options={[
+    "Every write in the same UTC hour creates a separate version that lasts forever",
+    "The first write to a key in each UTC hour creates a version; versions expire 30 days after a new write replaces them, and the latest version never expires",
+    "GetAsync returns the full list of older versions along with the latest value",
+    "You must create a separate key for every save to keep an older copy",
+  ]}
+  answer={1}
+  explanation="Roblox versions a key on the first write in each UTC hour. Older versions expire 30 days after being replaced; the latest version stays. ListVersionsAsync and GetVersionAsync read them."
+/>
+
+</Step>
+
+<Step>
+
+## BindToClose: saving during shutdown
+
+`PlayerRemoving` handles clean exits and autosave limits crash damage. A server shutdown is a third moment: Roblox is about to stop the server, and the players still in it have unsaved data in memory. `game:BindToClose(function() ... end)` binds a callback that runs before the server shuts down.
+
+- You can bind more than one function, and all bound functions run in parallel.
+- Roblox waits at most **30 seconds total** for all bound functions to finish. After 30 seconds it shuts the server down even if functions are still running. If they finish sooner, shutdown can finish sooner.
+- Save the remaining players in parallel with `task.spawn`, and wait only until they finish or the deadline nears. A sequential loop with long retries can spend the whole 30 seconds on the first few players.
+- Use `RunService:IsStudio()` to skip the save in offline Studio test sessions, the same way the official sample does. Keep retries bounded so one slow save cannot eat the whole budget.
+
+```luau
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+game:BindToClose(function()
+    if RunService:IsStudio() then
+        return
+    end
+
+    local players = Players:GetPlayers()
+    local remaining = #players
+
+    for _, player in players do
+        task.spawn(function()
+            local session = sessionData[player]
+            if session then
+                saveSession(session.key, JOB_ID, session.coins, true) -- final save, release the lock
+                sessionData[player] = nil
+            end
+            remaining -= 1
+        end)
+    end
+
+    local deadline = os.clock() + 25
+    while remaining > 0 and os.clock() < deadline do
+        task.wait(0.1)
+    end
+end)
+```
+
+BindToClose only runs on a graceful shutdown. A crash can skip both `BindToClose` and `PlayerRemoving`, which is why autosave exists.
+
+<Mcq
+  question="A server with 20 players gets a shutdown request. Which plan fits how BindToClose works?"
+  options={[
+    "Save all 20 players in parallel, and keep the whole callback within the 30-second limit Roblox allows for all bound functions",
+    "Save the 20 players one at a time; each bound function gets its own 30 seconds",
+    "Rely on PlayerRemoving alone; it always runs during shutdown",
+    "Bind a function that waits 60 seconds before saving",
+  ]}
+  answer={0}
+  explanation="Bound functions run in parallel and share one 30-second limit. Saving players in parallel with task.spawn and waiting only until they finish or the deadline nears uses that time well."
+/>
+
+</Step>
+
+<Step>
+
+## Idempotent receipts: grant once, even when the callback repeats
+
+Developer products are handled on the server by `MarketplaceService.ProcessReceipt`. The client opens the purchase prompt, but Roblox calls your callback with a `receiptInfo` table that includes the unique `PurchaseId`, the buyer's `PlayerId`, and the `ProductId`. Set `ProcessReceipt` once, in one server script. Without it, Roblox auto-acknowledges receipts, and you cannot grant the purchase later.
+
+A purchase handler must be **idempotent**: running it twice for the same purchase must produce the same end state as running it once. Roblox can call it again for the same receipt:
+
+- If it returns `NotProcessedYet`, there is no time-based retry. Roblox calls it again when the player joins any server or starts another developer product purchase.
+- The same purchase can run on two servers at once if the player joins a second server before the first callback returns.
+- Roblox can fail to record a `PurchaseGranted` result, leaving the purchase unresolved and delivered again.
+
+So grant the coins once per `PurchaseId` and return `PurchaseGranted` only after the grant is recorded. If the buyer is not on this server or their stats are not ready, return `NotProcessedYet` without writing, so Roblox can deliver the receipt again later.
+
+The official pattern keeps a `PurchaseHistory` store keyed by `receiptInfo.PurchaseId`. Inside `UpdateAsync`, return `true` immediately when `alreadyGranted` is true — do not grant again. If the player's Coins stat is missing, return `nil` to cancel the write. Otherwise grant the coins and return `true`. Wrap the call in `pcall` and return `NotProcessedYet` when it fails or does not resolve to `true`.
+
+<RunCode
+  instruction="Complete processReceipt so it grants the coin pack once per PurchaseId and returns PurchaseGranted only when the purchase is recorded. Keep the stand-ins in the starter code."
+  checkSetup={`local __test = {
+    pcallCalls = 0,
+}
+
+local __realPcall = pcall
+local function pcall(callback, ...)
+    __test.pcallCalls += 1
+    local result = callback(...)
+    if type(result) == "table" and result.__testError then
+        return false, result.message
+    end
+    return true, result
+end`}
+  starterCode={`local COIN_PACK_ID = 999
+local COINS_PER_PACK = 100
+
+-- Stand-ins for the browser runner.
+local Enum = {
+    ProductPurchaseDecision = {
+        PurchaseGranted = "PurchaseGranted",
+        NotProcessedYet = "NotProcessedYet",
+    },
+}
+
+local function makePlayer(coins)
+    local player = {}
+    if coins ~= nil then
+        local stats = { Coins = { Value = coins } }
+        stats.FindFirstChild = function(self, name)
+            return self[name]
+        end
+        player.leaderstats = stats
+    end
+    player.FindFirstChild = function(self, name)
+        return self[name]
+    end
+    return player
+end
+
+local Players = {
+    player = makePlayer(10),
+    GetPlayerByUserId = function(self, userId)
+        if userId == 1234 then
+            return self.player
+        end
+        return nil
+    end,
+}
+
+local MarketplaceService = {
+    ProcessReceipt = nil,
+}
+
+local purchaseHistory = {
+    data = {},
+    failNext = 0,
+    UpdateAsync = function(self, key, transform)
+        if self.failNext > 0 then
+            self.failNext -= 1
+            return { __testError = true, message = "DataStore unavailable" }
+        end
+        local previous = self.data[key]
+        local newValue = transform(previous)
+        if newValue == nil then
+            return nil
+        end
+        self.data[key] = newValue
+        return newValue
+    end,
+}
+
+local function processReceipt(receiptInfo)
+    -- TODO: processReceipt
+end
+
+MarketplaceService.ProcessReceipt = processReceipt`}
+  checks={`local granted = Enum.ProductPurchaseDecision.PurchaseGranted
+local pending = Enum.ProductPurchaseDecision.NotProcessedYet
+
+local function callReceipt(receipt)
+    local handler = MarketplaceService.ProcessReceipt
+    if type(handler) ~= "function" then
+        return nil
+    end
+    return handler(receipt)
+end
+
+local function makeStatsPlayer(coins)
+    local player = {}
+    if coins ~= nil then
+        local stats = { Coins = { Value = coins } }
+        stats.FindFirstChild = function(self, name)
+            return self[name]
+        end
+        player.leaderstats = stats
+    end
+    player.FindFirstChild = function(self, name)
+        return self[name]
+    end
+    return player
+end
+
+local function resetReceiptTest()
+    purchaseHistory.data = {}
+    purchaseHistory.failNext = 0
+    Players.player = makeStatsPlayer(10)
+end
+
+check(type(MarketplaceService.ProcessReceipt) == "function",
+    "ProcessReceipt: assign processReceipt to MarketplaceService.ProcessReceipt")
+
+resetReceiptTest()
+local first = callReceipt({ PurchaseId = "purchase-1", PlayerId = 1234, ProductId = 999 })
+check(first == granted, "ProcessReceipt: a valid purchase should return PurchaseGranted")
+check(Players.player.leaderstats.Coins.Value == 110, "ProcessReceipt: the purchase should add 100 coins once")
+check(purchaseHistory.data["purchase-1"] == true, "ProcessReceipt: record the PurchaseId as granted in the DataStore")
+
+local duplicate = callReceipt({ PurchaseId = "purchase-1", PlayerId = 1234, ProductId = 999 })
+check(duplicate == granted, "ProcessReceipt: a repeated delivery of the same PurchaseId should still return PurchaseGranted")
+check(Players.player.leaderstats.Coins.Value == 110, "ProcessReceipt: a repeated delivery must not add coins again")
+
+local second = callReceipt({ PurchaseId = "purchase-2", PlayerId = 1234, ProductId = 999 })
+check(second == granted and Players.player.leaderstats.Coins.Value == 210,
+    "ProcessReceipt: a new PurchaseId is a new purchase and grants once")
+
+resetReceiptTest()
+local offline = callReceipt({ PurchaseId = "purchase-offline", PlayerId = 9999, ProductId = 999 })
+check(offline == pending, "ProcessReceipt: return NotProcessedYet when the buyer is not on this server")
+check(next(purchaseHistory.data) == nil, "ProcessReceipt: do not record a purchase for a missing buyer")
+check(Players.player.leaderstats.Coins.Value == 10, "ProcessReceipt: coins stay unchanged for a missing buyer")
+
+resetReceiptTest()
+Players.player = makeStatsPlayer(nil)
+local noStats = callReceipt({ PurchaseId = "purchase-nostats", PlayerId = 1234, ProductId = 999 })
+check(noStats == pending, "ProcessReceipt: return NotProcessedYet when the player's Coins stat is missing")
+check(next(purchaseHistory.data) == nil, "ProcessReceipt: cancel the write when stats are missing so nothing is marked granted")
+
+resetReceiptTest()
+local unknown = callReceipt({ PurchaseId = "purchase-unknown", PlayerId = 1234, ProductId = 111 })
+check(unknown == pending, "ProcessReceipt: an unknown ProductId should return NotProcessedYet")
+check(next(purchaseHistory.data) == nil and Players.player.leaderstats.Coins.Value == 10,
+    "ProcessReceipt: an unknown ProductId must not grant coins or record a purchase")
+
+resetReceiptTest()
+__test.pcallCalls = 0
+purchaseHistory.failNext = 1
+local failed = callReceipt({ PurchaseId = "purchase-error", PlayerId = 1234, ProductId = 999 })
+check(failed == pending, "ProcessReceipt: a DataStore error should return NotProcessedYet for a later retry")
+check(Players.player.leaderstats.Coins.Value == 10, "ProcessReceipt: no coins are granted when the DataStore call fails")
+check(purchaseHistory.data["purchase-error"] == nil, "ProcessReceipt: a failed DataStore call must not record the purchase")
+check(__test.pcallCalls >= 1,
+    "ProcessReceipt: wrap the DataStore call in pcall so a failure returns NotProcessedYet")
+
+local retried = callReceipt({ PurchaseId = "purchase-error", PlayerId = 1234, ProductId = 999 })
+check(retried == granted and Players.player.leaderstats.Coins.Value == 110,
+    "ProcessReceipt: retrying the same receipt after a failure grants once and resolves it")`}
+  hint="Check ProductId and find the player first. Wrap purchaseHistory:UpdateAsync in pcall. Inside the transform, return true immediately if alreadyGranted is true; if the Coins stat is missing return nil; otherwise add COINS_PER_PACK and return true. Return PurchaseGranted only when the pcall succeeded and its result is true."
+  explanation="The receipt key is the PurchaseId. UpdateAsync checks and records it atomically, so a repeat delivery sees alreadyGranted and returns PurchaseGranted without adding coins again. A missing buyer, missing stats, or a DataStore error returns NotProcessedYet so the receipt stays unresolved and is delivered again later."
+/>
+
+<Note>
+Roblox's official `ProcessReceipt` sample uses this pattern. Its docs warn that a rare failure can still grant twice: the grant succeeds but recording the PurchaseId fails, or the same receipt runs on two servers at once. An in-memory record for the current server and session locking reduce that risk. Roblox also offers `BindReceiptHandler` as a newer alternative for developer product receipts; the same idempotency rule applies.
+</Note>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Saving with `SetAsync` while another server can write.** Blind writes lose whichever save arrives first. Use `UpdateAsync` and let its transform decide from the latest value.
+- **Yielding or granting inside the `UpdateAsync` transform.** The transform cannot yield and can run more than once. Compute the new record there; keep side effects out or make them idempotent.
+- **Claiming outside the transform.** Reading with `GetAsync`, then writing a lock with `SetAsync`, leaves a race between the two calls. Claim inside one `UpdateAsync`.
+- **Forgetting lock expiry or renewal.** A crashed server must not lock a player out forever, and a live server's lock must not expire while it is still playing. Renew on every autosave and check `lock.jobId` on every save.
+- **Saving players one at a time in `BindToClose`.** All bound functions share one 30-second shutdown window. Start every save in parallel and wait only until they finish or the deadline nears.
+- **Retrying forever or without `pcall`.** Cap attempts and delay, add jitter, and keep retries for one key in order. An unbounded retry loop can outlive the shutdown budget.
+- **Trusting built-in versions as the only backup.** Roblox keeps hourly versions for 30 days after replacement, but your own `schemaVersion` and `backup` field make migration and rollback part of the data.
+- **Granting a receipt twice.** Key the receipt on `PurchaseId`, check whether it was already granted, and return `PurchaseGranted` only after the grant is recorded. Return `NotProcessedYet` when the buyer or stats are not ready or the DataStore call fails.
+
+Next: RemoteEvents — the client asks, the server decides.
+
+</Step>
