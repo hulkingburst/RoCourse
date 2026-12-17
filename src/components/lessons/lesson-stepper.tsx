@@ -116,25 +116,25 @@ export function LessonStepper({
   const canSkipStep = showSkipStep(currentMeta.hasActivity, stepSolved, isLast);
 
   const onResult = React.useCallback(
-    (correct: boolean, firstTry?: boolean) => {
+    (stepIndex: number, correct: boolean, firstTry?: boolean) => {
       // The activity has already selected and graded the answer. A storage or
       // subscriber failure in this fan-out must not escape the click handler
       // and blank the lesson, so log it and still unlock the solved step.
       try {
-        recordActivityResult(slug, correct, correct && firstTry ? String(active) : null);
+        recordActivityResult(slug, correct, correct && firstTry ? String(stepIndex) : null);
         // Keep the review ledger in sync: a wrong answer queues this step,
         // a correct answer resolves it. A correct answer also clears a skip:
         // the step is now answered, not merely passed over.
-        updateMissedStep(slug, active, correct);
-        if (correct) clearSkippedStep(slug, active);
+        updateMissedStep(slug, stepIndex, correct);
+        if (correct) clearSkippedStep(slug, stepIndex);
       } catch (error) {
         console.error("[lesson] failed to save the activity result", error);
       }
       if (correct) {
-        setSolvedSteps((current) => ({ ...current, [active]: true }));
+        setSolvedSteps((current) => ({ ...current, [stepIndex]: true }));
       }
     },
-    [slug, recordActivityResult, updateMissedStep, clearSkippedStep, active]
+    [slug, recordActivityResult, updateMissedStep, clearSkippedStep]
   );
 
   const goTo = (index: number) => {
@@ -233,13 +233,20 @@ export function LessonStepper({
     }
   }, [finishedPath, replay]);
 
-  const contextValue = React.useMemo<React.ComponentProps<typeof StepperContext.Provider>["value"]>(
-    () => ({
-      activeIndex: active,
-      solved: stepSolved,
-      onResult,
-    }),
-    [active, stepSolved, onResult]
+  // Each step gets its own bridge. Hidden steps stay mounted, and Variant
+  // content can mount later, so sharing the active step's solved flag would
+  // initialize other activities as Correct and disabled.
+  const stepContexts = React.useMemo<
+    React.ComponentProps<typeof StepperContext.Provider>["value"][]
+  >(
+    () =>
+      Array.from({ length: total }, (_, index) => ({
+        activeIndex: index,
+        solved: isStepSolved(complete, replaying, solvedSteps, index),
+        onResult: (correct: boolean, firstTry?: boolean) =>
+          onResult(index, correct, firstTry),
+      })),
+    [total, complete, replaying, solvedSteps, onResult]
   );
 
   if (locked) {
@@ -374,13 +381,13 @@ export function LessonStepper({
         ) : (
           <>
             <div ref={contentRef} className="min-h-[220px]">
-              <StepperContext.Provider value={contextValue}>
-                {React.Children.toArray(children).map((child, index) => (
-                  <div key={index} data-step-index={index} hidden={index !== active}>
+              {React.Children.toArray(children).map((child, index) => (
+                <div key={index} data-step-index={index} hidden={index !== active}>
+                  <StepperContext.Provider value={stepContexts[index]}>
                     {child}
-                  </div>
-                ))}
-              </StepperContext.Provider>
+                  </StepperContext.Provider>
+                </div>
+              ))}
             </div>
 
             {/* Marked keep-clear so the floating actions step aside while this

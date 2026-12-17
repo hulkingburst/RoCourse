@@ -10,11 +10,11 @@ import * as React from "react";
  * unlocks "Continue" once the current step's activities are all solved.
  */
 export interface StepperContextValue {
-  /** Index of the currently visible step. */
+  /** Index of the step this provider belongs to. */
   activeIndex: number;
-  /** True when the currently visible step has been solved. */
+  /** True when the step this provider belongs to has been solved. */
   solved: boolean;
-  /** Report a graded attempt from the currently visible step. */
+  /** Report a graded attempt from the step this provider belongs to. */
   onResult: (correct: boolean, firstTry?: boolean) => void;
 }
 

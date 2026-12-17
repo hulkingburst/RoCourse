@@ -284,7 +284,7 @@ end)
 The handler is now four lines of "what happens", and each *how* lives in a small function with a name. Want to change the gift pattern? `applySpawnGifts`. Curious how savings get restored? `restoreCoins`. You never read forty lines to answer a two-line question again.
 
 <RunCode
-  instruction="The damage math from the sword fight works, but it was written in a hurry. Clean it up: give the parameters real names, rewrite it readably, and introduce a named MINIMUM_DAMAGE constant. Do not change how it calculates — the checks expect identical results. Keep the function name damage so the checks can find it."
+  instruction="The damage math from the sword fight works, but it was written in a hurry. Clean it up: give the parameters real names, rewrite it readably, and introduce a named MINIMUM_DAMAGE constant. Do not change how it calculates — the checks expect identical results. Keep the function name dmg so the checks can find it."
   starterCode={`local function dmg(b, a, h)
     local p = a
     if h then

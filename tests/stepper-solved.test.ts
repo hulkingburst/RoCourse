@@ -14,4 +14,12 @@ describe("isStepSolved", () => {
     expect(isStepSolved(true, true, { 0: true }, 0)).toBe(true);
     expect(isStepSolved(true, true, { 1: true }, 0)).toBe(false);
   });
+
+  it("keeps solved state separate per step", () => {
+    const solvedSteps = { 0: true };
+    expect(isStepSolved(false, false, solvedSteps, 0)).toBe(true);
+    expect(isStepSolved(false, false, solvedSteps, 1)).toBe(false);
+    expect(isStepSolved(false, false, solvedSteps, 4)).toBe(false);
+    expect(isStepSolved(false, false, solvedSteps, 5)).toBe(false);
+  });
 });
