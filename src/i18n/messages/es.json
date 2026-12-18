@@ -740,6 +740,10 @@
         "title": "Comprobar el tipo de un valor",
         "description": "type() devuelve el nombre del tipo de un valor como cadena."
       },
+      "typed-luau": {
+        "title": "Luau tipado",
+        "description": "--!strict, anotaciones de tipo en variables y funciones, y typeof para comprobaciones en tiempo de ejecución."
+      },
       "multiple-assignment": {
         "title": "Asignación múltiple",
         "description": "Asigna varias variables a la vez, y úsalo para intercambiar valores."
@@ -851,6 +855,7 @@
       "comments": "Comentarios",
       "variables": "Variables",
       "types": "Tipos",
+      "typed-luau": "Luau tipado",
       "strings": "Cadenas",
       "conditionals": "Condicionales",
       "loops": "Bucles",

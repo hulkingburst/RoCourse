@@ -467,11 +467,55 @@
       ]
     },
     {
+      "slug": "typed-luau",
+      "title": "Typed Luau — catch errors before they run",
+      "description": "Use --!strict, type annotations, and typeof to tell Luau what values you expect, so mistakes show up before your game runs.",
+      "sectionId": "luau-basics",
+      "order": 5,
+      "difficulty": "beginner",
+      "estimatedMinutes": 6,
+      "tags": [
+        "typed-luau",
+        "types",
+        "annotations",
+        "strict",
+        "typeof"
+      ],
+      "objectives": [
+        "Turn on strict type checking with --!strict",
+        "Annotate variables, parameters, and return types",
+        "Use typeof to check a value while the game runs",
+        "Explain why types catch mistakes before the game runs"
+      ],
+      "prerequisites": [
+        "variables",
+        "types"
+      ],
+      "keywords": [
+        "typed luau",
+        "strict",
+        "type annotation",
+        "type checking",
+        "typeof",
+        "types"
+      ],
+      "sectionTitle": "Luau Basics",
+      "sectionOrder": 1,
+      "activityCount": 5,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
       "slug": "numbers",
       "title": "Numbers and math",
       "description": "Add, subtract, multiply, divide, and find remainders — the arithmetic your game does a thousand times a day.",
       "sectionId": "luau-basics",
-      "order": 5,
+      "order": 6,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -507,7 +551,7 @@
       "title": "Strings — text in code",
       "description": "Quotes, concatenation with .., and building messages that include numbers — text is how your game talks to players.",
       "sectionId": "luau-basics",
-      "order": 6,
+      "order": 7,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -543,7 +587,7 @@
       "title": "String patterns — finding and replacing text",
       "description": "Search inside strings, extract parts, and swap text with pattern matching — the tools that turn raw text into useful data.",
       "sectionId": "luau-basics",
-      "order": 7,
+      "order": 8,
       "difficulty": "intermediate",
       "estimatedMinutes": 5,
       "tags": [
@@ -587,7 +631,7 @@
       "title": "Booleans — yes, no, maybe",
       "description": "True and false, comparing values with == and friends, combining questions with and / or, and flipping them with not.",
       "sectionId": "luau-basics",
-      "order": 8,
+      "order": 9,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -627,7 +671,7 @@
       "title": "Functions — reusable instructions",
       "description": "Wrap a job in a named function, give it inputs, and call it whenever you need that job done.",
       "sectionId": "luau-basics",
-      "order": 9,
+      "order": 10,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -663,7 +707,7 @@
       "title": "Getting answers back — return",
       "description": "A function that computes a result and hands it to you with return — so calls become values.",
       "sectionId": "luau-basics",
-      "order": 10,
+      "order": 11,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -700,7 +744,7 @@
       "title": "Conditionals — if this, then that",
       "description": "Make your scripts decide things — check a condition, and run different code depending on the answer.",
       "sectionId": "luau-basics",
-      "order": 11,
+      "order": 12,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -738,7 +782,7 @@
       "title": "Loops — doing things over and over",
       "description": "Run code forever, or until a condition changes — the heartbeat of every game.",
       "sectionId": "luau-basics",
-      "order": 12,
+      "order": 13,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -775,7 +819,7 @@
       "title": "Counting with for loops",
       "description": "When you know how many times to run, let for keep the counter — reward every player, spawn 5 obstacles, print 1 to 10.",
       "sectionId": "luau-basics",
-      "order": 13,
+      "order": 14,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -811,7 +855,7 @@
       "title": "Tables — boxes that hold many things",
       "description": "List values in one box, count them, and pull values out by number — your first data structure.",
       "sectionId": "luau-basics",
-      "order": 14,
+      "order": 15,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -848,7 +892,7 @@
       "title": "Timing — task.wait and friends",
       "description": "Pause a script, schedule work for later, and run two things at once — the clock behind every animation.",
       "sectionId": "luau-basics",
-      "order": 15,
+      "order": 16,
       "difficulty": "beginner",
       "estimatedMinutes": 4,
       "tags": [
@@ -886,7 +930,7 @@
       "title": "Comments — notes for your future self",
       "description": "Leave plain-English notes in your code with -- so you and anyone else can understand what a script does.",
       "sectionId": "luau-basics",
-      "order": 16,
+      "order": 17,
       "difficulty": "beginner",
       "estimatedMinutes": 3,
       "tags": [
@@ -920,7 +964,7 @@
       "title": "Events — reacting to the world",
       "description": "Instead of watching and waiting, let Roblox call your code when something happens — a touch, a click, a player joining.",
       "sectionId": "luau-basics",
-      "order": 17,
+      "order": 18,
       "difficulty": "beginner",
       "estimatedMinutes": 5,
       "tags": [
@@ -959,7 +1003,7 @@
       "title": "Bug hunt — the language core",
       "description": "Hunt down real bugs in variables, conditionals, loops, and functions — and type the one-line fixes.",
       "sectionId": "luau-basics",
-      "order": 18,
+      "order": 19,
       "difficulty": "intermediate",
       "estimatedMinutes": 7,
       "tags": [
@@ -1000,7 +1044,7 @@
       "title": "Drag and drop — arrange the code",
       "description": "Assemble working scripts from shuffled lines — functions, choices, loops, and events — without typing a thing.",
       "sectionId": "luau-basics",
-      "order": 19,
+      "order": 20,
       "difficulty": "intermediate",
       "estimatedMinutes": 6,
       "tags": [
@@ -7383,6 +7427,38 @@
       {
         "id": "tweening-the-ui",
         "text": "Tweening the UI",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
+        "level": 2
+      }
+    ],
+    "typed-luau": [
+      {
+        "id": "why-types-before-runtime",
+        "text": "Why types before runtime",
+        "level": 2
+      },
+      {
+        "id": "annotating-variables",
+        "text": "Annotating variables",
+        "level": 2
+      },
+      {
+        "id": "typing-functions-parameters-and-return",
+        "text": "Typing functions: parameters and return",
+        "level": 2
+      },
+      {
+        "id": "typeof-check-a-value-while-the-game-runs",
+        "text": "typeof: check a value while the game runs",
+        "level": 2
+      },
+      {
+        "id": "build-it-a-typed-safe-double-function",
+        "text": "Build it — a typed safe double function",
         "level": 2
       },
       {

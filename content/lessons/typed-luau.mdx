@@ -1,0 +1,220 @@
+---
+slug: typed-luau
+title: Typed Luau — catch errors before they run
+description: Use --!strict, type annotations, and typeof to tell Luau what values you expect, so mistakes show up before your game runs.
+sectionId: luau-basics
+order: 5
+difficulty: beginner
+estimatedMinutes: 6
+tags: [typed-luau, types, annotations, strict, typeof]
+objectives:
+  - Turn on strict type checking with --!strict
+  - Annotate variables, parameters, and return types
+  - Use typeof to check a value while the game runs
+  - Explain why types catch mistakes before the game runs
+prerequisites: [variables, types]
+keywords: [typed luau, strict, type annotation, type checking, typeof, types]
+---
+
+You already met the four basic types. Now you'll tell Luau which one you expect, so mistakes show up while you write code instead of when a player hits them.
+
+<Step>
+
+## Why types before runtime
+
+In the types lesson, `"1" + 1` failed when the line ran. If that line sits inside a coin reward, the bug waits until a player triggers it.
+
+Luau can check your types **before the game runs**. Add type annotations — short labels that say what type a value should hold — and Studio's script analyzer reads them while you edit. A mismatch is underlined in the editor and listed in Script Analysis, before you press Play.
+
+Put `--!strict` at the very top of the script to turn on Luau's strict type checking for the whole file:
+
+```luau
+--!strict
+local coins: number = 10
+coins = "lots"  -- Studio flags this line: a string is not a number
+```
+
+The line `coins = "lots"` never needs to run for you to see the problem. You see it while editing.
+
+<Note>
+Type annotations are for checking code. They do not add runtime checks and do not change what the script prints when it runs. Use `typeof` when you need to check a value while the game runs (step 4).
+</Note>
+
+<Mcq
+  question="What does putting --!strict at the top of a script do?"
+  options={[
+    "Adds a runtime check to every value in the script",
+    "Turns on Luau's strict type checking for that script, so Studio's analyzer flags type mistakes before the script runs",
+    "Stops the script from running if it has a warning",
+    "Converts every value to a number automatically",
+  ]}
+  answer={1}
+  explanation="--!strict enables strict type checking for the whole script. Studio's analyzer then flags mismatches while you edit, before the game runs."
+/>
+
+</Step>
+
+<Step>
+
+## Annotating variables
+
+Write a type after a variable's name, separated by a colon:
+
+```luau
+--!strict
+local coins: number = 10
+local playerName: string = "Sam"
+local hasKey: boolean = false
+```
+
+Read `local coins: number = 10` as: "make a box named `coins`, it must hold a `number`, and put 10 in it." The common basic types are `number`, `string`, `boolean`, `nil`, and `table`. `any` means "any type" and turns checking off for that value, so use it only when you really mean it.
+
+With `--!strict`, Luau can infer simple variables from their value, like `local speed = 16`. You write annotations where they help most: on variables that start as `nil` or `any`, and on function boundaries in the next step.
+
+<FillBlank
+  prompt="Complete the type annotation so coins must hold a number:  local coins ____ = 10"
+  answer={[": number", ":number"]}
+  explanation="A colon, then the type name: local coins: number = 10. Now assigning a string to coins is flagged before the script runs."
+/>
+
+</Step>
+
+<Step>
+
+## Typing functions: parameters and return
+
+Parameters go in the parentheses with a type after each name. The return type goes after the closing parenthesis, before the function body:
+
+```luau
+--!strict
+local function addCoins(total: number, amount: number): number
+    return total + amount
+end
+
+local newTotal = addCoins(10, 5) --> 15
+```
+
+Now Luau knows `addCoins` takes two numbers and gives back a number. If you call `addCoins("ten", 5)` or store the result in a string variable, Studio underlines the mistake before Play. If you forget `return` in a function that promises `: number`, the analyzer flags the missing result too.
+
+<Note>
+The browser runner on this site runs Luau without Studio's type checker, so annotations are not enforced there. The hidden checks in these activities test what your code does. Studio is where the annotations catch mistakes while you edit.
+</Note>
+
+<WriteCode
+  instruction="Write a function addCoins(total, amount) that takes two numbers and returns their sum. Annotate both parameters and the return type as number."
+  answer={[
+    [
+      "local function addCoins(total: number, amount: number): number",
+      "    return total + amount",
+      "end",
+    ],
+    [
+      "function addCoins(total: number, amount: number): number",
+      "    return total + amount",
+      "end",
+    ],
+  ]}
+  starterCode={`--!strict
+-- Write a typed addCoins function here.
+-- local function addCoins(total: number, amount: number): number
+`}
+  checks={`
+check(type(addCoins) == "function", "addCoins should be a function")
+check(addCoins(10, 5) == 15, "addCoins(10, 5) should return 15")
+check(addCoins(2, 8) == 10, "addCoins(2, 8) should return 10")
+check(addCoins(-3, 3) == 0, "addCoins(-3, 3) should return 0")
+check(addCoins(1.5, 2.5) == 4, "addCoins(1.5, 2.5) should return 4")
+`}
+  hint="Put : number after total and amount, put : number after the closing parenthesis, then return total + amount."
+  explanation="The analyzer now checks every call to addCoins: two numbers in, one number out."
+/>
+
+</Step>
+
+<Step>
+
+## typeof: check a value while the game runs
+
+Annotations check code you wrote. Some values come from outside your script: a client's RemoteEvent argument, a DataStore record, or text from a TextBox. Their types are unknown until the game runs, and annotations do not validate them.
+
+`typeof(value)` returns the name of a value's runtime type as a string:
+
+```luau
+print(typeof(42))       --> number
+print(typeof("42"))     --> string
+print(typeof(true))     --> boolean
+print(typeof({}))       --> table
+print(typeof(nil))      --> nil
+```
+
+Use it in an `if` guard before you trust a value:
+
+```luau
+local function awardCoins(rawAmount: any): number
+    if typeof(rawAmount) ~= "number" then
+        return 0
+    end
+    return rawAmount
+end
+
+print(awardCoins(25))      --> 25
+print(awardCoins("lots"))  --> 0
+```
+
+<Note>
+`typeof` also names Roblox types, like `typeof(workspace)` returning `Instance`. The older `type` function returns the underlying Luau runtime type instead, so `type(workspace)` returns `userdata`.
+</Note>
+
+<Mcq
+  question="A RemoteEvent handler receives amount from a client. Which line stops anything that is not a number before the handler adds it?"
+  options={[
+    'if typeof(amount) == "number" then return end',
+    'if typeof(amount) ~= "number" then return end',
+    "if amount ~= number then return end",
+    "if type(amount) == number then return end",
+  ]}
+  answer={1}
+  explanation='typeof(amount) returns a string, so compare it with the string "number". ~= means not equal: anything that is not a number returns early.'
+/>
+
+</Step>
+
+<Step>
+
+## Build it — a typed safe double function
+
+Finish `safeDouble` so it returns twice `value` when `value` is a number, and returns `0` for every other type. Keep the parameter type `any` (callers may pass anything) and the return type `number`.
+
+<RunCode
+  instruction="Complete safeDouble so a number is doubled and any other value returns 0. Use typeof to guard the math."
+  starterCode={`--!strict
+local function safeDouble(value: any): number
+    -- TODO: return 0 when value is not a number
+    return value * 2
+end
+`}
+  checks={`
+check(type(safeDouble) == "function", "safeDouble should be a function")
+check(safeDouble(21) == 42, "safeDouble(21) should return 42")
+check(safeDouble(0) == 0, "safeDouble(0) should return 0")
+check(safeDouble(-5) == -10, "safeDouble(-5) should return -10")
+check(safeDouble(1.5) == 3, "safeDouble(1.5) should return 3")
+check(safeDouble("21") == 0, "a string should return 0")
+check(safeDouble(true) == 0, "a boolean should return 0")
+check(safeDouble(nil) == 0, "nil should return 0")
+check(safeDouble({}) == 0, "a table should return 0")
+`}
+  hint="Add if typeof(value) ~= 'number' then return 0 end before the return line."
+  explanation="The guard rejects every non-number before the multiplication runs, and the return type promises the function always gives back a number."
+/>
+
+## Common mistakes
+
+- **Forgetting `--!strict`.** Without it, Luau uses a looser checking mode and lets more mismatches slide.
+- **Thinking annotations check runtime data.** A type like `amount: number` is a promise about your code. Run `typeof` before using a value that came from a client or a save file.
+- **Reaching for `any` everywhere.** `any` turns checking off. Use it at the edge where data enters, then check the value and return a real type.
+- **Writing a type in quotes.** Types are names, not strings: `coins: number`, not `coins: "number"`.
+
+Next: numbers and math.
+
+</Step>

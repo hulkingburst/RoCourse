@@ -84,6 +84,24 @@ print(type(nil))    --> nil`,
     links: [{ labelKey: "links.types", href: "/lessons/types" }],
   },
   {
+    id: "typed-luau",
+    category: "variables-types",
+    code: `--!strict
+local coins: number = 10
+
+local function addCoins(total: number, amount: number): number
+    return total + amount
+end
+
+local function safeDouble(value: any): number
+    if typeof(value) ~= "number" then
+        return 0
+    end
+    return value * 2
+end`,
+    links: [{ labelKey: "links.typed-luau", href: "/lessons/typed-luau" }],
+  },
+  {
     id: "multiple-assignment",
     category: "variables-types",
     code: `local x, y = 10, 20

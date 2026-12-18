@@ -740,6 +740,10 @@
         "title": "Check a value's type",
         "description": "type() returns the name of a value's type as a string."
       },
+      "typed-luau": {
+        "title": "Typed Luau",
+        "description": "--!strict, type annotations on variables and functions, and typeof for runtime checks."
+      },
       "multiple-assignment": {
         "title": "Multiple assignment",
         "description": "Assign several variables at once, and use it to swap values."
@@ -851,6 +855,7 @@
       "comments": "Comments",
       "variables": "Variables",
       "types": "Types",
+      "typed-luau": "Typed Luau",
       "strings": "Strings",
       "conditionals": "Conditionals",
       "loops": "Loops",
