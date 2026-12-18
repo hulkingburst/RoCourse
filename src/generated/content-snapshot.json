@@ -4190,11 +4190,59 @@
       ]
     },
     {
+      "slug": "rojo-git",
+      "title": "Rojo + Git — sync Studio with a repo",
+      "description": "Put your scripts in Git files, map them into Studio with Rojo, and ship changes through a clean commit and pull request loop.",
+      "sectionId": "leveling-up",
+      "order": 9,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "rojo",
+        "git",
+        "github",
+        "workflow",
+        "version-control"
+      ],
+      "objectives": [
+        "Explain why a Rojo project keeps scripts in files and treats Studio as a preview",
+        "Map folder paths into Studio services with default.project.json",
+        "Start rojo serve and connect the Studio plugin to sync changes live",
+        "Keep generated place files out of Git with .gitignore",
+        "Make a branch, commit, push, and pull request for one focused change"
+      ],
+      "prerequisites": [
+        "testing-fundamentals",
+        "modules"
+      ],
+      "keywords": [
+        "rojo",
+        "git",
+        "github",
+        "default.project.json",
+        "rojo serve",
+        ".gitignore",
+        "pull request",
+        "version control"
+      ],
+      "sectionTitle": "Leveling Up",
+      "sectionOrder": 7,
+      "activityCount": 6,
+      "activitySteps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
       "slug": "next-steps",
       "title": "Next steps — the map of what you've learned",
       "description": "Take stock of the full system you've built, then chart your course beyond this course.",
       "sectionId": "leveling-up",
-      "order": 9,
+      "order": 10,
       "difficulty": "intermediate",
       "estimatedMinutes": 4,
       "tags": [
@@ -6902,6 +6950,43 @@
       {
         "id": "the-full-secure-coin-flow",
         "text": "The full secure coin flow",
+        "level": 2
+      }
+    ],
+    "rojo-git": [
+      {
+        "id": "files-first-studio-second",
+        "text": "Files first, Studio second",
+        "level": 2
+      },
+      {
+        "id": "defaultprojectjson-the-map",
+        "text": "default.project.json — the map",
+        "level": 2
+      },
+      {
+        "id": "rojo-serve-connect-studio",
+        "text": "rojo serve — connect Studio",
+        "level": 2
+      },
+      {
+        "id": "keep-studio-and-the-repo-in-sync",
+        "text": "Keep Studio and the repo in sync",
+        "level": 2
+      },
+      {
+        "id": "gitignore-keep-generated-files-out",
+        "text": ".gitignore — keep generated files out",
+        "level": 2
+      },
+      {
+        "id": "the-clean-commit-and-pull-request-loop",
+        "text": "The clean commit and pull request loop",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],

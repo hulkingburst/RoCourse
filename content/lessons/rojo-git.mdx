@@ -1,0 +1,240 @@
+---
+slug: rojo-git
+title: Rojo + Git — sync Studio with a repo
+description: Put your scripts in Git files, map them into Studio with Rojo, and ship changes through a clean commit and pull request loop.
+sectionId: leveling-up
+order: 9
+difficulty: intermediate
+estimatedMinutes: 8
+tags: [rojo, git, github, workflow, version-control]
+objectives:
+  - Explain why a Rojo project keeps scripts in files and treats Studio as a preview
+  - Map folder paths into Studio services with default.project.json
+  - Start rojo serve and connect the Studio plugin to sync changes live
+  - Keep generated place files out of Git with .gitignore
+  - Make a branch, commit, push, and pull request for one focused change
+prerequisites: [testing-fundamentals, modules]
+keywords: [rojo, git, github, default.project.json, rojo serve, .gitignore, pull request, version control]
+---
+
+Up to now, your scripts have lived inside Roblox Studio. That works for learning, but real projects keep their code in files inside a Git repository: every change has a history, a teammate can review it, and a bad edit is one revert away. **Rojo** is the bridge. It reads your files and pushes them into Studio so you can test them there. This lesson builds the daily loop: edit files, let Rojo sync into Studio, test, then commit and open a pull request.
+
+<Step>
+
+## Files first, Studio second
+
+A Studio place is a great place to build and playtest, but it is a poor source of truth. If your only copy of a script sits inside a place file, you cannot see what changed last week, review a change before it ships, or merge two people's work without guessing.
+
+In a **Rojo workflow**, the files in your project folder are the source of truth. Git tracks those files. Rojo reads a project file and turns folders and `.luau` files into instances inside Studio's Explorer. Studio becomes the place where you press **Play** and see the result.
+
+The direction matters: **disk → Studio**. You edit a file in your code editor, save it, and Rojo updates the matching script in Studio. Git records the saved file on disk, not anything you type directly into Studio.
+
+<Mcq
+  question="In a Rojo + Git project, where is the source of truth for your scripts?"
+  options={[
+    "Inside the Studio place, saved to Roblox's cloud",
+    "In the repo's files on disk; Studio is where you test what Rojo syncs in",
+    "In the Rojo plugin's settings",
+    "In the built .rbxlx place file",
+  ]}
+  answer={1}
+  explanation="Git records the files in your repo. Rojo turns those files into scripts in Studio, so edit the files first and let Studio catch up."
+/>
+
+</Step>
+
+<Step>
+
+## default.project.json — the map
+
+Rojo needs to know which folder on disk becomes which container in Studio. That map lives in **`default.project.json`** at the root of the project. A small Coin Tycoon layout looks like this:
+
+```text
+coin-tycoon/
+  default.project.json
+  .gitignore
+  src/
+    server/
+      SaveLoop.server.luau
+    client/
+      CoinUI.client.luau
+    shared/
+      GameConfig.luau
+```
+
+```json
+{
+  "name": "CoinTycoon",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$path": "src/server"
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "src/client"
+      }
+    },
+    "ReplicatedStorage": {
+      "$path": "src/shared"
+    }
+  }
+}
+```
+
+Read it as a sentence from the top:
+
+- **`name`** is the project's name, used when Rojo builds a place or model.
+- **`tree`** mirrors the Roblox DataModel. Each key inside it is an instance, and nested keys are children.
+- **`$path`** points at a file or folder on disk, relative to the project file.
+- **`$className`** says what kind of instance to create when the key alone is not enough. Known services such as `ServerScriptService` and `ReplicatedStorage` can leave it out; `StarterPlayerScripts` is set explicitly here.
+
+File names also choose the script class: `SaveLoop.server.luau` becomes a `Script`, `CoinUI.client.luau` becomes a `LocalScript`, and a plain `GameConfig.luau` becomes a `ModuleScript`. A wrong suffix is why a script sometimes shows up as the wrong type in Studio.
+
+<FillBlank
+  prompt='To load ServerScriptService from src/server, the project file sets "$path" to "____".'
+  answer="src/server"
+  explanation="Paths in default.project.json are relative to the folder holding the project file, so src/server points Rojo at that folder."
+/>
+
+</Step>
+
+<Step>
+
+## rojo serve — connect Studio
+
+Install the Rojo command-line program and the Rojo plugin for Studio (keep their major versions matched). Then open a terminal in the folder that contains `default.project.json` and start the live sync server:
+
+```bash
+rojo serve
+```
+
+Rojo prints where it is listening — `localhost` on port **34872** by default. Visit that address in a browser if you want to see the session page.
+
+Now switch to Roblox Studio with the place you want to work in. Open the **Rojo** plugin panel and press **Connect**. The mapped folders and scripts appear in the Explorer. Save a file in your editor and watch the matching script change in Studio right away. Keep the terminal running while you work; closing it stops live sync.
+
+<Note>
+`rojo init my-game` can create a starter folder, project file, and sample files. When you only need a place file — for example to upload or share — `rojo build -o build.rbxlx` builds one from the same project file.
+</Note>
+
+<WriteCode
+  instruction="You are in the project folder that contains default.project.json. Write the command that starts Rojo's live sync server."
+  answer={[
+    ["rojo serve"],
+    ["rojo serve default.project.json"],
+  ]}
+  starterCode={`coin-tycoon/
+  default.project.json
+  src/`}
+  placeholder="rojo …"
+  explanation="rojo serve starts the local sync server on port 34872 by default. Then open the Rojo plugin in Studio and press Connect. Keep the terminal running while you work."
+/>
+
+</Step>
+
+<Step>
+
+## Keep Studio and the repo in sync
+
+The safe habit is simple: **edit files on disk, save, test in Studio, commit the saved file.** Rojo pushes the saved file into Studio, and Git records that same file.
+
+It is tempting to double-click a synced script in Studio's Explorer and edit it there. Don't build that habit. Git never sees edits made only inside Studio, and the next Rojo sync or reconnect can overwrite them. Studio's place can also hold models, terrain, and UI built by hand; keep those changes deliberately, and move code changes back to files before you commit.
+
+If a script in Studio stops matching your editor, check three things first: the file is saved, `rojo serve` is still running, and the plugin still says connected. Then save the file again or reconnect the plugin.
+
+<Mcq
+  question="While Rojo is connected, you need to change how many coins one click pays. Where do you make the edit so Git records it?"
+  options={[
+    "Double-click the script in Studio's Explorer, edit it, and press Play",
+    "Edit the file in your code editor, save it, and let Rojo sync it into Studio",
+    "Rename default.project.json to a place file",
+    "Add the script to .gitignore so Studio saves it",
+  ]}
+  answer={1}
+  explanation="Rojo pushes saved disk files into Studio, and Git records those same files. An edit made only in Studio never reaches the repo and can be overwritten by the next sync."
+/>
+
+</Step>
+
+<Step>
+
+## .gitignore — keep generated files out
+
+Some files should never be committed. Built place files (`*.rbxl`, `*.rbxlx`) are generated from your source, can be large or binary, and create noisy diffs and merge conflicts. Local tools and OS files are noise too. Git ignores them when you list patterns in **`.gitignore`** at the repo root:
+
+```text
+# Built place files — rebuild with rojo build
+*.rbxl
+*.rbxlx
+sourcemap.json
+
+# Local tools and OS files
+node_modules/
+.DS_Store
+*.log
+```
+
+What you **do** commit is the recipe: `default.project.json`, the `src/` folder, `.gitignore`, and your README. Never commit account cookies or secrets such as `.ROBLOSECURITY`. If a file was already committed before you added its ignore rule, Git keeps tracking it until you untrack it with `git rm --cached <file>`.
+
+<FillBlank
+  prompt="Commit default.project.json and the ____ folder, but list built place files such as *.rbxlx in ____ so Git ignores them."
+  answer="src / .gitignore"
+  explanation="The project file and src/ hold the source you can rebuild from. Built place files are generated output, so .gitignore keeps them out of commits."
+/>
+
+</Step>
+
+<Step>
+
+## The clean commit and pull request loop
+
+A clean loop protects `main` and makes every change easy to review. Start a branch for one focused change, keep the edit small, test it in Studio, and commit only the source files that belong to it:
+
+```bash
+git switch -c fix-coin-save
+# edit files and test in Studio
+git status
+git add src/server/SaveLoop.server.luau
+git commit -m "Save coins when a player leaves"
+git push -u origin fix-coin-save
+# open a pull request on GitHub, review the diff, then merge
+```
+
+A good commit message completes the sentence "This change will…". Use `git status` and `git diff` before staging so you know exactly what will land. Push the branch, open a pull request, read the diff yourself or with a reviewer, and merge when the checks pass. After merging, switch back to `main` and `git pull` before starting the next branch. One change per branch and pull request keeps history readable and makes rollbacks safe.
+
+<ArrangeCode
+  lines={[
+    "git switch -c fix-coin-save",
+    "# make the fix and test it in Studio",
+    "git add src/server/SaveLoop.server.luau",
+    'git commit -m "Save coins when a player leaves"',
+    "git push -u origin fix-coin-save",
+    "# open a pull request on GitHub",
+  ]}
+  distractors={[
+    "git push --force origin main",
+    'git commit -m "fixed stuff"',
+    "git add *.rbxlx",
+  ]}
+  instruction="Assemble the clean loop for a small save fix: branch, change and test, stage the source file, commit with a clear message, push the branch, then open a pull request. Leave out the unsafe and confusing lines."
+  explanation="One branch per change keeps main stable. git add stages just the source file, the commit message says what changed, and pushing the branch lets you open a pull request before merging. Force-pushing main, vague messages, and committing built place files skip the safety the loop is for."
+/>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Running `rojo serve` in the wrong folder.** Start in the directory with `default.project.json` (or pass the project file path), or Rojo has no map to serve.
+- **Editing synced scripts only in Studio.** Git never sees those edits and the next sync can overwrite them. Edit the file on disk.
+- **Forgetting to save.** Rojo watches saved files. An unsaved editor buffer does not sync.
+- **Committing generated files.** Built `.rbxlx` places, `sourcemap.json`, and `node_modules/` belong in `.gitignore`, not in history.
+- **Pushing straight to `main`.** Branch for each change, open a pull request, and review the diff before merging.
+- **Mismatched versions.** If the Studio plugin cannot connect, confirm its major version matches the Rojo CLI (both Rojo 7, for example).
+
+Next: the map of everything you've learned — one full-system picture before the final project.
+
+</Step>
