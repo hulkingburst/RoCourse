@@ -10,6 +10,9 @@ function lesson(
 ): LessonRecord {
   return {
     completedAt,
+    reviewStage: 0,
+    reviewDueAt: null,
+    lastReviewedAt: null,
     lastVisitedAt: "2026-12-11T00:00:00.000Z",
     quizCorrect: 0,
     quizAttempted: 0,

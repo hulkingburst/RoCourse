@@ -5,6 +5,9 @@ import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 function lesson(overrides: Record<string, unknown> = {}): LessonRecord {
   return {
     completedAt: null,
+    reviewStage: 0,
+    reviewDueAt: null,
+    lastReviewedAt: null,
     lastVisitedAt: "2026-12-11T00:00:00.000Z",
     quizCorrect: 0,
     quizAttempted: 0,
@@ -76,5 +79,80 @@ describe("sanitizeSnapshot skipped lessons", () => {
     expect(clean.lessons.scripts.skipped).toBe(true);
     expect(clean.lessons.loops.skipped).toBe(false);
     expect(clean.lessons.old.skipped).toBe(false);
+  });
+});
+
+describe("sanitizeSnapshot spaced review schedule", () => {
+  it("keeps valid review progress and initializes old completed records", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        scripts: lesson({
+          completedAt: "2026-12-01T12:00:00.000Z",
+          reviewStage: 2,
+          reviewDueAt: "2027-01-08T12:00:00.000Z",
+          lastReviewedAt: "2026-12-09T12:00:00.000Z",
+        }),
+        loops: lesson({ completedAt: "2026-12-01T12:00:00.000Z" }),
+      },
+    });
+
+    expect(clean.lessons.scripts).toMatchObject({
+      reviewStage: 2,
+      reviewDueAt: "2027-01-08T12:00:00.000Z",
+      lastReviewedAt: "2026-12-09T12:00:00.000Z",
+    });
+    expect(clean.lessons.loops).toMatchObject({
+      reviewStage: 0,
+      reviewDueAt: "2026-12-02T12:00:00.000Z",
+      lastReviewedAt: null,
+    });
+  });
+
+  it("derives a missing due date from the last review for an advanced stage", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        tables: lesson({
+          completedAt: "2026-12-01T12:00:00.000Z",
+          reviewStage: 1,
+          reviewDueAt: "not a date",
+          lastReviewedAt: "2026-12-02T12:00:00.000Z",
+        }),
+      },
+    });
+
+    expect(clean.lessons.tables).toMatchObject({
+      reviewStage: 1,
+      reviewDueAt: "2026-12-09T12:00:00.000Z",
+      lastReviewedAt: "2026-12-02T12:00:00.000Z",
+    });
+  });
+
+  it("clears junk review state and clamps out-of-range stages", () => {
+    const clean = sanitizeSnapshot({
+      lessons: {
+        scripts: lesson({
+          reviewStage: 2,
+          reviewDueAt: "2026-12-09T12:00:00.000Z",
+          lastReviewedAt: "2026-12-02T12:00:00.000Z",
+        }),
+        loops: lesson({
+          completedAt: "2026-12-01T12:00:00.000Z",
+          reviewStage: 99,
+          reviewDueAt: "junk",
+          lastReviewedAt: 42,
+        }),
+      },
+    });
+
+    expect(clean.lessons.scripts).toMatchObject({
+      reviewStage: 0,
+      reviewDueAt: null,
+      lastReviewedAt: null,
+    });
+    expect(clean.lessons.loops).toMatchObject({
+      reviewStage: 3,
+      reviewDueAt: null,
+      lastReviewedAt: null,
+    });
   });
 });

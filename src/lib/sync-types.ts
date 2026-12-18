@@ -5,6 +5,7 @@ import type { FinishedPath, LessonRecord } from "@/lib/progress-store";
  * Shape is shared between the client sync engine and the server API.
  */
 export interface ProgressSnapshot {
+  /** Lesson records, including each lesson's spaced-review schedule. */
   lessons: Record<string, LessonRecord>;
   bookmarks: string[];
   recentlyViewed: string[];

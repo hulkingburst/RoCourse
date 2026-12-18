@@ -60,3 +60,54 @@ describe("saveCloudState reset handling", () => {
     expect(prismaMock.sectionCompletion.deleteMany).not.toHaveBeenCalled();
   });
 });
+
+describe("saveCloudState spaced review state", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("stores the review schedule in the sanitized progress blob", async () => {
+    const progress = sanitizeSnapshot({
+      lessons: {
+        scripts: {
+          completedAt: "2026-12-01T12:00:00.000Z",
+          reviewStage: 2,
+          reviewDueAt: "2027-01-08T12:00:00.000Z",
+          lastReviewedAt: "2026-12-09T12:00:00.000Z",
+          lastVisitedAt: "2026-12-01T12:00:00.000Z",
+          quizCorrect: 0,
+          quizAttempted: 0,
+          challengesSolved: 0,
+          challengesAttempted: 0,
+          activitiesSolved: 0,
+          activitiesAttempted: 0,
+          firstTrySolvedSteps: [],
+          skippedSteps: [],
+          skipped: false,
+        },
+      },
+    });
+
+    await saveCloudState(userId, {
+      progress,
+      lastUpdated: progress.lastUpdated,
+      completions: [],
+    });
+
+    expect(prismaMock.progressProfile.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({
+          data: expect.objectContaining({
+            lessons: expect.objectContaining({
+              scripts: expect.objectContaining({
+                reviewStage: 2,
+                reviewDueAt: "2027-01-08T12:00:00.000Z",
+                lastReviewedAt: "2026-12-09T12:00:00.000Z",
+              }),
+            }),
+          }),
+        }),
+      })
+    );
+  });
+});

@@ -227,6 +227,9 @@ describe("shop-checkpoint progress export", () => {
   it("keeps a completed checkpoint record through export and import", () => {
     const record = {
       completedAt: "2026-12-16T00:21:31.241Z",
+      reviewStage: 0,
+      reviewDueAt: "2026-12-17T00:21:31.241Z",
+      lastReviewedAt: null,
       lastVisitedAt: "2026-12-16T00:19:04.670Z",
       quizCorrect: 0,
       quizAttempted: 0,

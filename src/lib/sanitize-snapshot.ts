@@ -1,4 +1,5 @@
 import type { FinishedPath, LessonRecord } from "@/lib/progress-store";
+import { normalizeReviewSchedule } from "@/lib/spaced-review";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { MAX_LIFETIME_XP, sanitizeWeeklyXp } from "@/lib/xp";
 
@@ -90,8 +91,16 @@ function sanitizeLessonRecord(record: unknown): LessonRecord {
       ? value
       : null;
 
+  const completedAt = dateOrNull(raw.completedAt);
+  const review = normalizeReviewSchedule(completedAt, {
+    reviewStage: raw.reviewStage,
+    reviewDueAt: raw.reviewDueAt,
+    lastReviewedAt: raw.lastReviewedAt,
+  });
+
   return {
-    completedAt: dateOrNull(raw.completedAt),
+    completedAt,
+    ...review,
     lastVisitedAt:
       typeof raw.lastVisitedAt === "string"
         ? raw.lastVisitedAt

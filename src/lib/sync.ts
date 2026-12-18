@@ -1,8 +1,12 @@
 "use client";
 
 import { getCompletions } from "@/lib/completions";
-import { useProgressStore } from "@/lib/progress-store";
+import { useProgressStore, type LessonRecord } from "@/lib/progress-store";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
+import {
+  normalizeReviewSchedule,
+  type ReviewScheduleFields,
+} from "@/lib/spaced-review";
 import { CONFLICT_TOLERANCE_MS } from "@/lib/sync-types";
 import type {
   CloudState,
@@ -176,7 +180,6 @@ export function mergeSnapshots(
   local: ProgressSnapshot
 ): ProgressSnapshot {
   return {
-    lessons: { ...local.lessons, ...cloud.lessons },
     bookmarks: unionStrings(cloud.bookmarks, local.bookmarks),
     recentlyViewed: unionStrings(cloud.recentlyViewed, local.recentlyViewed).slice(0, 10),
     lastLesson: cloud.lastLesson ?? local.lastLesson,
@@ -202,8 +205,57 @@ export function mergeSnapshots(
     // Review ledgers union across devices: a step stays queued for review
     // until it has been solved again on every device that still had it.
     missedSteps: unionMissedSteps(cloud.missedSteps, local.missedSteps),
+    // Merging lessons keeps the newer record's counters, while the spaced
+    // review schedule keeps the furthest finished stage from either device.
+    lessons: mergeLessons(local.lessons, cloud.lessons),
     lastUpdated: cloud.lastUpdated,
   };
+}
+
+function mergeLessons(
+  local: Record<string, LessonRecord>,
+  cloud: Record<string, LessonRecord>
+): Record<string, LessonRecord> {
+  const out: Record<string, LessonRecord> = { ...local, ...cloud };
+  for (const slug of Object.keys(out)) {
+    const localRecord = local[slug];
+    const cloudRecord = cloud[slug];
+    if (!localRecord || !cloudRecord) continue;
+    out[slug] = mergeReviewSchedule(cloudRecord, localRecord);
+  }
+  return out;
+}
+
+/** The newer lesson record wins, except a more advanced review schedule. */
+function mergeReviewSchedule(
+  base: LessonRecord,
+  other: LessonRecord
+): LessonRecord {
+  if (!base.completedAt || !other.completedAt) return base;
+  const baseSchedule = normalizeReviewSchedule(base.completedAt, base);
+  const otherSchedule = normalizeReviewSchedule(other.completedAt, other);
+  const chosen =
+    otherSchedule.reviewStage > baseSchedule.reviewStage
+      ? otherSchedule
+      : otherSchedule.reviewStage < baseSchedule.reviewStage
+        ? baseSchedule
+        : baseSchedule.reviewStage === 0
+          ? baseSchedule
+          : scheduleRank(otherSchedule) > scheduleRank(baseSchedule)
+            ? otherSchedule
+            : baseSchedule;
+  return { ...base, ...chosen };
+}
+
+function scheduleRank(schedule: ReviewScheduleFields): number {
+  const reviewed = schedule.lastReviewedAt
+    ? Date.parse(schedule.lastReviewedAt)
+    : 0;
+  const due = schedule.reviewDueAt ? Date.parse(schedule.reviewDueAt) : 0;
+  return Math.max(
+    Number.isFinite(reviewed) ? reviewed : 0,
+    Number.isFinite(due) ? due : 0
+  );
 }
 
 function maxWeeklyXp(

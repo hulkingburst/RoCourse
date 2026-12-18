@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isLessonComplete, isLessonLocked, useProgressStore } from "@/lib/progress-store";
 import { dayKey } from "@/lib/streak";
 import { weekKey, XP_ACTIVITY_FIRST_TRY, XP_LESSON, XP_QUIZ_CORRECT } from "@/lib/xp";
@@ -131,6 +131,98 @@ describe("review ledger", () => {
 
     store().updateMissedStep("scripts", 2, true);
     expect(store().missedSteps.scripts).toBeUndefined();
+  });
+});
+
+describe("spaced review schedule", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("schedules the first review one day after completion", () => {
+    store().markLessonComplete("scripts");
+
+    expect(store().lessons.scripts.reviewStage).toBe(0);
+    expect(store().lessons.scripts.reviewDueAt).toBe(
+      "2026-12-02T12:00:00.000Z"
+    );
+    expect(store().lessons.scripts.lastReviewedAt).toBeNull();
+  });
+
+  it("advances through 1, 7 and 30 day reviews without changing XP or streak", () => {
+    store().markLessonComplete("scripts");
+    const xp = store().xp;
+    const streak = store().streak;
+    const completedAt = store().lessons.scripts.completedAt;
+
+    vi.setSystemTime(new Date("2026-12-02T12:00:00.000Z"));
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(1);
+    expect(store().lessons.scripts.reviewDueAt).toBe(
+      "2026-12-09T12:00:00.000Z"
+    );
+    expect(store().lessons.scripts.lastReviewedAt).toBe(
+      "2026-12-02T12:00:00.000Z"
+    );
+    expect(store().xp).toBe(xp);
+    expect(store().streak).toBe(streak);
+    expect(store().lessons.scripts.completedAt).toBe(completedAt);
+
+    vi.setSystemTime(new Date("2026-12-09T12:00:00.000Z"));
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(2);
+    expect(store().lessons.scripts.reviewDueAt).toBe(
+      "2027-01-08T12:00:00.000Z"
+    );
+
+    vi.setSystemTime(new Date("2027-01-08T12:00:00.000Z"));
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(3);
+    expect(store().lessons.scripts.reviewDueAt).toBeNull();
+
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(3);
+    expect(store().lessons.scripts.lastReviewedAt).toBe(
+      "2027-01-08T12:00:00.000Z"
+    );
+  });
+
+  it("does not schedule or advance reviews for incomplete or skipped lessons", () => {
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts).toBeUndefined();
+
+    store().skipLesson("scripts");
+    store().markLessonReviewed("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(0);
+    expect(store().lessons.scripts.reviewDueAt).toBeNull();
+
+    store().skipStep("loops", 0);
+    store().markLessonReviewed("loops");
+    expect(store().lessons.loops.reviewDueAt).toBeNull();
+  });
+
+  it("clears a review schedule when completion is toggled off and restarts it on", () => {
+    store().markLessonComplete("scripts");
+    vi.setSystemTime(new Date("2026-12-02T12:00:00.000Z"));
+    store().markLessonReviewed("scripts");
+
+    store().toggleLessonComplete("scripts");
+    expect(store().lessons.scripts.completedAt).toBeNull();
+    expect(store().lessons.scripts.reviewStage).toBe(0);
+    expect(store().lessons.scripts.reviewDueAt).toBeNull();
+    expect(store().lessons.scripts.lastReviewedAt).toBeNull();
+
+    vi.setSystemTime(new Date("2026-12-10T12:00:00.000Z"));
+    store().toggleLessonComplete("scripts");
+    expect(store().lessons.scripts.reviewStage).toBe(0);
+    expect(store().lessons.scripts.reviewDueAt).toBe(
+      "2026-12-11T12:00:00.000Z"
+    );
   });
 });
 

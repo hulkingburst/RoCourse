@@ -365,6 +365,9 @@ describe("collection-service progress export", () => {
   it("keeps a completed collection-service record through export and import", () => {
     const record = {
       completedAt: "2026-12-17T00:00:00.000Z",
+      reviewStage: 0,
+      reviewDueAt: "2026-12-18T00:00:00.000Z",
+      lastReviewedAt: null,
       lastVisitedAt: "2026-12-17T00:00:00.000Z",
       quizCorrect: 1,
       quizAttempted: 1,

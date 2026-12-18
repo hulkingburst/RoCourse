@@ -3,6 +3,12 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dayKey, recordActivity } from "@/lib/streak";
+import {
+  advanceReviewSchedule,
+  clearedReviewSchedule,
+  initialReviewSchedule,
+  normalizeReviewSchedule,
+} from "@/lib/spaced-review";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import {
   MAX_WEEKLY_XP_ENTRIES,
@@ -26,6 +32,12 @@ import {
  */
 export interface LessonRecord {
   completedAt: string | null;
+  /** Number of finished spaced reviews: 0..3. */
+  reviewStage: number;
+  /** ISO timestamp of the next spaced review, or null when none is due. */
+  reviewDueAt: string | null;
+  /** ISO timestamp of the last finished spaced review, or null. */
+  lastReviewedAt: string | null;
   lastVisitedAt: string;
   quizCorrect: number;
   quizAttempted: number;
@@ -107,6 +119,8 @@ interface ProgressState {
   /** Records a finished drill with its correct-answer count. */
   recordDrillCompleted: (correct: number) => void;
   markLessonComplete: (slug: string) => void;
+  /** Marks the next spaced review of a completed lesson as done. */
+  markLessonReviewed: (slug: string) => void;
   toggleLessonComplete: (slug: string) => void;
   recordView: (slug: string) => void;
   toggleBookmark: (slug: string) => void;
@@ -139,6 +153,9 @@ function ensureRecord(lessons: ProgressState["lessons"], slug: string): LessonRe
   return (
     lessons[slug] ?? {
       completedAt: null,
+      reviewStage: 0,
+      reviewDueAt: null,
+      lastReviewedAt: null,
       lastVisitedAt: new Date().toISOString(),
       quizCorrect: 0,
       quizAttempted: 0,
@@ -239,18 +256,39 @@ export const useProgressStore = create<ProgressState>()(
           // the learner returns and solves every step they skipped.
           if ((existing.skippedSteps ?? []).length > 0) return state;
           const completing = existing.completedAt == null;
+          const now = nowIso();
+          const completedAt = existing.completedAt ?? now;
+          const review = completing
+            ? initialReviewSchedule(completedAt)
+            : normalizeReviewSchedule(completedAt, existing);
           return {
             lessons: {
               ...state.lessons,
               [slug]: {
                 ...existing,
-                completedAt: existing.completedAt ?? new Date().toISOString(),
+                completedAt,
+                ...review,
                 // Answering every step clears an earlier lesson skip.
                 skipped: false,
               },
             },
             ...(completing ? recordActivity(state) : {}),
             ...(completing ? xpPatch(state, XP_LESSON) : {}),
+            lastUpdated: now,
+          };
+        }),
+
+      markLessonReviewed: (slug) =>
+        set((state) => {
+          const existing = state.lessons[slug];
+          if (!existing) return state;
+          const review = advanceReviewSchedule(existing, new Date());
+          if (!review) return state;
+          return {
+            lessons: {
+              ...state.lessons,
+              [slug]: { ...existing, ...review },
+            },
             lastUpdated: nowIso(),
           };
         }),
@@ -259,14 +297,16 @@ export const useProgressStore = create<ProgressState>()(
         set((state) => {
           const existing = ensureRecord(state.lessons, slug);
           const completing = existing.completedAt == null;
+          const completedAt = completing ? nowIso() : null;
           return {
             lessons: {
               ...state.lessons,
               [slug]: {
                 ...existing,
-                completedAt: existing.completedAt
-                  ? null
-                  : new Date().toISOString(),
+                completedAt,
+                ...(completedAt
+                  ? initialReviewSchedule(completedAt)
+                  : clearedReviewSchedule()),
               },
             },
             ...(completing ? recordActivity(state) : {}),

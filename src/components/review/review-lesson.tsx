@@ -79,7 +79,7 @@ export function ReviewLesson({
         </Link>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("missedSubtitle")}</p>
         </div>
         {hydrated && missed.length > 0 && (
           <p className="text-sm font-medium">{t("count", { count: missed.length })}</p>
