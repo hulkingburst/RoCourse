@@ -852,11 +852,15 @@
       // proving persistence and giving the sign-in that syncs this progress.
       const profileDoc = await loadDoc("/profile", { settle: 150 });
       // A signed-out /profile shows the sign-in prompt, while the course
-      // sidebar still reflects the local progress (Overall progress 115/115).
+      // sidebar still reflects the local progress (Overall progress N/N, where
+      // N is read from the course list so a new lesson needs no code change).
+      const total = q.lessons.length;
+      const overallRe = new RegExp(`Overall progress\\s+${total}\\/${total}`);
+      const lessonsRe = new RegExp(`${total} of ${total} lessons|Certificate progress 100%`);
       const guestOk = await waitFor(
         () =>
-          /Overall progress\s+115\/115/.test(profileDoc.d.body.innerText || "") ||
-          /115 of 115 lessons|Certificate progress 100%/.test(profileDoc.d.body.innerText || ""),
+          overallRe.test(profileDoc.d.body.innerText || "") ||
+          lessonsRe.test(profileDoc.d.body.innerText || ""),
         10000,
         120
       );
@@ -864,7 +868,7 @@
         ok: !!guestOk,
         text: (profileDoc.d.body.innerText || "").slice(0, 500),
       };
-      if (!guestOk) throw new Error("reloaded guest profile does not show 115/115 progress");
+      if (!guestOk) throw new Error(`reloaded guest profile does not show ${total}/${total} progress`);
 
       out.signIn = await signIn(profileDoc.d);
 
@@ -872,7 +876,7 @@
       // account-backed pages.
       out.profile = await openAndWait(
         "/profile",
-        (d) => /115 of 115 lessons|Certificate progress 100%/.test(d.body.innerText || ""),
+        (d) => lessonsRe.test(d.body.innerText || ""),
         25000,
         4000
       );

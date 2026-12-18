@@ -261,6 +261,15 @@ local function dmg(blocking, attack, headshot)
 end`,
   },
 
+  "typed-luau": {
+    runCode: `local function safeDouble(value: any): number
+    if typeof(value) ~= "number" then
+        return 0
+    end
+    return value * 2
+end`,
+  },
+
   "testing-fundamentals": {
     runCode: `local MAX_COINS = 100
 

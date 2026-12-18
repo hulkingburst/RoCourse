@@ -99,6 +99,7 @@ const CASES = [
   ["functions", "RunCode", "Define a function named cheer", "runCode"],
   ["funnel-analysis", "RunCode", "Write report(stages, counts)", "runCode"],
   ["refactoring", "RunCode", "The damage math from the sword fight", "runCode"],
+  ["typed-luau", "RunCode", "Complete safeDouble so a number is doubled", "runCode"],
   ["testing-fundamentals", "RunCode", "Working in the editor, first write at least three", "runCode"],
 ];
 

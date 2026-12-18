@@ -99,9 +99,12 @@ Run all commands from the repo root (`C:\dev\rocourse`).
    })()
    ```
 
-   `init()` clears local/session storage, reads all 115 lessons in course order
+   `init()` clears local/session storage, reads all 116 lessons in course order
    from `/lessons`, and checks that the second lesson is locked on a fresh
    profile. It returns the lesson count, first/last lesson, and `precheck`.
+   Current course totals (content snapshot, Update 12 Typed Luau): **116
+   lessons, 654 minutes, 11 sections** (Luau Basics has 21 lessons). A full
+   pass expects **11 SectionCompletion rows**, one per section.
 
 3. Start the background pass (the evaluate bridge has a 10s limit, so do not
    await the whole pass in one evaluate):
@@ -135,7 +138,7 @@ Run all commands from the repo root (`C:\dev\rocourse`).
    `finishError` is set).    `finish()` reloads `/profile` from localStorage to
    prove persistence, signs in `qa-nightly@local.test` (local DB only, created
    through the app sign-up path by `fresh-account.mjs`), waits for the login sync push,
-   and checks `/profile` (115 of 115 lessons), `/certificate` (QA Nightly
+   and checks `/profile` (116 of 116 lessons), `/certificate` (QA Nightly
    certificate), and `/leaderboard` (QA Nightly row) plus the leaderboard API.
    The local account credential is local-only: `qa-nightly@local.test` /
    `QaNightly-2026!`.
@@ -221,6 +224,32 @@ Run all commands from the repo root (`C:\dev\rocourse`).
   ECONNREFUSED/ENOTFOUND entries.
 - QA driver fix: `init()` no longer overwrites `__qa.report` with `null`, so
   `__qa.report()` works after `init()`.
+
+## Update 12 Typed Luau check (2026-12-18, commit 40d3bf9)
+
+- Course totals from `src/generated/content-snapshot.json`: **116 lessons**,
+  **654 minutes**, **11 sections** (Luau Basics: 21 lessons, +1 for
+  `typed-luau` at order 5 after `types`). Full pass still expects **11
+  SectionCompletion rows** (section count unchanged).
+- QA solutions: added `typed-luau` `safeDouble` RunCode reference answer to
+  `scripts/qa/solutions.js` and `verify-solutions.mjs`; the browser driver
+  reads `typed-luau` from `/lessons` in course order and uses the lesson's own
+  `addCoins` WriteCode answer (hidden checks 5/5) and the new `safeDouble`
+  RunCode solution (9/9).
+- Browser driver no longer hardcodes 115: `finish()` builds the profile check
+  from the lesson total read from `/lessons` (116/116).
+- Preflight: **12/12** QA solutions pass their hidden checks (including
+  `typed-luau (runCode) 9/9`); **16/16** checked WriteCode activities pass
+  (including `typed-luau.mdx 5/5`).
+- Full local pass after `node scripts/qa/nightly.mjs`: **116/116 lessons, 0
+  failures, 0 workarounds** in ~316 s (~5.3 min) plus ~6 s end checks; 684
+  steps, 425 activities (Mcq 162, FillBlank 95, FixBug 29, WriteCode 92,
+  PredictOutput 5, ArrangeCode 29, RunCode 10, Checkpoint 2, ChooseBuild 1).
+  `typed-luau` passed with all 5 activities (Mcq, FillBlank, WriteCode, Mcq,
+  RunCode), 5 first-try steps and 5 activities solved. End pages: guest and
+  signed-in profile 116/116 (Luau Basics 21/21), certificate QA Nightly,
+  leaderboard and API QA Nightly row. Local Postgres: 1 ProgressProfile, 1
+  CourseCompletion, **11 SectionCompletion**, 1 WeeklyXp. Dev log clean.
 
 ## Fresh-account reset test (2026-12-18)
 
