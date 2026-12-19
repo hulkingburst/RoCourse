@@ -1,5 +1,5 @@
 import { extractBadgeStats } from "@/lib/badges";
-import { countLessons } from "@/lib/lessons";
+import { countLessons, getAllLessonMetas } from "@/lib/lessons";
 import { prisma } from "@/lib/prisma";
 import { unlockedTitleIds, type TitleContext } from "@/lib/titles";
 
@@ -19,7 +19,8 @@ export async function computeTitleContext(userId: string): Promise<TitleContext>
     prisma.questionAnswer.count({ where: { authorId: userId } }),
   ]);
 
-  const stats = extractBadgeStats(profile?.data, countLessons());
+  const knownSlugs = new Set(getAllLessonMetas().map((meta) => meta.slug));
+  const stats = extractBadgeStats(profile?.data, countLessons(), knownSlugs);
   return {
     lessonsCompleted: stats.lessonsCompleted,
     challengesSolved: stats.challengesSolved,

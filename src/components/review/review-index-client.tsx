@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { ArrowRight, CheckCircle2, ListChecks } from "lucide-react";
 import { useProgressStore } from "@/lib/progress-store";
 import { SpacedReviewDashboard } from "@/components/review/spaced-review-dashboard";
+import { knownMissedEntries } from "@/lib/review-entries";
 
 /**
  * Review dashboard. Completed lessons appear in the spaced-review schedule
@@ -27,20 +28,10 @@ export function ReviewIndexClient({
     () => false
   );
 
-  const entries = React.useMemo(() => {
-    return Object.entries(missedSteps)
-      .filter(([, steps]) => steps.length > 0)
-      .map(([slug, steps]) => ({
-        slug,
-        title: lessonTitles[slug] ?? slug,
-        count: steps.length,
-      }))
-      .sort((a, b) => {
-        const aCount = lessonTitles[a.slug] ? 0 : 1;
-        const bCount = lessonTitles[b.slug] ? 0 : 1;
-        return aCount - bCount || b.count - a.count;
-      });
-  }, [missedSteps, lessonTitles]);
+  const entries = React.useMemo(
+    () => knownMissedEntries(missedSteps, lessonTitles),
+    [missedSteps, lessonTitles]
+  );
 
   const total = entries.reduce((sum, entry) => sum + entry.count, 0);
 

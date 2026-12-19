@@ -150,5 +150,5 @@ The NPC walks the route, pauses, and repeats. For a chase, replace the target wi
 - **Forgetting to yield.** `ComputeAsync` doesn't block — if you read waypoints immediately, they're empty. Call `:ComputeAsync()` first, then read the result.
 - **Not checking path.Status.** If no path exists (NPC is trapped), `GetWaypoints()` returns a single point. Check `Status == Enum.PathStatus.Success`.
 
-Next: sticky notes for your objects — attributes.
+Next: building the world itself from scripts — instances.
 </Step>

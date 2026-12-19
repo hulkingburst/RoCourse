@@ -4,7 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { ensureHandle } from "@/lib/users";
 import { ensureShowcaseLabels } from "@/lib/showcase";
 import { isRateLimited, pruneRateLimits, recordRateLimit } from "@/lib/rate-limit";
-import { MAX_GAME_DESCRIPTION, MAX_GAME_NAME, MAX_GAME_URL } from "@/lib/showcase-shared";
+import {
+  MAX_GAME_DESCRIPTION,
+  MAX_GAME_NAME,
+  MAX_GAME_URL,
+  stripShowcaseDescriptionMarkers,
+} from "@/lib/showcase-shared";
 import { moderatePublicText } from "@/lib/moderation";
 import { isSameOriginRequest } from "@/lib/same-origin";
 
@@ -53,7 +58,9 @@ export async function POST(request: Request) {
 
   const fields = body as { name?: unknown; description?: unknown; url?: unknown };
   const name = cleanLine(fields.name);
-  const description = clean(fields.description);
+  const description = stripShowcaseDescriptionMarkers(
+    clean(fields.description)
+  );
   const url = clean(fields.url);
 
   if (name.length === 0 || name.length > MAX_GAME_NAME) {

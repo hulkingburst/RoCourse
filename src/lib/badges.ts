@@ -46,8 +46,15 @@ export interface BadgeDefinition {
 }
 
 /** Builds badge stats from either the zustand progress store state or the
- * cloud-synced JSON blob (ProgressProfile.data) — both share the same shape. */
-export function extractBadgeStats(data: unknown, totalLessons: number): BadgeStats {
+ * cloud-synced JSON blob (ProgressProfile.data) — both share the same shape.
+ * `knownSlugs` is the course's lesson slug list (from getAllLessonMetas() on
+ * the server or the course structure passed to the client), so entries for
+ * slugs that are not in the course are ignored. */
+export function extractBadgeStats(
+  data: unknown,
+  totalLessons: number,
+  knownSlugs: ReadonlySet<string>
+): BadgeStats {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return emptyBadgeStats(totalLessons);
   }
@@ -60,7 +67,8 @@ export function extractBadgeStats(data: unknown, totalLessons: number): BadgeSta
   let lessonsCompleted = 0;
   let medals = 0;
   let challengesSolved = 0;
-  for (const record of Object.values(lessons)) {
+  for (const [slug, record] of Object.entries(lessons)) {
+    if (!knownSlugs.has(slug)) continue;
     if (!record || typeof record !== "object") continue;
     if (record.completedAt != null) lessonsCompleted += 1;
     medals += Array.isArray(record.firstTrySolvedSteps)

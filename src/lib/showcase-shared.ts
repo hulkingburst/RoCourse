@@ -17,3 +17,9 @@ export interface ShowcaseGame {
 export const MAX_GAME_NAME = 100;
 export const MAX_GAME_DESCRIPTION = 2000;
 export const MAX_GAME_URL = 2048;
+
+/** Removes marker-closing text and line breaks from a description so it cannot
+ * close a showcase marker or add marker lines in the issue body. */
+export function stripShowcaseDescriptionMarkers(value: string): string {
+  return value.replace(/-->/g, "").replace(/[\r\n]+/g, " ");
+}

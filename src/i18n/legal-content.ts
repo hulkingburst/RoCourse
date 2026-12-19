@@ -31,7 +31,7 @@ export interface LegalDoc {
   blocks: LegalBlock[];
 }
 
-const EMAIL = "rocoursesbusiness@gmail.com";
+const EMAIL = "rocoursebusiness@gmail.com";
 const EMAIL_LINK = `[${EMAIL}](mailto:${EMAIL})`;
 const DMCA_LINK = `[${EMAIL}](mailto:${EMAIL}?subject=DMCA%20notice)`;
 

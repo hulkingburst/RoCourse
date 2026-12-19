@@ -261,6 +261,7 @@ export function ProfileClient({
           : t("certificateInProgress");
   const streakActive = isStreakActive(lastStreakDate);
 
+  const knownLessonSlugs = new Set(lessonMap.map((lesson) => lesson.slug));
   const badgeStats = extractBadgeStats(
     {
       lessons,
@@ -271,7 +272,8 @@ export function ProfileClient({
       quickQuizzesCompleted,
       finishedPath,
     },
-    totalLessons
+    totalLessons,
+    knownLessonSlugs
   );
   // Weekly-first placement is global leaderboard data served from the cloud
   // sync, not the local progress store — merge it in from the fetch above.

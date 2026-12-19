@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { countLessons, getAllLessonMetas, getCourseStructure } from "@/lib/lessons";
+import { countLessons, getAllLessonMetas } from "@/lib/lessons";
 import { getCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
-import { collectCompletedSections } from "@/lib/section-completion";
+import { getCompletedSectionCertificates } from "@/lib/certificates";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { extractBadgeStats, type BadgeStats } from "@/lib/badges";
 import { getWeeklyFirstCount } from "@/lib/weekly-first";
@@ -217,18 +217,10 @@ export async function getPublicProfile(
     user.progress?.data as Partial<ProgressSnapshot> | null | undefined
   );
 
-  // A section shows only while every one of its lessons is complete. The same
-  // real course list is used here as on the certificate pages, so a stored row
-  // cannot show a section the learner has not finished. Course order keeps the
-  // list stable.
-  const sections = getCourseStructure().map((section) => ({
-    id: section.id,
-    title: section.title,
-    slugs: section.lessons.map((lesson) => lesson.slug),
-  }));
-  const sectionCertificates = collectCompletedSections(
-    sections,
-    progress.lessons
+  // Durable section certificates: stored SectionCompletion rows plus anything
+  // the saved progress derives, the same source as the certificate pages.
+  const sectionCertificates = (
+    await getCompletedSectionCertificates(user.id, progress)
   ).map((certificate) => ({
     ...certificate,
     completedAt: new Date(certificate.completedAt),
@@ -253,7 +245,12 @@ export async function getPublicProfile(
     a.completedAt < b.completedAt ? -1 : a.completedAt > b.completedAt ? 1 : 0
   );
 
-  const badgeStats = extractBadgeStats(user.progress?.data, totalLessons);
+  const knownSlugs = new Set(getAllLessonMetas().map((meta) => meta.slug));
+  const badgeStats = extractBadgeStats(
+    user.progress?.data,
+    totalLessons,
+    knownSlugs
+  );
   // Weekly-first placement is global leaderboard data, not in the progress
   // blob — fetch it directly so the public profile shows the real count.
   badgeStats.weeklyFirsts = await getWeeklyFirstCount(user.id);

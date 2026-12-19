@@ -11,6 +11,7 @@ import {
   MAX_RESOURCE_NAME,
   MAX_URL,
   RESOURCE_KINDS,
+  stripResourceDescriptionMarkers,
   type ResourceKind,
 } from "@/lib/resources-shared";
 import { moderatePublicText } from "@/lib/moderation";
@@ -70,7 +71,9 @@ export async function POST(request: Request) {
 
   const name = cleanLine(fields.name);
   const kind = clean(fields.kind) as ResourceKind;
-  const description = clean(fields.description);
+  const description = stripResourceDescriptionMarkers(
+    clean(fields.description)
+  );
   const author = cleanLine(fields.author);
   const fileUrl = clean(fields.fileUrl);
   const url = clean(fields.url);

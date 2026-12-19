@@ -1,5 +1,6 @@
 import {
   MAX_GAME_DESCRIPTION,
+  stripShowcaseDescriptionMarkers,
   type ShowcaseGame,
 } from "@/lib/showcase-shared";
 import { moderateName } from "@/lib/profanity";
@@ -87,7 +88,10 @@ function parseGame(issue: {
 }): ShowcaseGame | null {
   const body = issue.body ?? "";
 
-  const description = between(body, DESC_START_RE, DESC_END_RE);
+  const rawDescription = between(body, DESC_START_RE, DESC_END_RE);
+  const description = rawDescription
+    ? stripShowcaseDescriptionMarkers(rawDescription).trim()
+    : null;
   if (!description || description.length > MAX_GAME_DESCRIPTION) return null;
 
   const nameMatch = body.match(NAME_RE);

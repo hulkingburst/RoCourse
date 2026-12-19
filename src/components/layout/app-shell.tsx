@@ -81,8 +81,18 @@ export function AppShell({
 
   const hideFloatingControls = dockOccupied || (isMobile && footerVisible);
 
+  const lessonSlugs = React.useMemo(
+    () =>
+      new Set(
+        sections.flatMap((section) =>
+          section.lessons.map((lesson) => lesson.slug)
+        )
+      ),
+    [sections]
+  );
+
   useGuestXpReporter();
-  useNotifications(totalLessons);
+  useNotifications(totalLessons, lessonSlugs);
 
   return (
     <div className="min-h-screen">

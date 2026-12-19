@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getCourseStructure } from "@/lib/lessons";
-import { getCompletions } from "@/lib/completions";
+import { boundCompletedAt, getVerifiedCompletions } from "@/lib/completions";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import { moderateName } from "@/lib/profanity";
 import type { ProgressSnapshot } from "@/lib/sync-types";
@@ -136,7 +136,7 @@ export async function getShareableCertificate(
     if (!completion) return null;
     // The date is the lesson record that earned the certificate, not the
     // stored row (which can be stale or clamped). The row is the fallback.
-    const derived = getCompletions(progress).find(
+    const derived = getVerifiedCompletions(progress).find(
       (entry) => entry.courseId === scope.courseId
     );
     return {
@@ -186,6 +186,6 @@ export async function getShareableCertificate(
     name: moderateName(user.name),
     scope,
     title: section.title,
-    completedAt,
+    completedAt: boundCompletedAt(completedAt),
   };
 }

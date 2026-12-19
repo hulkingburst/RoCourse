@@ -24,7 +24,10 @@ import type { NotificationState } from "@/lib/notification-types";
  *    idempotently pushes any local-only notifications up as a backup so
  *    nothing is lost across devices.
  */
-export function useNotifications(totalLessons: number): void {
+export function useNotifications(
+  totalLessons: number,
+  knownSlugs: ReadonlySet<string>
+): void {
   const hydrated = useNotificationsStore((s) => s.hydrated);
   // Badge stats derive from the progress store, so we must wait for IT to
   // hydrate too — otherwise the first effect run sees an empty snapshot and the
@@ -64,7 +67,8 @@ export function useNotifications(totalLessons: number): void {
         quickQuizzesCompleted,
         finishedPath,
       },
-      totalLessons
+      totalLessons,
+      knownSlugs
     );
     stats.feedbackResolved = feedbackResolved;
     return stats;
@@ -77,6 +81,7 @@ export function useNotifications(totalLessons: number): void {
     quickQuizzesCompleted,
     finishedPath,
     totalLessons,
+    knownSlugs,
     feedbackResolved,
   ]);
 
