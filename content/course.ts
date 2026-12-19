@@ -72,7 +72,7 @@ export const courseSections: CourseSectionConfig[] = [
     id: "final-project",
     title: "Final Project",
     description:
-      "Assemble every system into one complete, publishable clicker game — then run the playtest that proves it works.",
+      "Build one complete game across four 40-minute sessions — with an 8-item rubric, two build checkpoints, and a playtest matrix that proves it works.",
     order: 8,
   },
   {

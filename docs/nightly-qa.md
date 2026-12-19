@@ -102,8 +102,8 @@ Run all commands from the repo root (`C:\dev\rocourse`).
    `init()` clears local/session storage, reads all 117 lessons in course order
    from `/lessons`, and checks that the second lesson is locked on a fresh
    profile. It returns the lesson count, first/last lesson, and `precheck`.
-   Current course totals (content snapshot, Update 13 Rojo + Git): **117
-   lessons, 662 minutes, 11 sections** (Luau Basics has 21 lessons; Leveling Up
+   Current course totals (content snapshot, Update 14 Final Project Overhaul):
+   **117 lessons, 810 minutes, 11 sections** (Luau Basics has 21 lessons; Leveling Up
    has 11). A full pass expects **11 SectionCompletion rows**, one per section.
 
 3. Start the background pass (the evaluate bridge has a 10s limit, so do not

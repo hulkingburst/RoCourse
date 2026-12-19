@@ -1,22 +1,50 @@
 ---
 slug: final-project
-title: The final project — one complete game
-description: Build one complete game — a clicker or a pet-collecting game — with a shop, persistent saves, and polish. Every system in this course in one place.
+title: The final project — four sessions, one complete game
+description: Build one complete game — a clicker or a pet-collecting game — across four 40-minute sessions, with an 8-item rubric, two ungraded build checkpoints, and a playtest matrix you fill in.
 sectionId: final-project
 order: 1
 difficulty: advanced
-estimatedMinutes: 12
-tags: [project, capstone, game]
+estimatedMinutes: 160
+tags: [project, capstone, game, rubric, playtest]
 objectives:
   - Choose which game to build as your capstone
+  - Plan the build across four 40-minute sessions
   - Assemble every system from the course into one complete game
   - Organize the code with ModuleScripts
+  - Check your build against the 8-item rubric
   - "Playtest the full loop: earn, spend, save, reload, recover"
 prerequisites: [datastore-testing, upgrades, clicker, debugging]
-keywords: [project, capstone, full game, assemble]
+keywords: [project, capstone, full game, assemble, rubric, playtest, four sessions]
 ---
 
-This is it: the whole course in one build. You're going to assemble a complete game using *every* system you've built. First, pick which one you want to build. If you can finish this, you can build anything in Roblox.
+This is it: the whole course in one build. You're going to assemble a complete game using *every* system you've built — a server that owns the money, remotes that carry the messages, a module that does the math, a data store that remembers, and a client that only reports and shows. First, pick which game you want to build. If you can finish this, you can build anything in Roblox.
+
+The project runs as **four sessions of about 40 minutes each** — 160 minutes in total. Each session builds on the one before it. Between Session 1 and Session 2, and again between Session 3 and Session 4, you stop at an **ungraded build checkpoint**. A checkpoint is not a test with a score. It is a short list you run in Studio to confirm your game still works before you add the next piece.
+
+## How the four sessions work
+
+| Session | Focus | Rubric items | Time |
+| --- | --- | --- | --- |
+| Session 1 | Foundation: folders, `GameConfig`, `GameMath` | 1–2 | 40 minutes |
+| Session 2 | Server and saves: `SaveSystem`, `Economy` | 3–4 | 40 minutes |
+| Session 3 | Client and feel: `ClientUI`, polish | 5–6 | 40 minutes |
+| Session 4 | Playtest and ship: the playtest matrix, the full loop | 7–8 | 40 minutes |
+
+Each session has two graded steps. The eight graded steps in this lesson check the eight rubric items, one item per step. Finish a session with a working game before you move to the next one — a working half is easier to debug than a broken whole.
+
+## The 8-item rubric
+
+Your finished game is graded on these eight items. Every item is checkable in Studio.
+
+1. **Project layout** — `ReplicatedStorage` has `Shared` (`GameConfig`, `GameMath`) and `RemoteEvents`; `ServerScriptService` has `SaveSystem` and `Economy`; `StarterPlayerScripts` has `ClientUI`.
+2. **Math module** — `GameMath` returns the right reward and the right next price, and no other script repeats a formula.
+3. **Save system** — A new player starts at 0 coins and level 1; leaving and rejoining restores both values from one saved table.
+4. **Server economy** — Every purchase is checked on the server; an unknown id or a wallet that is too small changes nothing.
+5. **Client UI** — Labels show the server's totals, buttons fire the remotes, and the client never changes coins or level by itself.
+6. **Polish** — One tween responds to every click or pickup on the client, and the game still plays normally after it.
+7. **Playtest matrix** — Every row has a device or setup and a written result; every failure is fixed and retested.
+8. **Full loop** — Earn, spend, verify, save, reload: after the reload, `Coins` and `Level` match the values from before leaving.
 
 <Step>
 
@@ -39,9 +67,13 @@ Pick the game you want to build — you can switch later from the sidebar, and t
 
 <Step>
 
-## Step 0 — folder layout and GameConfig
+## Session 1 — Foundation: layout and GameConfig (40 minutes)
 
-Every game starts as a folder tree. In ReplicatedStorage, create the folder structure for the game you chose:
+**Session 1 of 4 · about 40 minutes · Rubric items 1 and 2.**
+
+In this session you build the skeleton: the folders, the numbers, and the math module. Nothing is playable yet — that is expected. A clean foundation is what makes the later sessions short.
+
+In ReplicatedStorage, create the folder structure for the game you chose:
 
 <Variant name="tycoon">
 
@@ -55,7 +87,7 @@ ReplicatedStorage
     BuyUpgrade
 ```
 
-ServerScriptService gets one script: `Economy` (clicks + purchases). StarterPlayer > StarterPlayerScripts gets one LocalScript: `ClientUI`.
+ServerScriptService gets two scripts: `SaveSystem` (loads and saves player stats) and `Economy` (clicks and purchases). StarterPlayer > StarterPlayerScripts gets one LocalScript: `ClientUI`.
 
 </Variant>
 
@@ -71,7 +103,9 @@ ReplicatedStorage
     UpdateCoins
 ```
 
-ServerScriptService gets one script: `Economy` (pickups + purchases). StarterPlayer > StarterPlayerScripts gets one LocalScript: `ClientUI`. In Workspace, create a folder called `Pickups` and drop a few anchored coin Parts into it — those are the coins your character will walk into.
+ServerScriptService gets two scripts: `SaveSystem` (loads and saves player stats) and `Economy` (pickups and purchases). StarterPlayer > StarterPlayerScripts gets one LocalScript: `ClientUI`.
+
+In Workspace, create a folder called `Pickups` and add about 30 anchored coin Parts to it — those are the coins your character will walk into. Make one Part, then press Ctrl+D (Cmd+D on a Mac) to copy it as many times as you need.
 
 </Variant>
 
@@ -84,8 +118,7 @@ local config = {
     upgradeBaseCost = 25,
 
     -- The Collector
-    coinsPerPickup = 1,
-    petBonusPerLevel = 1,
+    coinsPerPickup = 5,
     petBaseCost = 30,
 
     -- shared
@@ -98,18 +131,18 @@ return config
 
 <Variant name="tycoon">
 
-In Coin Tycoon, `Level` is your click multiplier. Change one number here and the whole economy reprices.
+In Coin Tycoon, `Level` is your click multiplier. At level 1 a click pays 1 coin; at level 2 it pays 2. Change one number here and the whole economy reprices.
 
 </Variant>
 
 <Variant name="collector">
 
-In The Collector, `Level` is how many pets you own. Change one number here and the whole economy reprices.
+In The Collector, `Level` is how many pets you own. Each pet adds 5 coins to a pickup, so one pet pays 5 coins and two pets pay 10. Change one number here and the whole economy reprices.
 
 </Variant>
 
 <FillBlank
-  prompt="The RemoteEvents live in a folder named ____ so server and client both reach them."
+  prompt="Shared and RemoteEvents both sit inside a service named ____ so the server and the client can reach them."
   answer="ReplicatedStorage"
   explanation="ReplicatedStorage is visible to both server and client — the home for shared objects."
 />
@@ -118,44 +151,68 @@ In The Collector, `Level` is how many pets you own. Change one number here and t
 
 <Step>
 
-## Step 1 — the math module
+## GameMath — one module for the money
 
-Both games run on the same module — it just serves two economies. All the money math in one testable place:
+**Session 1, part 2 · Rubric item 2.**
+
+Both games run on the same module — it just serves two economies. All the money math lives in one testable place, and it reads its numbers from `GameConfig`:
 
 ```luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+
 local GameMath = {}
 
--- Coin Tycoon: what one click is worth
+-- Coin Tycoon: base coins per click, times the click multiplier
 function GameMath.rewardForClick(multiplier)
-    return 1 * multiplier
+    return GameConfig.coinsPerClick * multiplier
 end
 
--- The Collector: what one pickup is worth
+-- The Collector: base coins per pickup, times the number of pets
 function GameMath.coinsPerPickup(petLevel)
-    return 1 + petLevel
+    return GameConfig.coinsPerPickup * petLevel
 end
 
--- shared: how prices climb
+-- shared: the next upgrade costs the base price times the current level
 function GameMath.upgradeCost(baseCost, currentLevel)
-    return baseCost * (currentLevel + 1)
+    return baseCost * currentLevel
 end
 
 return GameMath
 ```
 
-Every script that needs a price or a reward calls these functions — no duplicated formulas. If the economy feels wrong, you change *one* file.
+Every script that needs a price or a reward calls these functions — no duplicated formulas. If the economy feels wrong, you change *one* file: `GameConfig`.
+
+<Variant name="tycoon">
+
+Check the numbers in your head: at level 1, a click pays 1 coin. The first upgrade costs 25 coins, so the next upgrade costs 50. After the first upgrade, a click pays 2 coins.
+
+</Variant>
+
+<Variant name="collector">
+
+Check the numbers in your head: at level 1 (one pet), a pickup pays 5 coins. The first slime costs 30 coins, so the next one costs 60. At level 2 (two pets), a pickup pays 10 coins.
+
+</Variant>
 
 <WriteCode
   instruction="Finish the GameMath module so require hands back the table of functions."
   answer={["return GameMath"]}
-  starterCode="local GameMath = {}
+  starterCode={`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+
+local GameMath = {}
 
 function GameMath.rewardForClick(multiplier)
-    return 1 * multiplier
+    return GameConfig.coinsPerClick * multiplier
+end
+
+function GameMath.upgradeCost(baseCost, currentLevel)
+    return baseCost * currentLevel
 end
 
 -- your line here
-"
+`}
   explanation="A module ends with its return — that's what every require-er receives."
 />
 
@@ -163,9 +220,57 @@ end
 
 <Step>
 
-## Step 2 — SaveSystem
+## Build checkpoint 1 — Foundation check
 
-The persistence layer, using your datastores knowledge. It saves *two* values as one table — and it's identical for both games, because both games track `Coins` and `Level`:
+**Ungraded checkpoint · between Session 1 and Session 2.**
+
+This checkpoint is not graded. Its job is to catch a small problem before it becomes a big one. Check each line in Studio:
+
+- `ReplicatedStorage` has a `Shared` folder and a `RemoteEvents` folder.
+- `Shared` holds ModuleScripts named `GameConfig` and `GameMath`.
+- `RemoteEvents` holds the two RemoteEvents your game needs.
+- `ServerScriptService` holds scripts named `SaveSystem` and `Economy`. They can be empty for now.
+- `StarterPlayer` > `StarterPlayerScripts` holds a LocalScript named `ClientUI`.
+- Start a Play test. The Output window shows no red errors from `GameConfig` or `GameMath`.
+
+<Variant name="tycoon">
+
+Open the Command Bar and run these lines. Each one prints the number shown:
+
+```luau
+print(require(game.ReplicatedStorage.Shared.GameMath).rewardForClick(1)) -- 1
+print(require(game.ReplicatedStorage.Shared.GameMath).upgradeCost(25, 1)) -- 25
+print(require(game.ReplicatedStorage.Shared.GameMath).upgradeCost(25, 2)) -- 50
+```
+
+</Variant>
+
+<Variant name="collector">
+
+Open the Command Bar and run these lines. Each one prints the number shown:
+
+```luau
+print(require(game.ReplicatedStorage.Shared.GameMath).coinsPerPickup(1)) -- 5
+print(require(game.ReplicatedStorage.Shared.GameMath).coinsPerPickup(2)) -- 10
+print(require(game.ReplicatedStorage.Shared.GameMath).upgradeCost(30, 1)) -- 30
+print(require(game.ReplicatedStorage.Shared.GameMath).upgradeCost(30, 2)) -- 60
+```
+
+</Variant>
+
+If every line is true, you are on track — go to Session 2. If one is false, fix it now. A missing module or a wrong number breaks every later session.
+
+</Step>
+
+<Step>
+
+## Session 2 — Server and saves: SaveSystem (40 minutes)
+
+**Session 2 of 4 · about 40 minutes · Rubric items 3 and 4.**
+
+Session 1 built the parts that do not run yet. Now the server starts working. `SaveSystem` is a Script in `ServerScriptService`. It creates each player's `leaderstats`, loads their saved values on join, and writes them back on leave.
+
+The persistence layer uses your datastores knowledge. It saves *two* values as one table — and it's identical for both games, because both games track `Coins` and `Level`:
 
 ```luau
 local Players = game:GetService("Players")
@@ -224,7 +329,9 @@ Load on join, save on leave, default for new players — the datastores lesson, 
 
 <Step>
 
-## Step 3 — Economy
+## Economy — verify, decide, apply, report
+
+**Session 2, part 2 · Rubric item 4.**
 
 Clicks or pickups and purchases, all through the server. Each handler is tiny: **verify, decide, apply, report.** All the noise lives in the modules.
 
@@ -362,15 +469,18 @@ No remote needed for picking up a coin — the server owns physics too, so `Touc
 
 <Step>
 
-## Step 4 — ClientUI
+## Session 3 — Client and feel: ClientUI (40 minutes)
 
-The whole client: build the UI, send actions, receive updates.
+**Session 3 of 4 · about 40 minutes · Rubric items 5 and 6.**
+
+`ClientUI` is the LocalScript in `StarterPlayer > StarterPlayerScripts`. It builds the UI, sends actions, receives updates — and never decides a price or adds a coin. It shows what the server sends.
 
 <Variant name="tycoon">
 
 ```luau
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local player = Players.LocalPlayer
 
 local clickEvent = ReplicatedStorage.RemoteEvents.ClickCoin
@@ -398,7 +508,7 @@ local buyButton = Instance.new("TextButton")
 buyButton.Size = UDim2.new(0, 240, 0, 60)
 buyButton.Position = UDim2.new(0.5, 0, 0.7, 0)
 buyButton.AnchorPoint = Vector2.new(0.5, 0.5)
-buyButton.Text = "Buy upgrade (25 coins)"
+buyButton.Text = "Buy upgrade (" .. GameConfig.upgradeBaseCost .. " coins)"
 buyButton.Parent = screenGui
 
 coinButton.Activated:Connect(function()
@@ -411,13 +521,19 @@ end)
 
 local function updateUI(coins, multiplier)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy upgrade (" .. 25 * (multiplier + 1) .. " coins)"
+    buyButton.Text = "Buy upgrade (" .. GameConfig.upgradeBaseCost * multiplier .. " coins)"
 end
 
 clickEvent.OnClientEvent:Connect(updateUI)
+
+-- Show the saved totals on join. leaderstats is replicated from the server.
+local leaderstats = player:WaitForChild("leaderstats")
+local coinsValue = leaderstats:WaitForChild(GameConfig.coinsKey)
+local levelValue = leaderstats:WaitForChild(GameConfig.levelKey)
+updateUI(coinsValue.Value, levelValue.Value)
 ```
 
-The button label even prices the next upgrade — but notice it's only *display*. The real price check lives on the server.
+The button label prices the next upgrade from `GameConfig` — but notice it's only *display*. The real price check lives on the server.
 
 </Variant>
 
@@ -426,6 +542,7 @@ The button label even prices the next upgrade — but notice it's only *display*
 ```luau
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local player = Players.LocalPlayer
 
 local buyEvent = ReplicatedStorage.RemoteEvents.BuyPet
@@ -445,7 +562,7 @@ local buyButton = Instance.new("TextButton")
 buyButton.Size = UDim2.new(0, 240, 0, 60)
 buyButton.Position = UDim2.new(0.5, 0, 0.7, 0)
 buyButton.AnchorPoint = Vector2.new(0.5, 0.5)
-buyButton.Text = "Buy a slime (30 coins)"
+buyButton.Text = "Buy a slime (" .. GameConfig.petBaseCost .. " coins)"
 buyButton.Parent = screenGui
 
 buyButton.Activated:Connect(function()
@@ -454,10 +571,16 @@ end)
 
 local function updateUI(coins, pets)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy a slime (" .. 30 * (pets + 1) .. " coins)"
+    buyButton.Text = "Buy a slime (" .. GameConfig.petBaseCost * pets .. " coins)"
 end
 
 updateEvent.OnClientEvent:Connect(updateUI)
+
+-- Show the saved totals on join. leaderstats is replicated from the server.
+local leaderstats = player:WaitForChild("leaderstats")
+local coinsValue = leaderstats:WaitForChild(GameConfig.coinsKey)
+local levelValue = leaderstats:WaitForChild(GameConfig.levelKey)
+updateUI(coinsValue.Value, levelValue.Value)
 ```
 
 The coin grabs themselves happen with your feet — the UI just reports the server's totals.
@@ -494,13 +617,15 @@ end)"
 
 <Step>
 
-## Step 5 — polish
+## Polish — a tween that answers back
+
+**Session 3, part 2 · Rubric item 6.**
 
 A game you just assembled still feels flat. Add feel with a tween — something that responds the instant the player does something.
 
 <Variant name="tycoon">
 
-A button that pops on every click is the difference between "a screen" and "a game":
+A button that pops on every click is the difference between "a screen" and "a game". Replace the `coinButton.Activated` callback you wrote earlier with this one, so the click still fires the remote exactly once:
 
 ```luau
 coinButton.Activated:Connect(function()
@@ -522,7 +647,7 @@ end)
 
 <Variant name="collector">
 
-A coin counter that pops every time a coin lands is the difference between "a HUD" and "a game":
+A coin counter that pops every time a coin lands is the difference between "a HUD" and "a game". Replace your `updateUI` function and its `OnClientEvent` connection with this version:
 
 ```luau
 local TweenService = game:GetService("TweenService")
@@ -540,7 +665,7 @@ end
 
 local function updateUI(coins, pets)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy a slime (" .. 30 * (pets + 1) .. " coins)"
+    buyButton.Text = "Buy a slime (" .. GameConfig.petBaseCost * pets .. " coins)"
     popLabel()
 end
 
@@ -565,9 +690,81 @@ updateEvent.OnClientEvent:Connect(updateUI)
 
 <Step>
 
-## Playtest and ship
+## Build checkpoint 2 — Playable build check
 
-Run this as your final test — the exact loop every game must pass: **earn, spend, verify, save, reload.**
+**Ungraded checkpoint · between Session 3 and Session 4.**
+
+This checkpoint is not graded. Before Session 4 tests your game across setups, prove the whole build in Studio. Start a Play test and check each line:
+
+- The Output window shows no red errors.
+- The buy button shows the starting price.
+
+<Variant name="tycoon">
+
+- **Earn:** click the button until you have 30 coins. Each click adds 1 coin and the label updates at once. The multiplier starts at x1.
+- **Spend:** click Buy upgrade. The price is 25 coins, so coins drop to 5 and the multiplier becomes x2. The button now shows the next price, 50 coins.
+- **Verify:** the next click adds 2 coins, so coins read 7.
+- **Save and reload:** stop the Play test and start it again. The screen shows `Coins: 7`, the button shows `Buy upgrade (50 coins)`, and the Player list shows `Level` 2.
+
+</Variant>
+
+<Variant name="collector">
+
+- **Earn:** walk into coin pickups until you have 40 coins. Each pickup adds 5 coins and the label updates at once. The level starts at 1 pet.
+- **Spend:** click Buy a slime. The price is 30 coins, so coins drop to 10 and the level becomes 2. The button now shows the next price, 60 coins.
+- **Verify:** the next pickup adds 10 coins, so coins read 20.
+- **Save and reload:** stop the Play test and start it again. The screen shows `Coins: 20`, the button shows `Buy a slime (60 coins)`, and the Player list shows `Level` 2.
+
+</Variant>
+
+If every line is true, go to Session 4. If one is false, fix it before you start the playtest matrix — the matrix runs the same loop across different setups.
+
+</Step>
+
+<Step>
+
+## Session 4 — Playtest and ship: the playtest matrix (40 minutes)
+
+**Session 4 of 4 · about 40 minutes · Rubric items 7 and 8.**
+
+A playtest is a test with a written record. Copy this matrix into your notes or write it on paper, then fill in the **Your result** column as you run each row. Write `pass`, or write what went wrong. Do not write `pass` from memory — run the row first.
+
+### Playtest matrix
+
+| What to test | Device or setup | Working looks like | Your result |
+| --- | --- | --- | --- |
+| Earn | Studio, one player, Play test | Each click or pickup adds the right coins and the on-screen label updates at once | |
+| Spend | Studio, one player, Play test | The first upgrade or pet takes its exact price, raises the level by 1, and updates the next price on the button | |
+| Verify | Studio, one player, Play test | The next click or pickup pays the new amount | |
+| Fresh save | Studio, a place with no saved data for the player | A new player starts at 0 coins and level 1, and leaderstats appears with no Output errors | |
+| Save and reload | Studio, one player, Stop then Play again | The screen and the Player list show the same coins and level as before stopping | |
+| Two players | Studio, Test tab, Local Server with 2 players | Each player has their own coins and level; one player's purchase changes only their own numbers | |
+| Published save | Published game with API access on; leave, then join again (or join on a phone with the same account) | The saved coins and level from the first join load on the next join | |
+| Small screen | Studio, Test tab, device emulator set to a phone (or a real phone in the published game) | The click and buy buttons stay on screen, are easy to read, and respond to input | |
+
+Run the rows in order. When a row fails, fix the game, run that row again, and write the new result. A row is done only when it passes.
+
+<Mcq
+  question="Which row catches a save that works in Studio but never reaches the live game?"
+  options={[
+    "Earn — Studio, one player",
+    "Spend — Studio, one player",
+    "Published save — leave, then join again",
+    "Two players — Studio local server",
+  ]}
+  answer={2}
+  explanation="Only the published-game row leaves Studio and tests the real DataStore on Roblox's servers."
+/>
+
+</Step>
+
+<Step>
+
+## Run the full loop and ship
+
+**Session 4, part 2 · Rubric item 8.**
+
+Run this as your final test — the exact loop every game must pass: **earn, spend, verify, save, reload.** Record the result for each action in your playtest matrix.
 
 <Variant name="tycoon">
 
@@ -575,7 +772,7 @@ Run this as your final test — the exact loop every game must pass: **earn, spe
 2. **Spend:** buy the first upgrade. Coins drop by 25, multiplier becomes x2.
 3. **Verify:** clicks now pay 2.
 4. **Save:** stop the game.
-5. **Reload:** play again. Coins *and* multiplier are back.
+5. **Reload:** play again. Coins *and* multiplier are back on the screen and in the Player list.
 
 </Variant>
 
@@ -583,26 +780,26 @@ Run this as your final test — the exact loop every game must pass: **earn, spe
 
 1. **Earn:** walk into coins until you have 40. Level starts at 1 pet.
 2. **Spend:** buy a slime for 30. Level becomes 2.
-3. **Verify:** each pickup now pays 2.
+3. **Verify:** each pickup now pays 10.
 4. **Save:** stop the game.
-5. **Reload:** play again. Coins *and* pets are back.
+5. **Reload:** play again. Coins *and* pets are back on the screen and in the Player list.
 
 </Variant>
 
 **The course is complete when step 5 shows your exact coins and level.**
 
-- **Stretch goals** — in Coin Tycoon, an auto-income loop using `GameMath.rewardForClick`; in The Collector, different pets with different costs; in both, a "power" boost, a coin tween that flies to the corner, a third NumberValue for the leaderboard. Every one is a variation of the pipeline you've mastered.
+- **Stretch goals** — in Coin Tycoon, an auto-income loop using `GameMath.rewardForClick`; in The Collector, different pets with different costs; in both, a "power" boost, a coin tween that flies to the corner, a third NumberValue for the leaderboard, and the retry and session-lock save loop from Hardening save data. Every one is a variation of the pipeline you've mastered.
 
-- **Common mistakes, final edition** — skipping modules (the split *is* the debuggability); renaming a stat and missing the saves; testing saves without Studio access enabled; letting the client label decide anything (it's a mirror, not a bank).
+- **Common mistakes, final edition** — skipping modules (the split *is* the debuggability); renaming a stat and missing the saves; testing saves without Studio access enabled; letting the client label decide anything (it's a mirror, not a bank); adding a second `Activated` connection that fires the remote twice.
 
 <WriteCode
-  instruction="After reloading, you should see your saved state. Write the five key actions of the playtest in order: earn, spend, verify, save, reload."
-  answer={["earn", "spend", "verify", "save", "reload"]}
+  instruction="Write the five key actions of the playtest loop in order, one per line."
+  answer={[["earn", "spend", "verify", "save", "reload"]]}
   starterCode="-- the playtest loop
 "
   explanation="Earn, spend, verify the math, save, then reload to prove it persisted."
 />
 
-You built a real, publishable game from zero. Everything from here is the same systems, bigger ambitions.
+Check the rubric one last time. When all eight items are true, you built a real, publishable game from zero. Everything from here is the same systems, bigger ambitions.
 
 </Step>

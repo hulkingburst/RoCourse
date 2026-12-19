@@ -4312,21 +4312,25 @@
     },
     {
       "slug": "final-project",
-      "title": "The final project — one complete game",
-      "description": "Build one complete game — a clicker or a pet-collecting game — with a shop, persistent saves, and polish. Every system in this course in one place.",
+      "title": "The final project — four sessions, one complete game",
+      "description": "Build one complete game — a clicker or a pet-collecting game — across four 40-minute sessions, with an 8-item rubric, two ungraded build checkpoints, and a playtest matrix you fill in.",
       "sectionId": "final-project",
       "order": 1,
       "difficulty": "advanced",
-      "estimatedMinutes": 12,
+      "estimatedMinutes": 160,
       "tags": [
         "project",
         "capstone",
-        "game"
+        "game",
+        "rubric",
+        "playtest"
       ],
       "objectives": [
         "Choose which game to build as your capstone",
+        "Plan the build across four 40-minute sessions",
         "Assemble every system from the course into one complete game",
         "Organize the code with ModuleScripts",
+        "Check your build against the 8-item rubric",
         "Playtest the full loop: earn, spend, save, reload, recover"
       ],
       "prerequisites": [
@@ -4339,19 +4343,23 @@
         "project",
         "capstone",
         "full game",
-        "assemble"
+        "assemble",
+        "rubric",
+        "playtest",
+        "four sessions"
       ],
       "sectionTitle": "Final Project",
       "sectionOrder": 8,
-      "activityCount": 7,
+      "activityCount": 8,
       "activitySteps": [
         2,
         3,
-        4,
         5,
         6,
         7,
-        8
+        8,
+        10,
+        11
       ]
     },
     {
@@ -5682,43 +5690,73 @@
     ],
     "final-project": [
       {
+        "id": "how-the-four-sessions-work",
+        "text": "How the four sessions work",
+        "level": 2
+      },
+      {
+        "id": "the-8-item-rubric",
+        "text": "The 8-item rubric",
+        "level": 2
+      },
+      {
         "id": "choose-your-build",
         "text": "Choose your build",
         "level": 2
       },
       {
-        "id": "step-0-folder-layout-and-gameconfig",
-        "text": "Step 0 — folder layout and GameConfig",
+        "id": "session-1-foundation-layout-and-gameconfig-40-minutes",
+        "text": "Session 1 — Foundation: layout and GameConfig (40 minutes)",
         "level": 2
       },
       {
-        "id": "step-1-the-math-module",
-        "text": "Step 1 — the math module",
+        "id": "gamemath-one-module-for-the-money",
+        "text": "GameMath — one module for the money",
         "level": 2
       },
       {
-        "id": "step-2-savesystem",
-        "text": "Step 2 — SaveSystem",
+        "id": "build-checkpoint-1-foundation-check",
+        "text": "Build checkpoint 1 — Foundation check",
         "level": 2
       },
       {
-        "id": "step-3-economy",
-        "text": "Step 3 — Economy",
+        "id": "session-2-server-and-saves-savesystem-40-minutes",
+        "text": "Session 2 — Server and saves: SaveSystem (40 minutes)",
         "level": 2
       },
       {
-        "id": "step-4-clientui",
-        "text": "Step 4 — ClientUI",
+        "id": "economy-verify-decide-apply-report",
+        "text": "Economy — verify, decide, apply, report",
         "level": 2
       },
       {
-        "id": "step-5-polish",
-        "text": "Step 5 — polish",
+        "id": "session-3-client-and-feel-clientui-40-minutes",
+        "text": "Session 3 — Client and feel: ClientUI (40 minutes)",
         "level": 2
       },
       {
-        "id": "playtest-and-ship",
-        "text": "Playtest and ship",
+        "id": "polish-a-tween-that-answers-back",
+        "text": "Polish — a tween that answers back",
+        "level": 2
+      },
+      {
+        "id": "build-checkpoint-2-playable-build-check",
+        "text": "Build checkpoint 2 — Playable build check",
+        "level": 2
+      },
+      {
+        "id": "session-4-playtest-and-ship-the-playtest-matrix-40-minutes",
+        "text": "Session 4 — Playtest and ship: the playtest matrix (40 minutes)",
+        "level": 2
+      },
+      {
+        "id": "playtest-matrix",
+        "text": "Playtest matrix",
+        "level": 3
+      },
+      {
+        "id": "run-the-full-loop-and-ship",
+        "text": "Run the full loop and ship",
         "level": 2
       }
     ],
