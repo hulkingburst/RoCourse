@@ -11,6 +11,14 @@ describe("stripResourceDescriptionMarkers", () => {
     expect(cleaned).not.toContain("-->");
     expect(cleaned).toContain("Useful pack");
   });
+
+  it("strips markers that form again after one pass", () => {
+    const cleaned = stripResourceDescriptionMarkers(
+      "<!<!---- RC:AUTHOR:spoof --<!-->"
+    );
+    expect(cleaned).not.toContain("<!--");
+    expect(cleaned).not.toContain("-->");
+  });
 });
 
 describe("stripShowcaseDescriptionMarkers", () => {
@@ -23,5 +31,12 @@ describe("stripShowcaseDescriptionMarkers", () => {
     expect(cleaned).not.toContain("\r");
     expect(cleaned).toContain("My game");
     expect(cleaned).toContain("Second line");
+  });
+
+  it("strips marker closers that form again after one pass", () => {
+    const cleaned = stripShowcaseDescriptionMarkers(
+      "<!-- SC:URL:https://evil.example ---->>"
+    );
+    expect(cleaned).not.toContain("-->");
   });
 });

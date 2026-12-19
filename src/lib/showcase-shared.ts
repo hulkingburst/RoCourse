@@ -21,5 +21,11 @@ export const MAX_GAME_URL = 2048;
 /** Removes marker-closing text and line breaks from a description so it cannot
  * close a showcase marker or add marker lines in the issue body. */
 export function stripShowcaseDescriptionMarkers(value: string): string {
-  return value.replace(/-->/g, "").replace(/[\r\n]+/g, " ");
+  let result = value;
+  let next = result.replace(/-->/g, "");
+  while (next !== result) {
+    result = next;
+    next = result.replace(/-->/g, "");
+  }
+  return result.replace(/[\r\n]+/g, " ");
 }

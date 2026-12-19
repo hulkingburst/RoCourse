@@ -24,6 +24,10 @@ const limitKey = (userId: string) => `showcase-submit:${userId}`;
 
 const clean = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const cleanLine = (value: unknown): string => clean(value).replace(/[\r\n]+/g, " ").replace(/-->/g, "");
+const hasIssueMarker = (value: string): boolean =>
+  value.includes("<!--") || value.includes("-->");
+const isSafeIssueLine = (value: string): boolean =>
+  !/[\r\n]/.test(value) && !hasIssueMarker(value);
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
@@ -73,6 +77,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   if (url.length > 0) {
+    if (!isSafeIssueLine(url)) {
+      return NextResponse.json({ ok: false }, { status: 400 });
+    }
     let protocol: string;
     try {
       protocol = new URL(url).protocol;

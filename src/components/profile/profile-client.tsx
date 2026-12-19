@@ -210,19 +210,22 @@ export function ProfileClient({
   ).length;
   const pct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
-  const quizAttempted = Object.values(lessons).reduce(
-    (sum, record) => sum + record.quizAttempted,
+  const knownLessonEntries = Object.entries(lessons).filter(([slug]) =>
+    knownSlugs.has(slug)
+  );
+  const quizAttempted = knownLessonEntries.reduce(
+    (sum, [, record]) => sum + record.quizAttempted,
     0
   );
-  const quizCorrect = Object.values(lessons).reduce(
-    (sum, record) => sum + record.quizCorrect,
+  const quizCorrect = knownLessonEntries.reduce(
+    (sum, [, record]) => sum + record.quizCorrect,
     0
   );
   const quizAccuracy =
     quizAttempted > 0 ? Math.round((quizCorrect / quizAttempted) * 100) : null;
 
-  const challengesSolved = Object.values(lessons).reduce(
-    (sum, record) => sum + record.challengesSolved,
+  const challengesSolved = knownLessonEntries.reduce(
+    (sum, [, record]) => sum + record.challengesSolved,
     0
   );
 

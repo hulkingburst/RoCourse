@@ -42,7 +42,13 @@ export const MAX_URL = 2048;
 /** Removes HTML comment markers from a description before it is placed in the
  * generated GitHub issue body, so it cannot open or close a marker. */
 export function stripResourceDescriptionMarkers(value: string): string {
-  return value.replace(/<!--|-->/g, "");
+  let result = value;
+  let next = result.replace(/<!--|-->/g, "");
+  while (next !== result) {
+    result = next;
+    next = result.replace(/<!--|-->/g, "");
+  }
+  return result;
 }
 
 // Client-side zip upload limits.
