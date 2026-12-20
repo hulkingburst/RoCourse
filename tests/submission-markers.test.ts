@@ -133,6 +133,30 @@ describe("resource submission marker validation", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects an author with an issue marker, and accepts a normal author", async () => {
+    const rejected = await submitResource(
+      postJson("https://rocourse.test/api/resources/submit", {
+        ...resourceFields,
+        author: "<!-- RC:URL:https://evil.example",
+        url: "https://example.com/pack",
+      })
+    );
+
+    expect(rejected.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const accepted = await submitResource(
+      postJson("https://rocourse.test/api/resources/submit", {
+        ...resourceFields,
+        author: "Alex",
+        url: "https://example.com/pack",
+      })
+    );
+
+    expect(accepted.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("still accepts a normal website URL and normal code", async () => {
     const withUrl = await submitResource(
       postJson("https://rocourse.test/api/resources/submit", {
@@ -165,6 +189,25 @@ describe("showcase submission marker validation", () => {
 
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("strips issue markers and line breaks from the account display name", async () => {
+    mocks.userFindUnique.mockResolvedValue({
+      name: "x --><!-- SC:URL:https://x.co -->",
+      handle: "learner",
+    });
+
+    const response = await submitShowcase(
+      postJson("https://rocourse.test/api/showcase/submit", showcaseFields)
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      body: string;
+    };
+    expect(sent.body).toContain("<!-- SC:NAME:x  SC:URL:https://x.co  -->");
+    expect(sent.body).not.toMatch(/<!--\s*SC:URL:/);
   });
 
   it("still accepts a normal game URL", async () => {

@@ -481,6 +481,7 @@ No remote needed for picking up a coin — the server owns physics too, so `Touc
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local GameMath = require(ReplicatedStorage.Shared.GameMath)
 local player = Players.LocalPlayer
 
 local clickEvent = ReplicatedStorage.RemoteEvents.ClickCoin
@@ -521,7 +522,7 @@ end)
 
 local function updateUI(coins, multiplier)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy upgrade (" .. GameConfig.upgradeBaseCost * multiplier .. " coins)"
+    buyButton.Text = "Buy upgrade (" .. GameMath.upgradeCost(GameConfig.upgradeBaseCost, multiplier) .. " coins)"
 end
 
 clickEvent.OnClientEvent:Connect(updateUI)
@@ -533,7 +534,7 @@ local levelValue = leaderstats:WaitForChild(GameConfig.levelKey)
 updateUI(coinsValue.Value, levelValue.Value)
 ```
 
-The button label prices the next upgrade from `GameConfig` — but notice it's only *display*. The real price check lives on the server.
+The button label gets the next upgrade price from `GameMath` — but notice it's only *display*. The real price check lives on the server.
 
 </Variant>
 
@@ -543,6 +544,7 @@ The button label prices the next upgrade from `GameConfig` — but notice it's o
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local GameMath = require(ReplicatedStorage.Shared.GameMath)
 local player = Players.LocalPlayer
 
 local buyEvent = ReplicatedStorage.RemoteEvents.BuyPet
@@ -571,7 +573,7 @@ end)
 
 local function updateUI(coins, pets)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy a slime (" .. GameConfig.petBaseCost * pets .. " coins)"
+    buyButton.Text = "Buy a slime (" .. GameMath.upgradeCost(GameConfig.petBaseCost, pets) .. " coins)"
 end
 
 updateEvent.OnClientEvent:Connect(updateUI)
@@ -665,7 +667,7 @@ end
 
 local function updateUI(coins, pets)
     coinsLabel.Text = "Coins: " .. coins
-    buyButton.Text = "Buy a slime (" .. GameConfig.petBaseCost * pets .. " coins)"
+    buyButton.Text = "Buy a slime (" .. GameMath.upgradeCost(GameConfig.petBaseCost, pets) .. " coins)"
     popLabel()
 end
 
@@ -740,7 +742,7 @@ A playtest is a test with a written record. Copy this matrix into your notes or 
 | Save and reload | Studio, one player, Stop then Play again | The screen and the Player list show the same coins and level as before stopping | |
 | Two players | Studio, Test tab, Local Server with 2 players | Each player has their own coins and level; one player's purchase changes only their own numbers | |
 | Published save | Published game with API access on; leave, then join again (or join on a phone with the same account) | The saved coins and level from the first join load on the next join | |
-| Small screen | Studio, Test tab, device emulator set to a phone (or a real phone in the published game) | The click and buy buttons stay on screen, are easy to read, and respond to input | |
+| Small screen | Studio, Test tab, device emulator set to a phone (or a real phone in the published game) | The action and buy buttons stay on screen, are easy to read, and respond to input | |
 
 Run the rows in order. When a row fails, fix the game, run that row again, and write the new result. A row is done only when it passes.
 

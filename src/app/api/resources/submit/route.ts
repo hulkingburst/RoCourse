@@ -94,7 +94,9 @@ export async function POST(request: Request) {
   if (description.length === 0 || description.length > MAX_DESCRIPTION) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  if (author.length > MAX_AUTHOR) return NextResponse.json({ ok: false }, { status: 400 });
+  if (author.length > MAX_AUTHOR || !isSafeIssueLine(author)) {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
   if (fields.rights !== true) return NextResponse.json({ ok: false }, { status: 400 });
 
   const hasFile = fileUrl.length > 0;
