@@ -36,6 +36,11 @@ const TYPE_ICONS: Record<NotificationType, typeof Bell> = {
   moderation: ShieldAlert,
 };
 
+/** The site-update id behind an `update:<id>` notification, or null. */
+function updateIdOf(n: AppNotification): string | null {
+  return n.id.startsWith("update:") ? n.id.slice("update:".length) : null;
+}
+
 function relativeTime(iso: string, now: number): string {
   const diff = now - Date.parse(iso);
   if (!Number.isFinite(diff)) return "";
@@ -86,8 +91,15 @@ export function NotificationBell() {
         return t("feedbackReceived");
       case "feedback_closed":
         return t("feedbackClosed");
-      case "update":
-        return t("siteUpdate");
+      case "update": {
+        // Site-update text is localized by update id so a stored bell entry
+        // reads in the current language. Legacy rows fall back to the stored
+        // title, then to the generic header.
+        const updateId = updateIdOf(n);
+        const key = updateId ? `updates.${updateId}.title` : null;
+        if (key && t.has(key)) return t(key);
+        return n.title.trim() ? n.title : t("siteUpdate");
+      }
       case "moderation":
         return t("usernameModerated");
       default:
@@ -104,6 +116,12 @@ export function NotificationBell() {
       // rather than the generic "No additional details" fallback.
       const known = BADGES.some((b) => b.id === n.title);
       return known ? badgeT(`${n.title}.name`) : (n.body ?? null);
+    }
+    if (n.type === "update") {
+      const updateId = updateIdOf(n);
+      const key = updateId ? `updates.${updateId}.body` : null;
+      if (key && t.has(key)) return t(key);
+      return n.body ?? null;
     }
     return n.body ?? null;
   };

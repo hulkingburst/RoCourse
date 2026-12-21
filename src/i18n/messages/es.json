@@ -607,7 +607,13 @@
     "view": "Ver",
     "done": "Hecho",
     "noBody": "Sin detalles adicionales.",
-    "poll": "Votación de features"
+    "poll": "Votación de features",
+    "updates": {
+      "better-narration": {
+        "title": "¡Ya está aquí la nueva narración!",
+        "body": "Las lecciones ahora tienen una mejor voz. Si alguna palabra suena mal o algo no está bien, dínoslo con el botón de comentarios."
+      }
+    }
   },
   "poll": {
     "total": "{count, plural, =0 {Aún no hay votos} one {# voto} other {# votos}}",
