@@ -24,7 +24,7 @@ AUTH_TRUST_HOST=true
 ```
 
 `scripts/qa/start-dev.mjs` loads `.env.qa` and blanks the production-only keys
-(`VERCEL_OIDC_TOKEN`, `BLOB_READ_WRITE_TOKEN`, `ELEVENLABS_API_KEY`) before Next
+(`VERCEL_OIDC_TOKEN`, `BLOB_READ_WRITE_TOKEN`) before Next
 loads env, and refuses a non-local `DATABASE_URL`.
 
 ## Nightly commands

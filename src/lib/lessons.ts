@@ -29,6 +29,23 @@ import type { CourseSection, Lesson, LessonMeta, SearchEntry } from "@/lib/types
 const cache = new Map<string, unknown>();
 
 /**
+ * The in-memory cache is skipped in `next dev` so lesson edits show up on the
+ * next request. The author-time audio generator (`scripts/generate-audio.mjs`)
+ * reads lesson pages from the dev server to hash each step's narration text; a
+ * stale cached page would hide an edited step and skip its new audio file.
+ */
+const cacheEnabled = process.env.NODE_ENV !== "development";
+
+function cached<T>(key: string, load: () => T): T {
+  if (!cacheEnabled) return load();
+  const hit = cache.get(key);
+  if (hit !== undefined) return hit as T;
+  const value = load();
+  cache.set(key, value);
+  return value;
+}
+
+/**
  * Whether the lesson files are readable from this runtime. Probed once: on
  * Workers the read throws (no filesystem), and a directory that exists but
  * holds no `.mdx` files is treated the same way rather than reporting zero
@@ -55,39 +72,30 @@ function detectLessonFiles(): boolean {
 }
 
 export function getLessonMeta(slug: string): LessonMeta | null {
-  const cached = cache.get(`meta:${slug}`);
-  if (cached !== undefined) return cached as LessonMeta | null;
-
-  const meta = getAllLessonMetas().find((entry) => entry.slug === slug) ?? null;
-  cache.set(`meta:${slug}`, meta);
-  return meta;
+  return cached(
+    `meta:${slug}`,
+    () => getAllLessonMetas().find((entry) => entry.slug === slug) ?? null
+  );
 }
 
 export function getAllLessonMetas(): LessonMeta[] {
-  const cached = cache.get("all:metas");
-  if (cached) return cached as LessonMeta[];
-
-  const metas = hasLessonFiles ? readLessonMetas() : CONTENT_SNAPSHOT.metas;
-  cache.set("all:metas", metas);
-  return metas;
+  return cached("all:metas", () =>
+    hasLessonFiles ? readLessonMetas() : CONTENT_SNAPSHOT.metas
+  );
 }
 
 export function getCourseStructure(): CourseSection[] {
-  const cached = cache.get("all:structure");
-  if (cached) return cached as CourseSection[];
-
-  const metas = getAllLessonMetas();
-  const structure = courseSections
-    .map((section) => ({
-      ...section,
-      lessons: metas
-        .filter((meta) => meta.sectionId === section.id)
-        .sort((a, b) => a.order - b.order),
-    }))
-    .filter((section) => section.lessons.length > 0);
-
-  cache.set("all:structure", structure);
-  return structure;
+  return cached("all:structure", () => {
+    const metas = getAllLessonMetas();
+    return courseSections
+      .map((section) => ({
+        ...section,
+        lessons: metas
+          .filter((meta) => meta.sectionId === section.id)
+          .sort((a, b) => a.order - b.order),
+      }))
+      .filter((section) => section.lessons.length > 0);
+  });
 }
 
 /**
@@ -104,12 +112,7 @@ export function getLesson(slug: string): Lesson | null {
     );
   }
 
-  const cached = cache.get(`lesson:${slug}`);
-  if (cached !== undefined) return cached as Lesson | null;
-
-  const lesson = readLesson(slug);
-  cache.set(`lesson:${slug}`, lesson);
-  return lesson;
+  return cached(`lesson:${slug}`, () => readLesson(slug));
 }
 
 export function getPrevNext(
@@ -125,20 +128,16 @@ export function getPrevNext(
 }
 
 export function getSearchIndex(): SearchEntry[] {
-  const cached = cache.get("all:search");
-  if (cached) return cached as SearchEntry[];
-
-  // The disk path yields entries in file-name order; the snapshot path sorts by
-  // slug to match (a lesson's file is always `<slug>.mdx`), so search ranks
-  // results identically on both hosting targets.
-  const entries = hasLessonFiles
-    ? readSearchEntries()
-    : [...CONTENT_SNAPSHOT.metas]
-        .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
-        .map((meta) => toSearchEntry(meta, CONTENT_SNAPSHOT.headings[meta.slug] ?? []));
-
-  cache.set("all:search", entries);
-  return entries;
+  return cached("all:search", () => {
+    // The disk path yields entries in file-name order; the snapshot path sorts by
+    // slug to match (a lesson's file is always `<slug>.mdx`), so search ranks
+    // results identically on both hosting targets.
+    return hasLessonFiles
+      ? readSearchEntries()
+      : [...CONTENT_SNAPSHOT.metas]
+          .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
+          .map((meta) => toSearchEntry(meta, CONTENT_SNAPSHOT.headings[meta.slug] ?? []));
+  });
 }
 
 export function countLessons(): number {

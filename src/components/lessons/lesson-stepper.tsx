@@ -297,15 +297,6 @@ export function LessonStepper({
             )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <ReadAloudButton
-              getText={() =>
-                extractProseText(
-                  (contentRef.current?.querySelector(`[data-step-index="${active}"]`) as
-                    | HTMLElement
-                    | null) ?? null
-                )
-              }
-            />
             <LessonMedalBadge slug={slug} activitySteps={activitySteps} className="h-5 w-5" />
             {mounted && (
               <button
@@ -324,6 +315,22 @@ export function LessonStepper({
             )}
           </div>
         </div>
+
+        {phase === "steps" && (
+          <ReadAloudButton
+            key={`${slug}:${active}`}
+            slug={slug}
+            step={active}
+            className="mb-5"
+            getText={() =>
+              extractProseText(
+                (contentRef.current?.querySelector(`[data-step-index="${active}"]`) as
+                  | HTMLElement
+                  | null) ?? null
+              )
+            }
+          />
+        )}
 
         {total > 1 && (
           <div className="mb-2 flex items-center gap-1.5">

@@ -63,6 +63,7 @@
     "contact": "Contact",
     "donate": "Donate",
     "donateAria": "Donate to support RoCourse",
+    "narrationCredit": "Narration voice: Kokoro-82M (Apache 2.0)",
     "disclaimer": "RoCourse is an independent educational project. It is not affiliated with, endorsed by, or sponsored by Roblox Corporation.",
     "takedown": "Takedown"
   },
@@ -217,12 +218,8 @@
   "lesson": {
     "removeBookmark": "Remove bookmark",
     "bookmarkLesson": "Bookmark lesson",
-    "readAloud": "Read this lesson aloud",
-    "stopReading": "Stop reading aloud",
-    "pauseReading": "Pause reading aloud",
-    "resumeReading": "Resume reading aloud",
-    "narrationLoading": "Loading narration…",
-    "narrationError": "Narration unavailable right now",
+    "listen": "Listen",
+    "pauseNarration": "Pause narration",
     "goToStep": "Go to step {step}",
     "stepOf": "Step {current} of {total}",
     "activityHint": "complete the activity to continue",

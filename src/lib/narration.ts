@@ -2,9 +2,10 @@
  * Narration text — the speech-only form of a lesson.
  *
  * The visible lesson never changes. This module rewrites the prose that the
- * Read Aloud button extracts from a rendered step into text a voice actually
+ * narration step extracts from a rendered step into text a voice actually
  * reads well. Both narration paths share it, so there is exactly one set of
- * rules: the `/api/tts` route (ElevenLabs, server-side) and the browser speech
+ * rules: the author-time audio generator (`scripts/generate-audio.mjs`, which
+ * pre-renders the static files under `public/audio/`) and the browser speech
  * fallback in `read-aloud.tsx` (client-side) call `toNarrationText`.
  *
  * What it does:
@@ -20,19 +21,10 @@
  * Kept pure and dependency-free so it can run on the server, in the browser,
  * and directly under `node` for checks. Lesson prose is authored in English
  * for every locale (the Spanish site translates its chrome, not the lessons),
- * so the term table applies to all narration.
+ * so the term table applies to all narration. Per-language pronunciation
+ * overrides for names the voice still gets wrong ("Roblox", "Gui", ...) are
+ * applied after this step by `narration-pronounce.ts`.
  */
-
-/**
- * Longest speech text the TTS route accepts. Every one of the 517 steps in
- * `content/lessons` is well under this (median 395 characters, longest 2045),
- * so real lessons always narrate; the cap only bounds abuse. Longer steps fall
- * back to the browser voice instead of failing the request.
- */
-export const MAX_NARRATION_CHARS = 5000;
-
-/** Raw extracted prose accepted before preprocessing (normalization shrinks). */
-export const MAX_NARRATION_INPUT_CHARS = 6000;
 
 /**
  * Acronyms that a voice must say as letters, never as a word. Lowercase
@@ -276,8 +268,8 @@ function punctuateLine(line: string): string {
 
 /**
  * The speech version of a lesson. Input is the visible prose (see
- * `extractProseText`); output is what gets sent to ElevenLabs or the browser
- * voice. The visible lesson is never touched.
+ * `extractProseText`); output is what the offline generator speaks and what
+ * the browser voice speaks as a fallback. The visible lesson is never touched.
  */
 export function toNarrationText(input: string): string {
   let source = String(input ?? "");

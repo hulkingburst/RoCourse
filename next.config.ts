@@ -29,10 +29,10 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${analyticsScriptSrc}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
-  // Lesson narration: the cached MP3 is served from the public Vercel Blob
-  // store the resource uploads already use (plus the silent unlock clip and
-  // object URLs, which stay in the page).
-  "media-src 'self' blob: data: https://*.public.blob.vercel-storage.com",
+  // Lesson narration: the pre-generated Opus files are served from public/audio
+  // on this origin (blob/data only for browser-created audio URLs). No speech
+  // service or external storage host is contacted.
+  "media-src 'self' blob: data:",
   "font-src 'self' data:",
   "connect-src 'self' https://vercel.com https://*.public.blob.vercel-storage.com " +
     `${analyticsConnectSrc} https://*.r2.cloudflarestorage.com https://*.r2.dev`,
@@ -50,6 +50,14 @@ const nextConfig: NextConfig = {
   ...(isCloudflareBuild ? { images: { unoptimized: true } } : {}),
   async headers() {
     return [
+      {
+        // Lesson narration files: Ogg Opus, content-addressed (immutable).
+        source: "/audio/:path*",
+        headers: [
+          { key: "Content-Type", value: "audio/ogg" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
       {
         source: "/:path*",
         headers: [

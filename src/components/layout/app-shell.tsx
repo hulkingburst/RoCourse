@@ -181,6 +181,9 @@ export function AppShell({
               </a>
             </div>
             <p className="w-full pt-1 text-center text-[11px] leading-snug text-muted-foreground/80">
+              {t("narrationCredit")}
+            </p>
+            <p className="w-full pt-1 text-center text-[11px] leading-snug text-muted-foreground/80">
               {t("disclaimer")}
             </p>
           </div>

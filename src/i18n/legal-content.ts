@@ -40,7 +40,7 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
 
   return {
     title: s("Privacy Policy", "Política de privacidad"),
-    lastUpdated: s("December 9, 2026", "9 de diciembre de 2026"),
+    lastUpdated: s("December 21, 2026", "21 de diciembre de 2026"),
     intro: s(
       "RoCourse is a free course for learning Luau and Roblox game development. This policy explains what data the site collects, why we collect it, how long we keep it, and the choices you have.",
       "RoCourse es un curso gratuito para aprender Luau y desarrollo de juegos en Roblox. Esta política explica qué datos recoge el sitio, por qué los recogemos, cuánto tiempo los conservamos y qué opciones tienes."
@@ -242,8 +242,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Like every website, our servers receive your IP address with each request. We use it for one purpose: limiting abuse across sign-ups, sign-ins, guest leaderboard posts, resource uploads, narration requests, polls and feedback. The counters live in our database as short-lived rows keyed by a one-way hash of the address. We do not store the raw address in our database.",
-          "Como cualquier sitio web, nuestros servidores reciben tu dirección IP con cada solicitud. La usamos para una sola finalidad: limitar abusos en registros, inicios de sesión, publicaciones de invitados en la clasificación, subidas de recursos, solicitudes de narración, encuestas y comentarios. Los contadores viven en nuestra base de datos como filas efímeras identificadas por un hash unidireccional de la dirección. No guardamos la dirección sin tratar en nuestra base de datos."
+          "Like every website, our servers receive your IP address with each request. We use it for one purpose: limiting abuse across sign-ups, sign-ins, guest leaderboard posts, resource uploads, polls and feedback. The counters live in our database as short-lived rows keyed by a one-way hash of the address. We do not store the raw address in our database.",
+          "Como cualquier sitio web, nuestros servidores reciben tu dirección IP con cada solicitud. La usamos para una sola finalidad: limitar abusos en registros, inicios de sesión, publicaciones de invitados en la clasificación, subidas de recursos, encuestas y comentarios. Los contadores viven en nuestra base de datos como filas efímeras identificadas por un hash unidireccional de la dirección. No guardamos la dirección sin tratar en nuestra base de datos."
         ),
       },
       {
@@ -368,10 +368,6 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
             "PurgoMalum — filtro de lenguaje obsceno del texto antes de publicarlo."
           ),
           s(
-            "ElevenLabs — generating lesson narration audio from the passage you ask to hear.",
-            "ElevenLabs — generación del audio de narración de la lección a partir del pasaje que pides escuchar."
-          ),
-          s(
             "DiceBear — the avatar artwork. Our server fetches the image; your browser does not contact DiceBear.",
             "DiceBear — las imágenes de avatar. Nuestro servidor obtiene la imagen; tu navegador no contacta con DiceBear."
           ),
@@ -391,8 +387,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Your password, email address and lesson progress are never sent to the moderation, narration, avatar or donation services.",
-          "Tu contraseña, tu correo y el progreso de tus lecciones nunca se envían a los servicios de moderación, narración, avatares o donaciones."
+          "Your password, email address and lesson progress are never sent to the moderation, avatar or donation services.",
+          "Tu contraseña, tu correo y el progreso de tus lecciones nunca se envían a los servicios de moderación, avatares o donaciones."
         ),
       },
       { kind: "h3", text: s("Avatar credit", "Crédito de los avatares") },

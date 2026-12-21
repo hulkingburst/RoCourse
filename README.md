@@ -60,12 +60,15 @@ are optional and exist purely to sync your progress across devices.
 - **Inline glossary popovers** — hover any key term in a lesson (part,
   workspace, tween, event, …) for a one-line definition and a link to the
   lesson that teaches it.
-- **Read aloud in a teacher's voice** — every lesson step can be narrated by
-  "Caleb - Trusted Guide" (ElevenLabs), reading only the lesson's prose: no
-  navigation, no controls, and no code read out character by character, with
-  acronyms like GUI spoken naturally and pauses at every heading and list item.
-  Audio is generated once and cached for everyone; with no narration API key
-  configured, the button falls back to your device's built-in voice.
+- **Listen to every lesson** — a small speaker button on each lesson reads the
+  step's prose aloud: press it to start, a pause button appears beside it while
+  it plays, and it remembers your place per lesson. The voice is generated offline with
+  Kokoro-82M (Apache 2.0) and shipped as static Opus files under `public/audio/`
+  — no account, no API key, no quota, and no speech service. Only the lesson's
+  prose is read: no navigation, no controls, and no code read out character by
+  character, with acronyms like GUI spoken naturally and pauses at every
+  heading and list item. If an audio file is missing, the control falls back to
+  the browser's built-in voice, and hides itself cleanly if that is unavailable.
 - **Progress backup** — export your progress to a download any time, and import
   a backup to restore it on any device. Guest progress lives on your device;
   signing in syncs it to the cloud.
@@ -100,6 +103,94 @@ are optional and exist purely to sync your progress across devices.
   first script all the way to publishing a finished game.
 - You can **experiment freely** in the built-in Luau playground at any point in
   the course, or look up any concept in the Luau reference.
+
+## Lesson narration audio
+
+Lesson narration is pre-generated once on the author's machine and committed as
+static files. The site never synthesizes speech at build time or at runtime and
+never calls a speech API.
+
+- **Where the files live:** `public/audio/<slug>/step-<n>-<hash>.opus` — one
+  mono Opus file (24 kbps, 48 kHz) per lesson step, served from the same origin.
+  The whole course is 695 files, 70.43 MB (73,847,601 bytes), which fits Vercel
+  Hobby's 100 MB static upload limit.
+- **File names:** `<hash>` is the first 16 hex characters of the SHA-256 of
+  `voice + "\n" + spoken text`, where the spoken text is the narration after
+  `toNarrationText` and the pronunciation overrides below. The same spoken text
+  and voice always give the same file name, so an unchanged step is never
+  regenerated; an edited step, or an override that applies to it, gets a new
+  file and the old one is deleted as an orphan.
+- **Pronunciation:** `src/lib/narration-pronounce.ts` holds a per-language
+  override table (`en`, `es`) applied to the narration text before it is hashed
+  and phonemized, and before the browser voice fallback speaks it. Each entry
+  replaces a word with a respelling the voice reads correctly, for example
+  English `Roblox` → `Row-blox` (long o), `Robux` → `Row-bux`, `Rojo` →
+  `Roh-ho`, `Gui` → `gee-you-eye`, `Async` → `A-sink`, `JSON` → `jay-son`,
+  `OOP` → `oh-oh-pee`, `typeof` → `type-of`, plus context phrases for
+  heteronyms such as `things live` → `things liv`, `lives in` → `livs in`,
+  `use` → `yooz` (verb) with noun phrases kept as `yooce`, and `close` →
+  `cloze` (verb) with "near" kept as `klohss`. The Spanish table is separate
+  (`Roblox` → `Ro-blox`; `Rojo` needs no entry because Spanish already reads it
+  "ro-ho"). There are 71 English and 30 Spanish overrides. Because the overrides
+  are part of the hashed spoken text, editing one entry regenerates only the
+  clips that contain the term; every other clip keeps its file.
+- **Manifest:** `src/generated/audio-manifest.json` maps each lesson slug to its
+  step files. A `null` entry (or a file deleted from disk) makes the player fall
+  back to the browser's SpeechSynthesis voice, and the control hides itself if
+  that is unavailable too.
+- **Voices:** English `am_michael`, Spanish `em_alex`, set in
+  `src/lib/narration-audio.ts` (one fixed voice per language). Lessons are
+  authored in English for every locale, so the default generator run uses
+  `--lang en`.
+- **Credit:** the footer shows "Narration voice: Kokoro-82M (Apache 2.0)" in
+  English and Spanish. Kokoro-82M is Apache 2.0 (commercial use allowed, no
+  credit required; the credit is included anyway).
+
+### Regenerate the audio
+
+The generator runs on the CPU only, in one process, at below-normal priority,
+and renders in small chunks with a short pause so the PC stays usable. It is an
+author-time tool only.
+
+1. One-time setup (outside the repo):
+
+   ```bash
+   python -m venv ~/.cache/rocourse-kokoro/venv
+   ~/.cache/rocourse-kokoro/venv/Scripts/python -m pip install kokoro-onnx
+   # macOS/Linux: ~/.cache/rocourse-kokoro/venv/bin/python
+   ```
+
+   `ffmpeg` with `libopus` must be on `PATH`. The Kokoro-82M model and voice
+   pack (~340 MB) download on the first run to `~/.cache/rocourse-kokoro`
+   (override with `KOKORO_MODEL_DIR`; override the Python interpreter with
+   `KOKORO_PYTHON`).
+
+2. Start the dev server so the generator can read every lesson's rendered
+   steps with the app's own `extractProseText`. The generator reads
+   `http://localhost:3217` by default (the port the QA/dev scripts use, e.g.
+   `npx next dev -H localhost -p 3217`); if your server runs on another port
+   (plain `npm run dev` uses 3000), pass `--url http://localhost:<port>`.
+
+3. Generate:
+
+   ```bash
+   npm run audio:generate                          # whole course
+   npm run audio:generate -- --lesson welcome      # one lesson
+   npm run audio:generate -- --lang es             # Spanish voice (em_alex)
+   ```
+
+   Only missing or changed sections are rendered; orphans are deleted, the
+   manifest is rewritten, and the run logs progress plus the total
+   `public/audio` size. The dev server reads lesson files fresh, so after you
+   edit a lesson just run the generator again: only the edited step gets a new
+   file and the old file is removed.
+
+   Pronunciation overrides live in `src/lib/narration-pronounce.ts`: edit the
+   `en` or `es` table and run the generator again; only steps whose spoken text
+   changed get a new file. Bitrate and sample rate are not part of the file
+   name, so after changing `OPUS_BITRATE` in `scripts/kokoro_generate.py` (and
+   `NARRATION_AUDIO_BITRATE` in `src/lib/narration-audio.ts`) delete
+   `public/audio` first so every file is rendered again at the new bitrate.
 
 ## For learners
 
