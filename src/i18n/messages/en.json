@@ -2109,7 +2109,28 @@
     "nextLesson": "Next lesson",
     "home": "Home",
     "next": "Next",
-    "previewLesson": "Preview"
+    "previewLesson": "Preview",
+    "filters": {
+      "label": "Filter lessons",
+      "section": "Section",
+      "difficulty": "Difficulty",
+      "length": "Length",
+      "status": "Status",
+      "allSections": "All sections",
+      "allDifficulties": "All difficulties",
+      "allLengths": "Any length",
+      "allStatuses": "Any status",
+      "lengthShort": "Short (5 min or less)",
+      "lengthMedium": "Medium (6–10 min)",
+      "lengthLong": "Long (11 min or more)",
+      "statusNotStarted": "Not started",
+      "statusInProgress": "In progress",
+      "statusDone": "Done",
+      "reset": "Reset filters",
+      "results": "Showing {shown} of {total} lessons",
+      "noResultsTitle": "No lessons match these filters",
+      "noResultsBody": "Try a different section, difficulty, length, or status, or reset the filters to see the full course."
+    }
   },
   "showcase": {
     "eyebrow": "Student projects",

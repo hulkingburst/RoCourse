@@ -2109,7 +2109,28 @@
     "nextLesson": "Lección siguiente",
     "home": "Inicio",
     "next": "Siguiente",
-    "previewLesson": "Vista previa"
+    "previewLesson": "Vista previa",
+    "filters": {
+      "label": "Filtrar lecciones",
+      "section": "Sección",
+      "difficulty": "Dificultad",
+      "length": "Duración",
+      "status": "Estado",
+      "allSections": "Todas las secciones",
+      "allDifficulties": "Todas las dificultades",
+      "allLengths": "Cualquier duración",
+      "allStatuses": "Cualquier estado",
+      "lengthShort": "Corta (5 min o menos)",
+      "lengthMedium": "Media (6–10 min)",
+      "lengthLong": "Larga (11 min o más)",
+      "statusNotStarted": "Sin empezar",
+      "statusInProgress": "En progreso",
+      "statusDone": "Completada",
+      "reset": "Quitar filtros",
+      "results": "Mostrando {shown} de {total} lecciones",
+      "noResultsTitle": "Ninguna lección coincide con estos filtros",
+      "noResultsBody": "Prueba con otra sección, dificultad, duración o estado, o quita los filtros para ver el curso completo."
+    }
   },
   "showcase": {
     "eyebrow": "Proyectos de estudiantes",
