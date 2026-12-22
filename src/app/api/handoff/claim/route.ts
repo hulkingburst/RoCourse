@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { trustedIp } from "@/lib/auth-limiter";
 import {
   HANDOFF_TOKEN_RE,
@@ -32,8 +33,12 @@ const limitKey = (ip: string) => `handoff-claim:${ip}`;
  * Expired rows are rejected and removed; a missing row (already used) is 404.
  *
  * If the row is bound to a user id (set server-side from the old host's
- * session), the response also sets a fresh NextAuth session cookie on this
- * origin for that same account. The user id is never returned in the body.
+ * session), the response sets a fresh NextAuth session cookie on this origin
+ * for that same account, unless the visitor is already signed in to that
+ * account. An existing session is never replaced: a token bound to a
+ * different account is refused with 409 and keeps the token claimable by its
+ * owner. The user id is never returned in the body, and the owner's email is
+ * only ever exposed masked through the preview route.
  */
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
@@ -94,6 +99,31 @@ export async function POST(request: Request) {
     );
   }
 
+  const boundUserId = (row as { userId?: string | null }).userId ?? null;
+  let currentUserId: string | null = null;
+  if (boundUserId) {
+    try {
+      const session = await auth();
+      if (
+        typeof session?.user?.id === "string" &&
+        session.user.id.length > 0
+      ) {
+        currentUserId = session.user.id;
+      }
+    } catch {
+      return NextResponse.json(
+        { error: "Session check failed" },
+        { status: 503, headers: PRIVATE_JSON_HEADERS }
+      );
+    }
+    if (currentUserId && currentUserId !== boundUserId) {
+      return NextResponse.json(
+        { error: "This link belongs to a different account" },
+        { status: 409, headers: PRIVATE_JSON_HEADERS }
+      );
+    }
+  }
+
   const deleted = await prisma.progressHandoff.deleteMany({
     where: { id: token },
   });
@@ -104,14 +134,15 @@ export async function POST(request: Request) {
     );
   }
 
-  // Move the old origin's signed-in session to this origin, if the handoff was
-  // bound to an account. Re-check the account exists before minting a cookie.
+  // Move the old origin's signed-in session to this origin only when the
+  // visitor has no session yet. Claiming a token bound to the same account
+  // keeps the existing cookie; a different account was refused above. Re-check
+  // the account exists before minting a cookie.
   let setCookie: string | null = null;
   let signedIn = false;
-  const userId = (row as { userId?: string | null }).userId ?? null;
-  if (userId) {
+  if (boundUserId) {
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: boundUserId },
       select: {
         id: true,
         email: true,
@@ -123,16 +154,20 @@ export async function POST(request: Request) {
       },
     });
     if (user) {
-      try {
-        setCookie = await createSessionCookie(
-          request,
-          user as unknown as SessionUserRecord
-        );
+      if (currentUserId === boundUserId) {
         signedIn = true;
-      } catch {
-        // Session transfer is optional; the progress payload still lands.
-        setCookie = null;
-        signedIn = false;
+      } else {
+        try {
+          setCookie = await createSessionCookie(
+            request,
+            user as unknown as SessionUserRecord
+          );
+          signedIn = true;
+        } catch {
+          // Session transfer is optional; the progress payload still lands.
+          setCookie = null;
+          signedIn = false;
+        }
       }
     }
   }

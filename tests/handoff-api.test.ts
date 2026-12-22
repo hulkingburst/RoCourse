@@ -97,6 +97,7 @@ vi.mock("@/lib/rate-limit", () => ({
 
 const createRoute = await import("@/app/api/handoff/route");
 const claimRoute = await import("@/app/api/handoff/claim/route");
+const previewRoute = await import("@/app/api/handoff/preview/route");
 
 const validPayload = {
   progress: sanitizeSnapshot({
@@ -124,6 +125,18 @@ function claimRequest(
   token: unknown,
   headers: Record<string, string> = {},
   url = "https://rocourse.dev/api/handoff/claim"
+) {
+  return new Request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify({ token }),
+  });
+}
+
+function previewRequest(
+  token: unknown,
+  headers: Record<string, string> = {},
+  url = "https://rocourse.dev/api/handoff/preview"
 ) {
   return new Request(url, {
     method: "POST",
@@ -339,6 +352,8 @@ describe("signed-in handoff and one-time session transfer", () => {
     expect(created.signedIn).toBe(true);
     expect(mocks.rows.get(created.token)?.userId).toBe(testUser.id);
 
+    // The visitor on the new origin is signed out before claiming.
+    mocks.auth.mockResolvedValue(null);
     const claim = await claimRoute.POST(claimRequest(created.token));
     expect(claim.status).toBe(200);
     const body = (await claim.json()) as {
@@ -394,6 +409,7 @@ describe("signed-in handoff and one-time session transfer", () => {
     expect(created.signedIn).toBe(true);
     expect(mocks.rows.get(created.token)?.userId).toBe(testUser.id);
 
+    mocks.auth.mockResolvedValue(null);
     const claim = await claimRoute.POST(claimRequest(created.token));
     expect(claim.status).toBe(200);
     const body = (await claim.json()) as { signedIn: boolean };
@@ -430,6 +446,7 @@ describe("signed-in handoff and one-time session transfer", () => {
   it("does not set a cookie when the bound account no longer exists", async () => {
     mocks.auth.mockResolvedValue({ user: { id: "deleted-user" } });
     const token = await createToken();
+    mocks.auth.mockResolvedValue(null);
     const claim = await claimRoute.POST(claimRequest(token));
     expect(claim.status).toBe(200);
     const body = (await claim.json()) as { signedIn: boolean; ok: boolean };
@@ -442,26 +459,64 @@ describe("signed-in handoff and one-time session transfer", () => {
     mocks.users.set(testUser.id, testUser);
     mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
     const token = await createToken();
+    const expiredToken = await createToken();
+    (mocks.rows.get(expiredToken) as HandoffRow).expiresAt = new Date(
+      Date.now() - 1000
+    );
 
+    mocks.auth.mockResolvedValue(null);
     const first = await claimRoute.POST(claimRequest(token));
     expect(first.headers.get("set-cookie")).toBeTruthy();
     const second = await claimRoute.POST(claimRequest(token));
     expect(second.status).toBe(404);
     expect(second.headers.get("set-cookie")).toBeNull();
 
-    const expiredToken = await createToken();
-    (mocks.rows.get(expiredToken) as HandoffRow).expiresAt = new Date(
-      Date.now() - 1000
-    );
     const expired = await claimRoute.POST(claimRequest(expiredToken));
     expect(expired.status).toBe(410);
     expect(expired.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("keeps an existing session for the same account instead of replacing it", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+
+    const claim = await claimRoute.POST(claimRequest(token));
+    expect(claim.status).toBe(200);
+    const body = (await claim.json()) as { ok: boolean; signedIn: boolean };
+    expect(body.ok).toBe(true);
+    expect(body.signedIn).toBe(true);
+    expect(claim.headers.get("set-cookie")).toBeNull();
+    expect(mocks.rows.has(token)).toBe(false);
+  });
+
+  it("refuses a token for a different signed-in account and keeps it claimable", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+
+    mocks.auth.mockResolvedValue({ user: { id: "other-account" } });
+    const refused = await claimRoute.POST(claimRequest(token));
+    expect(refused.status).toBe(409);
+    expect(refused.headers.get("set-cookie")).toBeNull();
+    const refusedBody = (await refused.json()) as Record<string, unknown>;
+    expect(refusedBody.payload).toBeUndefined();
+    expect(JSON.stringify(refusedBody)).not.toContain(testUser.id);
+    expect(mocks.rows.has(token)).toBe(true);
+
+    // The token owner can still claim it later when signed out.
+    mocks.auth.mockResolvedValue(null);
+    const retry = await claimRoute.POST(claimRequest(token));
+    expect(retry.status).toBe(200);
+    const retryBody = (await retry.json()) as { signedIn: boolean };
+    expect(retryBody.signedIn).toBe(true);
   });
 
   it("uses the non-secure cookie name on plain HTTP (local preview)", async () => {
     mocks.users.set(testUser.id, testUser);
     mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
     const token = await createToken();
+    mocks.auth.mockResolvedValue(null);
     const claim = await claimRoute.POST(
       claimRequest(
         token,
@@ -473,5 +528,61 @@ describe("signed-in handoff and one-time session transfer", () => {
     const setCookie = claim.headers.get("set-cookie");
     expect(setCookie).toMatch(/^authjs\.session-token=/);
     expect(setCookie).not.toContain("Secure");
+  });
+});
+
+describe("POST /api/handoff/preview", () => {
+  it("returns the masked account email without claiming the token", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+    mocks.auth.mockResolvedValue(null);
+
+    const response = await previewRoute.POST(previewRequest(token));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      signedIn: true,
+      maskedEmail: "l****@example.com",
+      conflict: false,
+    });
+    expect(mocks.rows.has(token)).toBe(true);
+  });
+
+  it("describes a guest token and rejects invalid or unknown tokens", async () => {
+    const token = await createToken();
+    const response = await previewRoute.POST(previewRequest(token));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      signedIn: false,
+      maskedEmail: null,
+      conflict: false,
+    });
+    expect(mocks.rows.has(token)).toBe(true);
+    expect(
+      (await previewRoute.POST(previewRequest("a".repeat(64)))).status
+    ).toBe(404);
+    expect(
+      (await previewRoute.POST(previewRequest("not-a-token"))).status
+    ).toBe(400);
+  });
+
+  it("flags a conflict when the visitor is signed in to a different account", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+    mocks.auth.mockResolvedValue({ user: { id: "other-account" } });
+
+    const response = await previewRoute.POST(previewRequest(token));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      signedIn: true,
+      maskedEmail: "l****@example.com",
+      conflict: true,
+    });
+    expect(mocks.rows.has(token)).toBe(true);
   });
 });
