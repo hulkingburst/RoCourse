@@ -1,4 +1,5 @@
 import type { FinishedPath, LessonRecord } from "@/lib/progress-store";
+import { prohibitedNameReason } from "@/lib/profanity";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { MAX_LIFETIME_XP, isValidWeekKey } from "@/lib/xp";
@@ -321,12 +322,16 @@ function validateGuest(
   ) {
     return { ok: false };
   }
+  const cleaned = ((raw.name as string | undefined) ?? "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, 24);
   return {
     ok: true,
     guest: {
       guestId: raw.guestId,
       token: (raw.token as string | null | undefined) ?? null,
-      name: (raw.name as string | undefined) ?? "",
+      name: prohibitedNameReason(cleaned) ? "" : cleaned,
     },
   };
 }
@@ -694,7 +699,7 @@ export function safeHandoffDestination(raw: string | null | undefined): string {
   try {
     const url = new URL(trimmed, "https://rocourse.dev");
     if (url.origin !== "https://rocourse.dev") return "/lessons";
-    if (url.pathname === HANDOFF_PATH || url.pathname.startsWith("/api/")) {
+    if (isHandoffPath(url.pathname) || url.pathname.startsWith("/api/")) {
       return "/lessons";
     }
     return `${url.pathname}${url.search}`;
@@ -714,9 +719,13 @@ export function buildHandoffUrl(
   return `${origin}${HANDOFF_PATH}?token=${encodeURIComponent(token)}&to=${encodeURIComponent(safeDestination)}`;
 }
 
-/** Whether a path is the handoff route (with or without a trailing slash). */
+/**
+ * Whether a path is the handoff route (with or without a trailing slash),
+ * optionally prefixed with a locale such as `/en` or `/es`.
+ */
 export function isHandoffPath(pathname: string): boolean {
-  return pathname === HANDOFF_PATH || pathname === `${HANDOFF_PATH}/`;
+  const path = pathname.replace(/^\/(?:en|es)(?=\/handoff(?:\/|$))/, "");
+  return path === HANDOFF_PATH || path === `${HANDOFF_PATH}/`;
 }
 
 /**

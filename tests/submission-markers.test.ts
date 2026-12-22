@@ -210,6 +210,24 @@ describe("showcase submission marker validation", () => {
     expect(sent.body).not.toMatch(/<!--\s*SC:URL:/);
   });
 
+  it("strips overlapping markers from the account display name until stable", async () => {
+    mocks.userFindUnique.mockResolvedValue({
+      name: "<!<!---- SC:URL:https://evil.example",
+      handle: "learner",
+    });
+
+    const response = await submitShowcase(
+      postJson("https://rocourse.test/api/showcase/submit", showcaseFields)
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as {
+      body: string;
+    };
+    expect(sent.body).not.toMatch(/<!--\s*SC:URL:/);
+  });
+
   it("still accepts a normal game URL", async () => {
     const response = await submitShowcase(
       postJson("https://rocourse.test/api/showcase/submit", {

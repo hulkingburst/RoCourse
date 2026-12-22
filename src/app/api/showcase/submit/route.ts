@@ -111,7 +111,12 @@ export async function POST(request: Request) {
     where: { id: session.user.id },
     select: { name: true, handle: true },
   });
-  const displayName = (user?.name || "Learner").replace(/<!--|-->|[\r\n]/g, "");
+  let displayName = user?.name || "Learner";
+  let nextDisplayName = displayName.replace(/<!--|-->|[\r\n]/g, "");
+  while (nextDisplayName !== displayName) {
+    displayName = nextDisplayName;
+    nextDisplayName = displayName.replace(/<!--|-->|[\r\n]/g, "");
+  }
   const handle = user?.handle ?? (await ensureHandle(session.user.id));
 
   const lines: string[] = [];

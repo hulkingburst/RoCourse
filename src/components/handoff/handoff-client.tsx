@@ -131,19 +131,18 @@ function applyGuestIdentity(guest: HandoffGuest): void {
   const current = useGuestStore.getState();
   if (current.guestId === guest.guestId) {
     const token = current.token ?? guest.token;
-    const name = current.name || guest.name;
-    if (token !== current.token || name !== current.name) {
-      useGuestStore.setState({ token, name });
+    if (token !== current.token) {
+      useGuestStore.setState({ token });
+    }
+    if (!current.name && guest.name) {
+      current.setName(guest.name);
     }
     return;
   }
   // Never overwrite an identity the learner already used on the new site.
   if (current.name || current.token) return;
-  useGuestStore.setState({
-    guestId: guest.guestId,
-    token: guest.token,
-    name: guest.name,
-  });
+  useGuestStore.setState({ guestId: guest.guestId, token: guest.token });
+  if (guest.name) useGuestStore.getState().setName(guest.name);
 }
 
 type Phase = "working" | "sender-error" | "receiver-error";

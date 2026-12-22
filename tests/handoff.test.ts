@@ -8,6 +8,7 @@ import {
   buildHandoffUrl,
   createHandoffToken,
   isAllowedHandoffOrigin,
+  isHandoffPath,
   parseGuestStorage,
   parseProgressStorage,
   parseStoredHandoffPayload,
@@ -160,6 +161,22 @@ describe("handoff payload validation", () => {
       { guestId: "guest-12345678" as string, token: "x".repeat(5000), name: "A" },
     ]) {
       expect(validateHandoffPayload({ guest }).ok).toBe(false);
+    }
+  });
+
+  it("cleans and moderates guest names", () => {
+    const cleaned = validateHandoffPayload({
+      guest: { guestId: "guest-12345678", token: "tok", name: " \u0000 Sam \u001F " },
+    });
+    expect(cleaned.ok).toBe(true);
+    if (cleaned.ok) expect(cleaned.payload.guest?.name).toBe("Sam");
+
+    for (const bad of ["sam@example.com", "www.evil.example", "bob the ass"]) {
+      const checked = validateHandoffPayload({
+        guest: { guestId: "guest-12345678", token: "tok", name: bad },
+      });
+      expect(checked.ok).toBe(true);
+      if (checked.ok) expect(checked.payload.guest?.name).toBe("");
     }
   });
 
@@ -581,11 +598,34 @@ describe("handoff URL and origin helpers", () => {
       "//evil.example/x",
       "/\\evil.example",
       "/handoff?token=abc",
+      "/es/handoff",
+      "/es/handoff?token=abc",
+      "/en/handoff",
+      "/es/handoff/",
+      "/en/handoff/",
       "/api/sync",
       "javascript:alert(1)",
       "/lessons\nx",
     ]) {
       expect(safeHandoffDestination(bad)).toBe("/lessons");
+    }
+    expect(safeHandoffDestination("/es/lessons")).toBe("/es/lessons");
+    expect(safeHandoffDestination("/en/lessons")).toBe("/en/lessons");
+  });
+
+  it("recognizes the handoff route with or without an /en or /es prefix", () => {
+    for (const path of [
+      "/handoff",
+      "/handoff/",
+      "/es/handoff",
+      "/es/handoff/",
+      "/en/handoff",
+      "/en/handoff/",
+    ]) {
+      expect(isHandoffPath(path)).toBe(true);
+    }
+    for (const path of ["/es/lessons", "/en/lessons", "/handoffs", "/es/handoffs", "/handoff/x"]) {
+      expect(isHandoffPath(path)).toBe(false);
     }
   });
 
