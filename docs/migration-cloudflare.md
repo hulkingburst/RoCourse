@@ -185,9 +185,17 @@ leaves the old entry), they just stop caching.
   same path and query on `rocourse.dev`, while page navigations serve the
   tiny progress-handoff page on the old origin so its localStorage can be
   carried across (see `/handoff`, `src/lib/handoff.ts`, the
-  `ProgressHandoff` table, and `/api/handoff` + `/api/handoff/claim`). Attach
-  `www.rocourse.dev` to the Worker in Cloudflare (Settings → Domains & Routes)
-  for the www redirect to take effect; keep `AUTH_SECRET` matching Vercel's.
+  `ProgressHandoff` table, and `/api/handoff` + `/api/handoff/claim`). The
+  handoff page posts same-origin to `/api/handoff` on the old host (the proxy
+  passes that one path there), so the route reads the old host's session with
+  `auth()` and binds the account id server-side (`ProgressHandoff.userId`);
+  claiming the token on the canonical site sets a fresh NextAuth session
+  cookie there for that account and pulls cloud progress. Keep
+  `AUTH_SECRET` the same on Vercel and Cloudflare; if the old Vercel
+  deployment ever has a different secret, old-host sessions still decode
+  there with its own secret and the new cookie is minted with the canonical
+  site's secret. Attach `www.rocourse.dev` to the Worker in Cloudflare
+  (Settings → Domains & Routes) for the www redirect to take effect.
 - **Static asset caching**: Workers Static Assets serve `_next/static/*` with
   `max-age=0, must-revalidate`. A `public/_headers` entry
   (`/_next/static/*` → `public,max-age=31536000,immutable`) restores Next's

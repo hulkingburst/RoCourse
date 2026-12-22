@@ -40,9 +40,39 @@ describe("legacy Vercel host redirect map", () => {
     }
   });
 
-  it("does not redirect the handoff page", () => {
+  it("does not redirect the handoff page or the handoff create endpoint", () => {
     expect(legacyRedirectMap("/handoff", "", config)).toBeNull();
     expect(legacyRedirectMap("/handoff/", "?to=%2Flessons", config)).toBeNull();
+    expect(legacyRedirectMap("/api/handoff", "", config)).toBeNull();
+  });
+
+  it("serves POST /api/handoff on the legacy origin same-origin but 301s claim", () => {
+    expect(
+      domainAction(
+        request({
+          host: "ro-course.vercel.app",
+          pathname: "/api/handoff",
+          method: "POST",
+          accept: "*/*",
+        }),
+        config
+      )
+    ).toEqual({ type: "pass" });
+    expect(
+      domainAction(
+        request({
+          host: "ro-course.vercel.app",
+          pathname: "/api/handoff/claim",
+          method: "POST",
+          accept: "*/*",
+        }),
+        config
+      )
+    ).toEqual({
+      type: "redirect",
+      status: 301,
+      location: "https://rocourse.dev/api/handoff/claim",
+    });
   });
 
   it("uses the configured site origin", () => {

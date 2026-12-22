@@ -1,11 +1,13 @@
 import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { trustedIp } from "@/lib/auth-limiter";
 import {
   HANDOFF_TTL_MS,
   MAX_HANDOFF_BYTES,
   createHandoffToken,
   isAllowedHandoffOrigin,
+  snapshotHasProgress,
   validateHandoffPayload,
 } from "@/lib/handoff";
 import { PRIVATE_JSON_HEADERS } from "@/lib/private-json";
@@ -50,8 +52,11 @@ export async function OPTIONS(request: Request) {
 
 /**
  * Stores a validated progress handoff under a fresh random single-use token.
- * Only the retired origin (or this site / same host) may post one; the payload
- * is strictly checked against the ProgressSnapshot schema and capped in size.
+ * The handoff page on the old host posts same-origin, so this route can read
+ * that host's NextAuth session with `auth()` and bind the account id to the
+ * token server-side (the client body can never choose a user id). A signed-in
+ * learner with empty local storage still gets a token so the claim on the new
+ * site can sign them in and pull their cloud progress.
  */
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -93,6 +98,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid payload" }, { status: 400, headers });
   }
 
+  // Read the session on this origin (the old host when the sender posted
+  // same-origin). A failure here must not block a guest's local progress.
+  let userId: string | null = null;
+  try {
+    const session = await auth();
+    if (typeof session?.user?.id === "string" && session.user.id.length > 0) {
+      userId = session.user.id;
+    }
+  } catch {
+    userId = null;
+  }
+
+  const hasLocalData =
+    (checked.payload.progress
+      ? snapshotHasProgress(checked.payload.progress)
+      : false) || Boolean(checked.payload.guest);
+
+  // A guest with nothing stored needs no token; tell the sender to go on.
+  if (!hasLocalData && !userId) {
+    return NextResponse.json(
+      { token: null, empty: true, signedIn: false },
+      { headers }
+    );
+  }
+
   // Best-effort cleanup of expired tokens, at most once per interval so a
   // burst of handoffs does not pay a delete on every request.
   if (Date.now() - lastSweepAt > SWEEP_INTERVAL_MS) {
@@ -113,6 +143,7 @@ export async function POST(request: Request) {
     data: {
       id: token,
       data: checked.payload as unknown as Prisma.InputJsonValue,
+      userId,
       expiresAt,
     },
   });
@@ -121,7 +152,7 @@ export async function POST(request: Request) {
   await pruneRateLimits();
 
   return NextResponse.json(
-    { token, expiresAt: expiresAt.toISOString() },
+    { token, expiresAt: expiresAt.toISOString(), signedIn: Boolean(userId) },
     { status: 201, headers }
   );
 }

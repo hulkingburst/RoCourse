@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { SITE_URL } from "./src/lib/site";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+// Cross-origin handoff fallback (legacy host -> canonical API) needs the
+// canonical origin in connect-src. Same-origin creation is the primary path.
+const canonicalOrigin = new URL(SITE_URL).origin;
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -35,7 +39,7 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: data:",
   "font-src 'self' data:",
   "connect-src 'self' https://vercel.com https://*.public.blob.vercel-storage.com " +
-    `${analyticsConnectSrc} https://*.r2.cloudflarestorage.com https://*.r2.dev`,
+    `${analyticsConnectSrc} https://*.r2.cloudflarestorage.com https://*.r2.dev ${canonicalOrigin}`,
   "worker-src 'self'",
   "frame-ancestors 'self'",
   "base-uri 'self'",

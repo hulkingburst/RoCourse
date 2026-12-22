@@ -2448,5 +2448,14 @@
     "followersCount": "{count, plural, one {# seguidor} other {# seguidores}}",
     "followingCount": "{count, plural, one {# siguiendo} other {# siguiendo}}",
     "error": "No se pudo actualizar. Inténtalo de nuevo en un momento."
+  },
+  "handoff": {
+    "moving": "Trasladando tu progreso…",
+    "sending": "Enviando tu progreso a RoCourse…",
+    "saving": "Guardando tu progreso…",
+    "errorTitle": "No pudimos trasladar tu progreso automáticamente",
+    "errorBody": "Tu progreso sigue guardado en el sitio anterior o en este navegador. Si tienes una cuenta, inicia sesión en rocourse.dev con el mismo correo y contraseña para recuperar tu progreso en la nube.",
+    "retry": "Intentar de nuevo",
+    "goToLessons": "Ir a las lecciones"
   }
 }

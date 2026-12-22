@@ -345,6 +345,7 @@ const MODELS: Record<string, ModelDef> = {
     columns: {
       id: "string",
       data: "json",
+      userId: "string",
       createdAt: "datetime",
       expiresAt: "datetime",
     },

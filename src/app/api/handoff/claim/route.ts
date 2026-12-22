@@ -4,6 +4,10 @@ import {
   HANDOFF_TOKEN_RE,
   parseStoredHandoffPayload,
 } from "@/lib/handoff";
+import {
+  createSessionCookie,
+  type SessionUserRecord,
+} from "@/lib/handoff-session";
 import { PRIVATE_JSON_HEADERS } from "@/lib/private-json";
 import { prisma } from "@/lib/prisma";
 import {
@@ -26,6 +30,10 @@ const limitKey = (ip: string) => `handoff-claim:${ip}`;
  * `deleteMany` and only the request whose delete affected one row receives the
  * payload, so two concurrent claims of the same token can never both succeed.
  * Expired rows are rejected and removed; a missing row (already used) is 404.
+ *
+ * If the row is bound to a user id (set server-side from the old host's
+ * session), the response also sets a fresh NextAuth session cookie on this
+ * origin for that same account. The user id is never returned in the body.
  */
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) {
@@ -96,11 +104,46 @@ export async function POST(request: Request) {
     );
   }
 
+  // Move the old origin's signed-in session to this origin, if the handoff was
+  // bound to an account. Re-check the account exists before minting a cookie.
+  let setCookie: string | null = null;
+  let signedIn = false;
+  const userId = (row as { userId?: string | null }).userId ?? null;
+  if (userId) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        handle: true,
+        avatar: true,
+        title: true,
+        status: true,
+      },
+    });
+    if (user) {
+      try {
+        setCookie = await createSessionCookie(
+          request,
+          user as unknown as SessionUserRecord
+        );
+        signedIn = true;
+      } catch {
+        // Session transfer is optional; the progress payload still lands.
+        setCookie = null;
+        signedIn = false;
+      }
+    }
+  }
+
   await recordRateLimit(limitKey(ip));
   await pruneRateLimits();
 
-  return NextResponse.json(
-    { ok: true, payload: checked.payload },
+  const response = NextResponse.json(
+    { ok: true, payload: checked.payload, signedIn },
     { headers: PRIVATE_JSON_HEADERS }
   );
+  if (setCookie) response.headers.append("Set-Cookie", setCookie);
+  return response;
 }

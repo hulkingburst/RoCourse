@@ -2448,5 +2448,14 @@
     "followersCount": "{count, plural, one {# follower} other {# followers}}",
     "followingCount": "{count, plural, one {# following} other {# following}}",
     "error": "Couldn't update. Please try again in a moment."
+  },
+  "handoff": {
+    "moving": "Moving your progress…",
+    "sending": "Sending your progress to RoCourse…",
+    "saving": "Saving your progress…",
+    "errorTitle": "We could not move your progress automatically",
+    "errorBody": "Your progress is still saved on the old site or in this browser. If you have an account, sign in on rocourse.dev with the same email and password to get your cloud progress back.",
+    "retry": "Try again",
+    "goToLessons": "Go to lessons"
   }
 }

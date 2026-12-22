@@ -286,6 +286,10 @@ model Follow {
 model ProgressHandoff {
   id        String   @id
   data      Json
+  // Set only from the server-side session on the origin that created the
+  // handoff, never from the client body. Lets the claim on the canonical site
+  // mint a fresh session cookie for that same account (one-time login move).
+  userId    String?
   createdAt DateTime @default(now())
   expiresAt DateTime
 

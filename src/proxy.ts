@@ -40,7 +40,12 @@ export function proxy(request: NextRequest) {
     // opened (the page reads window.location for the destination), because a
     // 301 to the new origin could not read the old origin's localStorage.
     const rewriteUrl = url.clone();
-    rewriteUrl.pathname = "/en/handoff";
+    const destination = action.destination;
+    const wantsSpanish =
+      destination === "/es" ||
+      destination.startsWith("/es/") ||
+      destination.startsWith("/es?");
+    rewriteUrl.pathname = wantsSpanish ? "/es/handoff" : "/en/handoff";
     rewriteUrl.search = "";
     const response = NextResponse.rewrite(rewriteUrl);
     response.headers.set("X-Robots-Tag", "noindex, nofollow");

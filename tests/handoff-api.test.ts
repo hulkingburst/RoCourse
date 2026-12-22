@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { decode } from "next-auth/jwt";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HANDOFF_TTL_MS, MAX_HANDOFF_BYTES } from "@/lib/handoff";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import type { ProgressSnapshot } from "@/lib/sync-types";
@@ -6,21 +7,49 @@ import type { ProgressSnapshot } from "@/lib/sync-types";
 interface HandoffRow {
   id: string;
   data: unknown;
+  userId: string | null;
   createdAt: Date;
   expiresAt: Date;
 }
 
+interface UserRow {
+  id: string;
+  email: string;
+  name: string;
+  handle: string | null;
+  avatar: string | null;
+  title: string | null;
+  status: string | null;
+}
+
+const TEST_SECRET = "handoff-test-secret-0123456789abcdef";
+
 const mocks = vi.hoisted(() => {
   const rows = new Map<string, HandoffRow>();
+  const users = new Map<string, UserRow>();
   return {
     rows,
+    users,
+    auth: vi.fn(async (): Promise<{ user: { id: string } } | null> => null),
     prisma: {
       progressHandoff: {
-        create: vi.fn(async ({ data }: { data: HandoffRow }) => {
-          const row = { ...data, createdAt: new Date() };
-          rows.set(data.id, row);
-          return row;
-        }),
+        create: vi.fn(
+          async ({
+            data,
+          }: {
+            data: Omit<HandoffRow, "createdAt" | "userId"> & {
+              userId?: string | null;
+            };
+          }) => {
+            const row: HandoffRow = {
+              ...data,
+              userId: data.userId ?? null,
+              createdAt: new Date(),
+            };
+            rows.set(data.id, row);
+            return row;
+          }
+        ),
         findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
           return rows.get(where.id) ?? null;
         }),
@@ -45,6 +74,12 @@ const mocks = vi.hoisted(() => {
           }
         ),
       },
+      user: {
+        findUnique: vi.fn(
+          async ({ where }: { where: { id: string } }) =>
+            users.get(where.id) ?? null
+        ),
+      },
     },
     rateLimited: vi.fn(async () => false),
     recordRateLimit: vi.fn(async () => {}),
@@ -53,6 +88,7 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
+vi.mock("@/lib/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/rate-limit", () => ({
   isRateLimited: mocks.rateLimited,
   recordRateLimit: mocks.recordRateLimit,
@@ -84,30 +120,54 @@ function createRequest(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
-function claimRequest(token: unknown, headers: Record<string, string> = {}) {
-  return new Request("https://rocourse.dev/api/handoff/claim", {
+function claimRequest(
+  token: unknown,
+  headers: Record<string, string> = {},
+  url = "https://rocourse.dev/api/handoff/claim"
+) {
+  return new Request(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify({ token }),
   });
 }
 
-async function createToken(): Promise<string> {
-  const response = await createRoute.POST(
-    createRequest(validPayload, { Origin: "https://ro-course.vercel.app" })
-  );
+async function createToken(
+  payload: unknown = validPayload,
+  headers: Record<string, string> = { Origin: "https://ro-course.vercel.app" }
+): Promise<string> {
+  const response = await createRoute.POST(createRequest(payload, headers));
   const body = (await response.json()) as { token: string };
   return body.token;
 }
 
+const testUser: UserRow = {
+  id: "user-signed-in-123",
+  email: "learner@example.com",
+  name: "Learner",
+  handle: "learner",
+  avatar: null,
+  title: null,
+  status: null,
+};
+
 beforeEach(() => {
   mocks.rows.clear();
+  mocks.users.clear();
   vi.clearAllMocks();
+  vi.stubEnv("AUTH_SECRET", TEST_SECRET);
+  mocks.auth.mockResolvedValue(null);
   mocks.rateLimited.mockResolvedValue(false);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("POST /api/handoff (create)", () => {
   it("stores a valid payload under a random token with a short expiry and CORS header", async () => {
+    // A guest handoff (no server session) is not bound to any account.
+    expect(mocks.rows.size).toBe(0);
     const before = Date.now();
     const response = await createRoute.POST(
       createRequest(validPayload, { Origin: "https://ro-course.vercel.app" })
@@ -188,6 +248,7 @@ describe("POST /api/handoff (create)", () => {
       mocks.rows.set("expired", {
         id: "expired",
         data: validPayload,
+        userId: null,
         createdAt: new Date(realNow - 20 * 60 * 1000),
         expiresAt: new Date(realNow - 10 * 60 * 1000),
       });
@@ -259,5 +320,158 @@ describe("POST /api/handoff/claim (single use)", () => {
     mocks.rateLimited.mockResolvedValue(true);
     const response = await claimRoute.POST(claimRequest("a".repeat(64)));
     expect(response.status).toBe(429);
+  });
+});
+
+describe("signed-in handoff and one-time session transfer", () => {
+  it("binds the server session user id to the token and sets a session cookie on claim", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+
+    const createResponse = await createRoute.POST(
+      createRequest(validPayload, { Origin: "https://ro-course.vercel.app" })
+    );
+    expect(createResponse.status).toBe(201);
+    const created = (await createResponse.json()) as {
+      token: string;
+      signedIn: boolean;
+    };
+    expect(created.signedIn).toBe(true);
+    expect(mocks.rows.get(created.token)?.userId).toBe(testUser.id);
+
+    const claim = await claimRoute.POST(claimRequest(created.token));
+    expect(claim.status).toBe(200);
+    const body = (await claim.json()) as {
+      ok: boolean;
+      payload: unknown;
+      signedIn: boolean;
+    };
+    expect(body.ok).toBe(true);
+    expect(body.signedIn).toBe(true);
+    expect(body.payload).toEqual(validPayload);
+    expect(JSON.stringify(body)).not.toContain(testUser.id);
+    expect(mocks.rows.has(created.token)).toBe(false);
+
+    const setCookie = claim.headers.get("set-cookie");
+    expect(setCookie).toBeTruthy();
+    expect(setCookie).toMatch(/^__Secure-authjs\.session-token=/);
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("Secure");
+    expect(setCookie).toContain("SameSite=Lax");
+    expect(setCookie).toContain("Path=/");
+    expect(setCookie).toContain(`Max-Age=${30 * 24 * 60 * 60}`);
+
+    const cookieValue = (setCookie as string).split(";")[0].split("=").slice(1).join("=");
+    const decoded = (await decode({
+      token: cookieValue,
+      secret: TEST_SECRET,
+      salt: "__Secure-authjs.session-token",
+    })) as Record<string, unknown> | null;
+    expect(decoded).toBeTruthy();
+    expect(decoded?.id).toBe(testUser.id);
+    expect(decoded?.email).toBe(testUser.email);
+    expect(decoded?.name).toBe(testUser.name);
+    expect(decoded?.handle).toBe(testUser.handle);
+    expect(typeof decoded?.exp).toBe("number");
+  });
+
+  it("transfers a signed-in learner whose old host localStorage is empty", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+
+    const createResponse = await createRoute.POST(
+      createRequest(
+        { progress: {} },
+        { Origin: "https://ro-course.vercel.app" }
+      )
+    );
+    expect(createResponse.status).toBe(201);
+    const created = (await createResponse.json()) as {
+      token: string;
+      signedIn: boolean;
+    };
+    expect(created.token).toMatch(/^[0-9a-f]{64}$/);
+    expect(created.signedIn).toBe(true);
+    expect(mocks.rows.get(created.token)?.userId).toBe(testUser.id);
+
+    const claim = await claimRoute.POST(claimRequest(created.token));
+    expect(claim.status).toBe(200);
+    const body = (await claim.json()) as { signedIn: boolean };
+    expect(body.signedIn).toBe(true);
+    expect(claim.headers.get("set-cookie")).toMatch(
+      /^__Secure-authjs\.session-token=/
+    );
+  });
+
+  it("returns no token for an empty guest handoff, but still includes signedIn:false", async () => {
+    const response = await createRoute.POST(
+      createRequest({ progress: {} }, { Origin: "https://ro-course.vercel.app" })
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      token: null,
+      empty: true,
+      signedIn: false,
+    });
+    expect(mocks.rows.size).toBe(0);
+  });
+
+  it("never accepts a client-supplied user id", async () => {
+    const response = await createRoute.POST(
+      createRequest(
+        { ...validPayload, userId: "attacker-chosen" },
+        { Origin: "https://ro-course.vercel.app" }
+      )
+    );
+    expect(response.status).toBe(400);
+    expect(mocks.rows.size).toBe(0);
+  });
+
+  it("does not set a cookie when the bound account no longer exists", async () => {
+    mocks.auth.mockResolvedValue({ user: { id: "deleted-user" } });
+    const token = await createToken();
+    const claim = await claimRoute.POST(claimRequest(token));
+    expect(claim.status).toBe(200);
+    const body = (await claim.json()) as { signedIn: boolean; ok: boolean };
+    expect(body.ok).toBe(true);
+    expect(body.signedIn).toBe(false);
+    expect(claim.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("does not set a cookie for an expired or reused signed-in token", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+
+    const first = await claimRoute.POST(claimRequest(token));
+    expect(first.headers.get("set-cookie")).toBeTruthy();
+    const second = await claimRoute.POST(claimRequest(token));
+    expect(second.status).toBe(404);
+    expect(second.headers.get("set-cookie")).toBeNull();
+
+    const expiredToken = await createToken();
+    (mocks.rows.get(expiredToken) as HandoffRow).expiresAt = new Date(
+      Date.now() - 1000
+    );
+    const expired = await claimRoute.POST(claimRequest(expiredToken));
+    expect(expired.status).toBe(410);
+    expect(expired.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("uses the non-secure cookie name on plain HTTP (local preview)", async () => {
+    mocks.users.set(testUser.id, testUser);
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+    const claim = await claimRoute.POST(
+      claimRequest(
+        token,
+        { Origin: "http://localhost:3111" },
+        "http://localhost:3111/api/handoff/claim"
+      )
+    );
+    expect(claim.status).toBe(200);
+    const setCookie = claim.headers.get("set-cookie");
+    expect(setCookie).toMatch(/^authjs\.session-token=/);
+    expect(setCookie).not.toContain("Secure");
   });
 });

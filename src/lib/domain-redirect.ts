@@ -12,13 +12,17 @@ import {
  * - `www.rocourse.dev` 301s to `https://rocourse.dev` with the same path and
  *   query.
  * - The retired Vercel host (`ro-course.vercel.app`) is redirect-only:
- *   - Non-document requests (API calls, crawlers, assets) and the handoff API
- *     all 301 to the canonical site with the same path and query.
+ *   - Non-document requests (API calls, crawlers, assets) all 301 to the
+ *     canonical site with the same path and query.
  *   - Browser page navigations serve the small handoff page on the legacy
  *     origin, because only that origin can read its localStorage. The page
  *     sends the progress to the new site and then navigates to the canonical
  *     site with the same path and query.
- *   - `/handoff` itself is the exception: it is always served (never 301'd).
+ *   - `/handoff` itself is always served (never 301'd).
+ *   - `POST /api/handoff` is served on the legacy origin too, so the handoff
+ *     page can post same-origin and the route can read the old host's NextAuth
+ *     session cookie server-side to bind the account to the one-time token.
+ *     `/api/handoff/claim` stays canonical-only (301).
  */
 
 export interface DomainRequestInfo {
@@ -97,6 +101,9 @@ export function domainAction(
   }
 
   if (host === bareHost(config.legacyHost)) {
+    if (info.pathname === "/api/handoff") {
+      return { type: "pass" };
+    }
     if (
       info.pathname === config.handoffPath ||
       info.pathname === `${config.handoffPath}/`
@@ -118,9 +125,9 @@ export function domainAction(
 
 /**
  * The canonical redirect map for the legacy host, independent of request
- * method: every path except the handoff route maps to the same path and query
- * on the canonical site with a 301. The handoff route returns null (it is
- * served, not redirected).
+ * method: every path except the handoff route and the handoff create endpoint
+ * maps to the same path and query on the canonical site with a 301. Those two
+ * paths return null (they are served, not redirected).
  */
 export function legacyRedirectMap(
   pathname: string,
@@ -129,7 +136,8 @@ export function legacyRedirectMap(
 ): string | null {
   if (
     pathname === config.handoffPath ||
-    pathname === `${config.handoffPath}/`
+    pathname === `${config.handoffPath}/` ||
+    pathname === "/api/handoff"
   ) {
     return null;
   }

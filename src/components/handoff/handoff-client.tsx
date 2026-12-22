@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import {
   HANDOFF_TOKEN_RE,
   buildHandoffPayloadFromStorage,
@@ -10,21 +11,18 @@ import {
   mergeAccountWithHandoff,
   mergeHandoffSnapshots,
   safeHandoffDestination,
+  snapshotHasProgress,
   validateHandoffPayload,
   type HandoffGuest,
+  type HandoffPayload,
 } from "@/lib/handoff";
 import { useGuestStore } from "@/lib/guest-store";
-import { useProgressStore } from "@/lib/progress-store";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
-import {
-  LEGACY_SITE_HOST,
-  SITE_URL,
-} from "@/lib/site";
+import { LEGACY_SITE_HOST, SITE_URL } from "@/lib/site";
 import {
   applySnapshot,
   getCompletions,
   getSnapshot,
-  hasAnyProgress,
   pullCloud,
   pushCloud,
   waitForHydration,
@@ -34,14 +32,21 @@ import {
  * The progress-handoff page, served on both origins:
  *
  * - On the retired Vercel origin (ro-course.vercel.app) it reads the local
- *   progress keys, posts them to the canonical site's `/api/handoff`, and then
- *   navigates to the canonical site's `/handoff?token=...&to=<same path>`.
- *   Local data is never cleared. On any failure it sends the learner to
- *   https://rocourse.dev/lessons.
+ *   progress keys and posts them SAME-ORIGIN to `/api/handoff`. That route
+ *   runs on the old host and can read the old host's NextAuth session cookie
+ *   server-side, binding the account id to the single-use token when the
+ *   learner is signed in. The page then navigates to the canonical site's
+ *   `/handoff?token=...&to=<same path>`. Local data is never cleared. A
+ *   cross-origin fallback to the canonical API covers a half-deployed old host.
  * - On the canonical site it claims the single-use token, merges the payload
  *   into localStorage without lowering or deleting anything, merges against
  *   the account when the learner is signed in (account stays the source of
- *   truth), removes the token from the URL, and continues to the original path.
+ *   truth), and continues to the original path. If the token was bound to an
+ *   account, the claim response also carries a fresh session cookie for this
+ *   origin, so the learner is signed in here and SyncHost pulls cloud progress.
+ * - If creating or claiming fails, the page shows an explanation and a
+ *   "Go to lessons" link instead of silently dumping the learner on an empty
+ *   page. Old-host localStorage is left untouched.
  */
 
 function isLocalHost(hostname: string): boolean {
@@ -76,34 +81,50 @@ function readStorage(key: string): string | null {
   }
 }
 
-async function runSender(): Promise<void> {
-  const origin = newSiteOrigin();
-  const destination = legacyDestination();
-  const payload = buildHandoffPayloadFromStorage(readStorage);
-  // Nothing to carry: go straight to the same page on the new site.
-  if (!payload) {
-    window.location.replace(`${origin}${destination}`);
-    return;
-  }
+async function postCreate(
+  url: string,
+  payload: HandoffPayload,
+  credentials: RequestCredentials
+): Promise<Response> {
+  return fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    credentials,
+    cache: "no-store",
+  });
+}
+
+/**
+ * Creates a handoff token. Always posts at least an empty progress object so a
+ * signed-in learner with empty localStorage still gets a token (the old host's
+ * server route reads the session and binds the account; the new page then
+ * signs them in and pulls cloud progress). Returns null when there is nothing
+ * to carry and nobody signed in.
+ */
+async function createHandoffToken(
+  payload: HandoffPayload | null,
+  origin: string
+): Promise<string | null> {
+  const body: HandoffPayload = payload ?? { progress: sanitizeSnapshot({}) };
+  let response: Response | null = null;
   try {
-    const response = await fetch(`${origin}/api/handoff`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      credentials: "omit",
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error("handoff create failed");
-    const body = (await response.json()) as { token?: unknown };
-    if (typeof body.token !== "string" || !HANDOFF_TOKEN_RE.test(body.token)) {
-      throw new Error("handoff token missing");
-    }
-    window.location.replace(buildHandoffUrl(origin, body.token, destination));
+    // Primary path: the old host's own API reads its HttpOnly session cookie.
+    response = await postCreate("/api/handoff", body, "same-origin");
   } catch {
-    // Do not redirect to the original page and do not wipe the old data:
-    // send the learner to the normal lessons page on the new site.
-    window.location.replace(`${origin}/lessons`);
+    response = null;
   }
+  if (!response || !response.ok) {
+    // Fallback: canonical API with CORS (no credentials needed; guest data).
+    response = await postCreate(`${origin}/api/handoff`, body, "omit");
+  }
+  if (!response.ok) throw new Error("handoff create failed");
+  const parsed = (await response.json()) as { token?: unknown; empty?: unknown };
+  if (parsed.token === null && parsed.empty === true) return null;
+  if (typeof parsed.token !== "string" || !HANDOFF_TOKEN_RE.test(parsed.token)) {
+    throw new Error("handoff token missing");
+  }
+  return parsed.token;
 }
 
 function applyGuestIdentity(guest: HandoffGuest): void {
@@ -125,82 +146,163 @@ function applyGuestIdentity(guest: HandoffGuest): void {
   });
 }
 
-async function runReceiver(authenticated: boolean): Promise<void> {
-  const origin = newSiteOrigin();
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get("token");
-  const destination = safeHandoffDestination(params.get("to"));
-  if (!token || !HANDOFF_TOKEN_RE.test(token)) {
-    window.location.replace(`${origin}/lessons`);
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/handoff/claim", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error("handoff claim failed");
-    const body = (await response.json()) as { payload?: unknown };
-    const checked = validateHandoffPayload(body.payload);
-    if (!checked.ok) throw new Error("handoff payload invalid");
-    const incoming = checked.payload;
-
-    await waitForHydration();
-
-    if (incoming.progress) {
-      const existing = sanitizeSnapshot(getSnapshot());
-      const mergedLocal = mergeHandoffSnapshots(existing, incoming.progress);
-
-      if (authenticated) {
-        // Server account data stays the source of truth: merge cloud + local
-        // with the cloud copy winning ties, then write the union back.
-        const cloud = await pullCloud();
-        if (!cloud) throw new Error("handoff cloud unavailable");
-        const cloudSnapshot = cloud.progress
-          ? sanitizeSnapshot(cloud.progress)
-          : sanitizeSnapshot({});
-        const final = hasAnyProgress(cloudSnapshot)
-          ? mergeAccountWithHandoff(cloudSnapshot, mergedLocal)
-          : mergedLocal;
-        const pushed = await pushCloud(final, getCompletions(final), true);
-        if (pushed.status === "error") throw new Error("handoff push failed");
-        applySnapshot(final, final.lastUpdated);
-      } else {
-        applySnapshot(mergedLocal, mergedLocal.lastUpdated);
-      }
-    }
-
-    if (incoming.guest) applyGuestIdentity(incoming.guest);
-
-    window.location.replace(`${origin}${destination}`);
-  } catch {
-    window.location.replace(`${origin}/lessons`);
-  }
-}
+type Phase = "working" | "sender-error" | "receiver-error";
 
 export function HandoffClient() {
+  const t = useTranslations("handoff");
   const { status } = useSession();
-  const startedRef = React.useRef(false);
-  const [message, setMessage] = React.useState("Moving your progress…");
+  const [phase, setPhase] = React.useState<Phase>("working");
+  const [mode, setMode] = React.useState<"sender" | "receiver" | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
+  const lastRunRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     const legacy = isLegacyHost(window.location.hostname);
     if (!legacy && status === "loading") return;
-    if (startedRef.current) return;
-    startedRef.current = true;
+    const key = `${legacy ? "sender" : "receiver"}:${attempt}`;
+    if (lastRunRef.current === key) return;
+    lastRunRef.current = key;
+
+    const origin = newSiteOrigin();
+    const destination = legacyDestination();
+    setPhase("working");
 
     if (legacy) {
-      setMessage("Sending your progress to RoCourse…");
-      void runSender();
-    } else {
-      setMessage("Saving your progress…");
-      void runReceiver(status === "authenticated");
+      setMode("sender");
+      void (async () => {
+        try {
+          const payload = buildHandoffPayloadFromStorage(readStorage);
+          const token = await createHandoffToken(payload, origin);
+          if (!token) {
+            // Nothing stored and no old-host session: normal navigation.
+            window.location.replace(`${origin}${destination}`);
+            return;
+          }
+          window.location.replace(buildHandoffUrl(origin, token, destination));
+        } catch {
+          setPhase("sender-error");
+        }
+      })();
+      return;
     }
-  }, [status]);
+
+    setMode("receiver");
+    void (async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+        if (!token || !HANDOFF_TOKEN_RE.test(token)) {
+          throw new Error("handoff token missing");
+        }
+        const response = await fetch("/api/handoff/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("handoff claim failed");
+        const body = (await response.json()) as {
+          payload?: unknown;
+          signedIn?: unknown;
+        };
+        const checked = validateHandoffPayload(body.payload);
+        if (!checked.ok) throw new Error("handoff payload invalid");
+        const incoming = checked.payload;
+        const sessionTransferred = body.signedIn === true;
+
+        await waitForHydration();
+        const existing = sanitizeSnapshot(getSnapshot());
+        const incomingHasProgress = incoming.progress
+          ? snapshotHasProgress(incoming.progress)
+          : false;
+        const mergedLocal =
+          incomingHasProgress && incoming.progress
+            ? mergeHandoffSnapshots(existing, incoming.progress)
+            : existing;
+
+        let next: ReturnType<typeof sanitizeSnapshot> | null = null;
+        if (sessionTransferred || status === "authenticated") {
+          // Signed in on this origin (just transferred, or already signed in):
+          // pull cloud, merge without loss, write the union back, then apply.
+          const cloud = await pullCloud();
+          if (cloud) {
+            const cloudSnapshot = cloud.progress
+              ? sanitizeSnapshot(cloud.progress)
+              : sanitizeSnapshot({});
+            if (snapshotHasProgress(cloudSnapshot)) {
+              next = mergeAccountWithHandoff(cloudSnapshot, mergedLocal);
+            } else if (snapshotHasProgress(mergedLocal)) {
+              next = mergedLocal;
+            }
+            if (next) {
+              // A push failure must not lose the local result; SyncHost retries
+              // after the full navigation once the session is active.
+              await pushCloud(next, getCompletions(next), true);
+              applySnapshot(next, next.lastUpdated);
+            }
+          } else if (snapshotHasProgress(mergedLocal)) {
+            // Cloud pull failed after a successful session transfer: keep the
+            // merged local data; the destination page retries the cloud pull.
+            next = mergedLocal;
+            applySnapshot(next, next.lastUpdated);
+          }
+        } else if (snapshotHasProgress(mergedLocal)) {
+          next = mergedLocal;
+          applySnapshot(next, next.lastUpdated);
+        }
+
+        if (next) {
+          const stored = sanitizeSnapshot(getSnapshot());
+          if (!snapshotHasProgress(stored)) {
+            throw new Error("handoff apply failed");
+          }
+        }
+        if (incoming.guest) applyGuestIdentity(incoming.guest);
+        window.location.replace(`${origin}${destination}`);
+      } catch {
+        setPhase("receiver-error");
+      }
+    })();
+  }, [attempt, status]);
+
+  if (phase === "sender-error" || phase === "receiver-error") {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center px-4 py-16">
+        <div
+          role="alert"
+          className="flex w-full max-w-md flex-col items-start gap-3 rounded-xl border border-border bg-card p-6 text-left shadow-sm"
+        >
+          <h1 className="text-base font-semibold">{t("errorTitle")}</h1>
+          <p className="text-sm text-muted-foreground">{t("errorBody")}</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {phase === "sender-error" ? (
+              <button
+                type="button"
+                onClick={() => setAttempt((n) => n + 1)}
+                className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+              >
+                {t("retry")}
+              </button>
+            ) : null}
+            <a
+              href={`${newSiteOrigin()}/lessons`}
+              className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              {t("goToLessons")}
+            </a>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const message =
+    mode === "sender"
+      ? t("sending")
+      : mode === "receiver"
+        ? t("saving")
+        : t("moving");
 
   return (
     <main className="flex min-h-[60vh] items-center justify-center px-4 py-16">
