@@ -277,3 +277,17 @@ model Follow {
   @@unique([followerId, followedId])
   @@index([followedId])
 }
+
+// One-time progress handoff from the retired Vercel origin. The browser on the
+// old origin posts its localStorage progress here, the server keeps it under a
+// random single-use token with a short expiry, and the new origin claims it
+// once and deletes the row. A separate table so no existing user data is
+// touched by the domain switch.
+model ProgressHandoff {
+  id        String   @id
+  data      Json
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

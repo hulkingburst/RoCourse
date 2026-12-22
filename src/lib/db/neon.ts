@@ -336,6 +336,23 @@ const MODELS: Record<string, ModelDef> = {
     relations: {},
     counts: {},
   },
+  ProgressHandoff: {
+    table: "ProgressHandoff",
+    pk: "id",
+    idGenerated: false,
+    autoUpdatedAt: false,
+    defaultNow: ["createdAt"],
+    columns: {
+      id: "string",
+      data: "json",
+      createdAt: "datetime",
+      expiresAt: "datetime",
+    },
+    uniques: [],
+    compounds: {},
+    relations: {},
+    counts: {},
+  },
 };
 
 const PG_TO_PRISMA: Record<string, string> = {
@@ -886,5 +903,6 @@ export const neonDb = {
   pollVote: modelApi("PollVote"),
   pollResult: modelApi("PollResult"),
   follow: modelApi("Follow"),
+  progressHandoff: modelApi("ProgressHandoff"),
   $queryRaw: queryRaw,
 };

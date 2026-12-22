@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { countLessons } from "@/lib/lessons";
+import { SITE_HOST } from "@/lib/site";
 
 export const alt = "RoCourse — Learn Luau & Roblox for Free";
 export const size = { width: 1200, height: 630 };
@@ -68,7 +69,7 @@ export default async function OpenGraphImage() {
           }}
         >
           <span>{lessonCount} lessons · Luau playground · No sign-up</span>
-          <span>ro-course.vercel.app</span>
+          <span>{SITE_HOST}</span>
         </div>
       </div>
     ),

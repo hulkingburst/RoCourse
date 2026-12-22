@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "RoCourse",
   webDir: "dist",
   server: {
-    url: "https://ro-course.vercel.app",
+    url: "https://rocourse.dev",
     cleartext: false,
   },
 };

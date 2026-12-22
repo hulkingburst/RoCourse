@@ -176,8 +176,18 @@ leaves the old entry), they just stop caching.
   need a tag cache (D1 or Durable Objects); the app uses neither today.
 - **Uploads** keep going to Vercel Blob from either host until R2 is possible.
 - **`maxDuration`** exports are ignored by Workers.
-- **At cutover**, set `NEXT_PUBLIC_SITE_URL` to the final host so metadata and
-  canonicals are right, and keep `AUTH_SECRET` matching Vercel's.
+- **Domain switch (2026-12-22)**: `https://rocourse.dev` is the canonical
+  origin. `src/lib/site.ts` resolves it from `NEXT_PUBLIC_SITE_URL` with
+  `https://rocourse.dev` as the default and ignores a stale value pointing at
+  `ro-course.vercel.app`. `src/proxy.ts` (with `src/lib/domain-redirect.ts`)
+  301s `http://rocourse.dev` to HTTPS, 301s `www.rocourse.dev` to the apex, and
+  makes the retired Vercel host redirect-only: non-document requests 301 to the
+  same path and query on `rocourse.dev`, while page navigations serve the
+  tiny progress-handoff page on the old origin so its localStorage can be
+  carried across (see `/handoff`, `src/lib/handoff.ts`, the
+  `ProgressHandoff` table, and `/api/handoff` + `/api/handoff/claim`). Attach
+  `www.rocourse.dev` to the Worker in Cloudflare (Settings → Domains & Routes)
+  for the www redirect to take effect; keep `AUTH_SECRET` matching Vercel's.
 - **Static asset caching**: Workers Static Assets serve `_next/static/*` with
   `max-age=0, must-revalidate`. A `public/_headers` entry
   (`/_next/static/*` → `public,max-age=31536000,immutable`) restores Next's
@@ -202,7 +212,7 @@ leaves the old entry), they just stop caching.
 | Variable | Kind | On Cloudflare |
 |---|---|---|
 | `NEXT_PUBLIC_ANALYTICS` | build-time | `cloudflare` — swaps analytics + CSP, sets `images.unoptimized`, and selects the Neon SQL layer; a required Workers Builds build variable; never set on Vercel |
-| `NEXT_PUBLIC_SITE_URL` | build-time | final public origin (metadata base) |
+| `NEXT_PUBLIC_SITE_URL` | build-time | canonical public origin; defaults to `https://rocourse.dev` in `src/lib/site.ts`, set it in Workers Builds (Settings → Build → Build variables and secrets) to make the value explicit |
 | `NEXT_PUBLIC_COURSE_NAME` | build-time | same as Vercel |
 | `DATABASE_URL_UNPOOLED` / `DATABASE_URL` | runtime secret | Neon HTTPS connection string |
 | `AUTH_SECRET` | runtime secret | same value as Vercel |
