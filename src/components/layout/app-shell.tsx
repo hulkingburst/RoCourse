@@ -10,6 +10,7 @@ import { FeedbackButton } from "@/components/feedback/feedback-button";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { useBottomDockGuard } from "@/lib/use-bottom-dock-guard";
 import { SiteHeader } from "@/components/layout/site-header";
+import { HolidayBanner } from "@/components/layout/holiday-banner";
 import { SidebarNav } from "@/components/layout/course-sidebar";
 import { useGuestXpReporter } from "@/lib/use-guest-xp-reporter";
 import { useNotifications } from "@/lib/use-notifications";
@@ -110,6 +111,7 @@ export function AppShell({
           sidebarCollapsed ? "lg:pl-0" : "lg:pl-80"
         )}
       >
+        <HolidayBanner />
         <SiteHeader sections={sections} searchEntries={searchEntries} />
         <main
           key={pathname}

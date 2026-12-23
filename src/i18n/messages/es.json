@@ -17,6 +17,11 @@
     "system": "Sistema",
     "toggleTheme": "Cambiar tema"
   },
+  "holiday": {
+    "bannerLabel": "Aviso del tema navideño",
+    "bannerMessage": "¡RoCourse tiene un tema navideño por las fiestas! Puedes desactivarlo en Configuración > Tema navideño.",
+    "dismissBanner": "Cerrar el cartel navideño"
+  },
   "language": {
     "label": "Idioma",
     "switchLanguage": "Cambiar idioma"
@@ -2180,6 +2185,11 @@
     "appearanceTitle": "Apariencia",
     "appearanceHint": "Elige cómo se ve RoCourse en este dispositivo.",
     "themeLabel": "Tema",
+    "holidayTitle": "Tema navideño",
+    "holidayHint": "Muestra los colores navideños rojos y verdes y el cartel en todo el sitio en este dispositivo.",
+    "holidayToggleLabel": "Tema navideño",
+    "holidayOn": "Activado",
+    "holidayOff": "Desactivado",
     "languageLabel": "Idioma",
     "languageHint": "Elige el idioma usado en todo el sitio.",
     "dataTitle": "Datos y progreso",

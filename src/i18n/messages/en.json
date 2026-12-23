@@ -17,6 +17,11 @@
     "system": "System",
     "toggleTheme": "Toggle theme"
   },
+  "holiday": {
+    "bannerLabel": "Holiday theme announcement",
+    "bannerMessage": "RoCourse has a holiday theme for the season! You can turn it off in Settings > Holiday theme.",
+    "dismissBanner": "Dismiss holiday banner"
+  },
   "language": {
     "label": "Language",
     "switchLanguage": "Switch language"
@@ -2180,6 +2185,11 @@
     "appearanceTitle": "Appearance",
     "appearanceHint": "Choose how RoCourse looks on this device.",
     "themeLabel": "Theme",
+    "holidayTitle": "Holiday theme",
+    "holidayHint": "Show the red and green holiday colours and the banner across the site on this device.",
+    "holidayToggleLabel": "Holiday theme",
+    "holidayOn": "On",
+    "holidayOff": "Off",
     "languageLabel": "Language",
     "languageHint": "Choose the language used across the site.",
     "dataTitle": "Data & progress",

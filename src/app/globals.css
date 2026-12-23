@@ -261,6 +261,56 @@
   color: var(--muted-foreground);
 }
 
+/* Holiday theme (Update 18). Everything visual is scoped to html.holiday so
+   the default blue theme stays unchanged when the holiday theme is off. */
+html.holiday {
+  --holiday-red: #b91c1c;
+  --holiday-green: #166534;
+  --primary: var(--holiday-red);
+  --ring: var(--holiday-red);
+}
+
+html.holiday.dark {
+  --primary: #f87171;
+  --ring: #f87171;
+}
+
+/* Soft red/green diagonal stripes replace the solid blue fill wherever the
+   primary accent paints a background: buttons, active chips, progress bars,
+   step indicators, badges and the holiday switch. The colours blend smoothly
+   from one to the other on the same 16px rhythm, with no blur or glow. */
+html.holiday .bg-primary {
+  background-color: #b91c1c;
+  background-image: repeating-linear-gradient(
+    135deg,
+    #b91c1c 0px,
+    #166534 8px,
+    #b91c1c 16px
+  );
+}
+
+/* Red/white candy-cane stripes in the same soft rhythm for the banner trim. */
+.holiday-candy {
+  background-color: #b91c1c;
+  background-image: repeating-linear-gradient(
+    135deg,
+    #b91c1c 0px,
+    #ffffff 8px,
+    #b91c1c 16px
+  );
+}
+
+/* The banner is hidden by default and only shown while the holiday theme is
+   on and the banner has not been dismissed. The inline boot script in the
+   root layout sets these classes before first paint so there is no flash. */
+.holiday-banner {
+  display: none;
+}
+
+html.holiday:not(.holiday-banner-dismissed) .holiday-banner {
+  display: block;
+}
+
 /* Lesson completion celebration animations (step-completion.tsx) */
 @keyframes confetti-fall {
   0% {
