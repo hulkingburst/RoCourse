@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/lessons/code-block";
 import { GlossaryLi, GlossaryP } from "@/components/lessons/glossary-text";
 import { Solution } from "@/components/lessons/solution";
 import { Step } from "@/components/lessons/step";
+import { Walkthrough } from "@/components/lessons/walkthrough";
 import { ArrangeCode } from "@/components/activities/arrange-code";
 import { BuildCheckpoint } from "@/components/activities/build-checkpoint";
 import { ChooseBuild } from "@/components/activities/choose-build";
@@ -47,6 +48,7 @@ export const mdxComponents: MDXComponents = {
   Mistake,
   Solution,
   Step,
+  Walkthrough,
   Mcq,
   FillBlank,
   WriteCode,

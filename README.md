@@ -60,6 +60,12 @@ are optional and exist purely to sync your progress across devices.
 - **Inline glossary popovers** — hover any key term in a lesson (part,
   workspace, tween, event, …) for a one-line definition and a link to the
   lesson that teaches it.
+- **Annotated Studio walkthroughs** — coloured zones drawn over real Roblox
+  Studio screenshots label each area of the Studio window. Click a screenshot
+  to enlarge it, and every step carries a plain-language caption, alt text and
+  a colour-keyed list of the zones. The first tour is in `studio-window`: the
+  default layout, turning Output on from the Window menu, and the tidier final
+  layout.
 - **Listen to every lesson** — a small speaker button on each lesson reads the
   step's prose aloud: press it to start, a pause button appears beside it while
   it plays, and it remembers your place per lesson. The voice is generated offline with
@@ -191,6 +197,28 @@ author-time tool only.
    name, so after changing `OPUS_BITRATE` in `scripts/kokoro_generate.py` (and
    `NARRATION_AUDIO_BITRATE` in `src/lib/narration-audio.ts`) delete
    `public/audio` first so every file is rendered again at the new bitrate.
+
+## Walkthrough screenshots
+
+Lessons can show an ordered screenshot walkthrough with the `<Walkthrough>` MDX
+component (`src/components/lessons/walkthrough.tsx`, registered in
+`src/content/mdx-components.tsx`). Each step is one pre-annotated screenshot
+with coloured zones and readable labels, a caption, alt text, and the zones
+listed in reading order.
+
+- **Where the files live:** `public/img/walkthroughs/<topic>/` — static WebP
+  images, 1440 px wide master, under 150 KB each. Nothing is drawn at runtime
+  and no third-party tool is involved.
+- **Reserve the space:** pass each file's exact `width` and `height` in the
+  step, so the image box keeps its size while the page loads and nothing shifts.
+- **Write real alt text:** name the zones the screenshot shows. The caption
+  lists them in plain words too, because the labels inside a screenshot get
+  small on a phone.
+- **Keep the prose as the source:** the whole walkthrough carries
+  `data-narration-skip`, so its visual captions stay out of the pre-generated
+  lesson narration and the original lesson text still carries the meaning.
+- **One screenshot per step:** click or tap to enlarge, Escape or the close
+  button closes it. No autoplay and no carousel.
 
 ## For learners
 
