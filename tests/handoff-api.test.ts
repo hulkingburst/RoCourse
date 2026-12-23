@@ -585,4 +585,47 @@ describe("POST /api/handoff/preview", () => {
     });
     expect(mocks.rows.has(token)).toBe(true);
   });
+
+  it("flags a conflict for a deleted bound account and agrees with claim", async () => {
+    // The token is bound to testUser, and that account row is then deleted.
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+    expect(mocks.rows.get(token)?.userId).toBe(testUser.id);
+    mocks.users.delete(testUser.id);
+
+    // A different account is signed in on this origin.
+    mocks.auth.mockResolvedValue({ user: { id: "other-account" } });
+    const preview = await previewRoute.POST(previewRequest(token));
+    expect(preview.status).toBe(200);
+    await expect(preview.json()).resolves.toEqual({
+      ok: true,
+      signedIn: false,
+      maskedEmail: null,
+      conflict: true,
+    });
+    expect(mocks.rows.has(token)).toBe(true);
+
+    // Claim agrees with preview: 409, no cookie, and the token stays.
+    const claim = await claimRoute.POST(claimRequest(token));
+    expect(claim.status).toBe(409);
+    expect(claim.headers.get("set-cookie")).toBeNull();
+    expect(mocks.rows.has(token)).toBe(true);
+  });
+
+  it("does not flag a conflict for a deleted bound account when signed out", async () => {
+    mocks.auth.mockResolvedValue({ user: { id: testUser.id } });
+    const token = await createToken();
+    mocks.users.delete(testUser.id);
+    mocks.auth.mockResolvedValue(null);
+
+    const response = await previewRoute.POST(previewRequest(token));
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      signedIn: false,
+      maskedEmail: null,
+      conflict: false,
+    });
+    expect(mocks.rows.has(token)).toBe(true);
+  });
 });

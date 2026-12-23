@@ -91,6 +91,25 @@ export async function POST(request: Request) {
   let maskedEmail: string | null = null;
   let conflict = false;
   if (boundUserId) {
+    // Check the current session against the bound user id even when that
+    // account row no longer exists, so preview and claim always agree.
+    let currentUserId: string | null = null;
+    try {
+      const session = await auth();
+      if (
+        typeof session?.user?.id === "string" &&
+        session.user.id.length > 0
+      ) {
+        currentUserId = session.user.id;
+      }
+    } catch {
+      return NextResponse.json(
+        { error: "Session check failed" },
+        { status: 503, headers: PRIVATE_JSON_HEADERS }
+      );
+    }
+    conflict = currentUserId !== null && currentUserId !== boundUserId;
+
     const user = await prisma.user.findUnique({
       where: { id: boundUserId },
       select: { id: true, email: true },
@@ -98,22 +117,6 @@ export async function POST(request: Request) {
     if (user) {
       signedIn = true;
       maskedEmail = maskEmail(user.email);
-      let currentUserId: string | null = null;
-      try {
-        const session = await auth();
-        if (
-          typeof session?.user?.id === "string" &&
-          session.user.id.length > 0
-        ) {
-          currentUserId = session.user.id;
-        }
-      } catch {
-        return NextResponse.json(
-          { error: "Session check failed" },
-          { status: 503, headers: PRIVATE_JSON_HEADERS }
-        );
-      }
-      conflict = currentUserId !== null && currentUserId !== boundUserId;
     }
   }
 

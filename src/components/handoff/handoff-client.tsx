@@ -185,9 +185,9 @@ export function HandoffClient() {
     const destination = legacyDestination();
     setPhase("working");
     setPending(null);
+    setMode(legacy ? "sender" : "receiver");
 
     if (legacy) {
-      setMode("sender");
       void (async () => {
         try {
           const payload = buildHandoffPayloadFromStorage(readStorage);
@@ -205,7 +205,6 @@ export function HandoffClient() {
       return;
     }
 
-    setMode("receiver");
     void (async () => {
       try {
         const params = new URLSearchParams(window.location.search);
