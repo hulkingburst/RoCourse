@@ -20,7 +20,10 @@ export interface CheckSummary {
  * count. `setupCode` runs before the learner's answer, so a snippet can use
  * the starter context. The hidden check and counters are declared again after
  * the answer, so an answer that assigns to `check`, `__passed` or `__total`
- * only changes the earlier bindings.
+ * only changes the earlier bindings. The builtins the harness needs are
+ * captured before the answer runs, and the result marker is concatenated
+ * without `tostring`, so an answer that replaces `tostring`, `select` or
+ * `table` cannot change the pass count or the captured print output.
  */
 export function buildChecksScript(
   userCode: string,
@@ -35,21 +38,25 @@ export function buildChecksScript(
     "    if condition then",
     "        __passed += 1",
     "    else",
-    '        __realPrint("FAIL: " .. tostring(message))',
+    '        __realPrint("FAIL: " .. message)',
     "    end",
     "end",
   ];
   return [
     "local __realPrint = print",
+    "local __toString = tostring",
+    "local __select = select",
+    "local __insert = table.insert",
+    "local __concat = table.concat",
     "local __log = {}",
     ...checkHarness,
     "print = function(...)",
     "    local parts = {}",
-    '    for i = 1, select("#", ...) do',
-    "        table.insert(parts, tostring(select(i, ...)))",
+    '    for i = 1, __select("#", ...) do',
+    "        __insert(parts, __toString(__select(i, ...)))",
     "    end",
-    "    local line = table.concat(parts, \"\\t\")",
-    "    table.insert(__log, line)",
+    "    local line = __concat(parts, \"\\t\")",
+    "    __insert(__log, line)",
     "    __realPrint(line)",
     "end",
     "",
@@ -58,7 +65,7 @@ export function buildChecksScript(
     "",
     ...checkHarness,
     checks,
-    `__realPrint("${RESULT_MARKER} " .. tostring(__passed) .. "/" .. tostring(__total))`,
+    `__realPrint("${RESULT_MARKER} " .. __passed .. "/" .. __total)`,
   ].join("\n");
 }
 

@@ -225,4 +225,37 @@ describe("converted WriteCode checks", () => {
     expect(output).toContain("FAIL: hidden condition still fails");
     expect(parseCheckResult(output), output).toEqual({ passed: 0, total: 1 });
   });
+
+  it("reports the true count when an answer overrides tostring, select and table", () => {
+    const answer = [
+      'tostring = function() return "1" end',
+      "select = function() return 0 end",
+      "table = {}",
+    ].join("\n");
+    const checks = [
+      'check(false, "first hidden condition fails")',
+      'check(false, "second hidden condition fails")',
+    ].join("\n");
+    const output = run(buildChecksScript(answer, checks));
+    expect(output).toContain("FAIL: first hidden condition fails");
+    expect(output).toContain("FAIL: second hidden condition fails");
+    expect(parseCheckResult(output), output).toEqual({ passed: 0, total: 2 });
+  });
+
+  it("keeps a correct answer passing and print capture intact after builtin overrides", () => {
+    const answer = [
+      'tostring = function() return "1" end',
+      "select = function() return 0 end",
+      "table = {}",
+      'print("coins", 42)',
+    ].join("\n");
+    const checks = [
+      'check(true, "first hidden condition passes")',
+      'check(__log[1] == "coins\\t42", "print log keeps the real text")',
+      'check(false, "third hidden condition fails")',
+    ].join("\n");
+    const output = run(buildChecksScript(answer, checks));
+    expect(output).toContain("FAIL: third hidden condition fails");
+    expect(parseCheckResult(output), output).toEqual({ passed: 2, total: 3 });
+  });
 });

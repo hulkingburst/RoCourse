@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Fix (safe sweep, 2026-12-22 finding): the hidden-check harness no longer calls replaceable globals after learner code runs. `buildChecksScript` in `src/lib/luau-checks.ts` now writes the result marker as `__passed .. "/" .. __total` without `tostring`, uses plain concatenation for the `FAIL:` message, and captures `tostring`, `select`, `table.insert` and `table.concat` in locals before the answer runs. Before, learner code that set `tostring = function() return "1" end` made failing checks report `1/1` and pass in `WriteCode`, `RunCode` and `BuildCheckpoint`. Added sandbox tests proving that overrides of `tostring`, `select` and `table` still report the true count (`0/2` and `2/3`), keep the `FAIL:` text, and keep captured `print` output intact. Grading rules, lesson content, product copy and legal copy are unchanged. Verified: `npm test`, `npx tsc --noEmit`, `npm run check:content` and `npm run build`.
+
 ## 2026-12-22
 
 - Fix (safe sweep, 2026-12-22 finding): `/api/handoff/preview` now checks the current session against the token's bound user id even after that account row was deleted, so preview and `/api/handoff/claim` agree. Before, a visitor signed in to a different account saw the guest confirmation for a deleted bound account, then claim returned 409. Preview now reports `conflict: true` (with `signedIn: false` and `maskedEmail: null`, because no email remains) and the page shows the refusal screen before any claim. Also moved the handoff loading-mode state update in `HandoffClient` so the existing `react-hooks/set-state-in-effect` lint error is gone. Added API tests for a deleted bound account with another session and while signed out. No product or legal copy changed. Verified: `npm test`, `npx tsc --noEmit`, `npm run check:content`, and `npm run build`.
