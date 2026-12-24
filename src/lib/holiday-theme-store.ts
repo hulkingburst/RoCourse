@@ -38,6 +38,15 @@ function getClientSnapshot(): HolidayThemeState {
   return cachedState;
 }
 
+/**
+ * Returns the saved state from localStorage right now. The provider uses it on
+ * mount so the layout effect applies the same classes the boot script set,
+ * not the server-render default.
+ */
+export function getHolidayThemeSnapshot(): HolidayThemeState {
+  return getClientSnapshot();
+}
+
 function getServerSnapshot(): HolidayThemeState {
   return DEFAULT_HOLIDAY_THEME;
 }
@@ -108,7 +117,7 @@ export function dismissHolidayBanner(): void {
 export function useHolidayTheme(): HolidayThemeState {
   return React.useSyncExternalStore(
     subscribeHolidayTheme,
-    getClientSnapshot,
+    getHolidayThemeSnapshot,
     getServerSnapshot
   );
 }

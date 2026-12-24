@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,6 +76,11 @@ describe("Holiday theme content and baseline", () => {
     expect(css).toContain("html.holiday {");
     expect(css).toContain("html.holiday.dark {");
     expect(css).toContain("html.holiday .bg-primary {");
+    // Dark mode has its own lighter stripe rule and keeps the soft blend.
+    expect(css).toContain("html.holiday.dark .bg-primary {");
+    expect(css).toMatch(
+      /135deg in oklab,\s*#dc2626 0px,\s*#15803d 8px,\s*#dc2626 16px/
+    );
     expect(css).not.toMatch(/^\.bg-primary\s*\{/m);
     expect(css).toContain(".holiday-banner {\n  display: none;\n}");
     expect(css).toContain(
@@ -291,6 +297,62 @@ describe("Holiday theme toggle and banner", () => {
     );
     expect(banner()).not.toBeNull();
     expect(storedState()).toEqual({ enabled: true, bannerDismissed: false });
+  });
+
+  it("keeps the saved off state and dismissed banner through hydration", async () => {
+    localStorage.setItem(
+      HOLIDAY_THEME_STORAGE_KEY,
+      JSON.stringify({ enabled: false, bannerDismissed: true })
+    );
+    const html = document.documentElement;
+    html.classList.remove(HOLIDAY_THEME_CLASS, HOLIDAY_BANNER_DISMISSED_CLASS);
+    new Function(HOLIDAY_THEME_BOOT_SCRIPT)();
+    expect(html.classList.contains(HOLIDAY_THEME_CLASS)).toBe(false);
+    expect(html.classList.contains(HOLIDAY_BANNER_DISMISSED_CLASS)).toBe(true);
+
+    const element = React.createElement(
+      HolidayThemeProvider,
+      null,
+      React.createElement(HolidayBanner),
+      React.createElement(HolidayThemeToggle)
+    );
+    // The server markup renders with the holiday default, as on a real load.
+    const hydrationContainer = document.createElement("div");
+    hydrationContainer.innerHTML = renderToString(element);
+    document.body.appendChild(hydrationContainer);
+
+    const toggle = vi.spyOn(DOMTokenList.prototype, "toggle");
+    let hydrationRoot: Root | undefined;
+    try {
+      await act(async () => {
+        hydrationRoot = hydrateRoot(hydrationContainer, element);
+      });
+
+      // Hydration must never turn the holiday class on or un-dismiss the
+      // banner; doing so would overwrite the boot script's saved state and
+      // flash the default theme back before the store catches up.
+      expect(toggle.mock.calls).not.toContainEqual([HOLIDAY_THEME_CLASS, true]);
+      expect(toggle.mock.calls).not.toContainEqual([
+        HOLIDAY_BANNER_DISMISSED_CLASS,
+        false,
+      ]);
+      expect(html.classList.contains(HOLIDAY_THEME_CLASS)).toBe(false);
+      expect(html.classList.contains(HOLIDAY_BANNER_DISMISSED_CLASS)).toBe(true);
+      expect(hydrationContainer.querySelector(".holiday-banner")).toBeNull();
+      const hydrationSwitch = hydrationContainer.querySelector(
+        'button[role="switch"]'
+      );
+      expect(hydrationSwitch).not.toBeNull();
+      expect(hydrationSwitch?.getAttribute("aria-checked")).toBe("false");
+    } finally {
+      if (hydrationRoot) {
+        await act(async () => {
+          hydrationRoot?.unmount();
+        });
+      }
+      hydrationContainer.remove();
+      toggle.mockRestore();
+    }
   });
 
   it("closes the banner and keeps it closed across reloads and theme toggles", async () => {

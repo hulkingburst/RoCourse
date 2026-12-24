@@ -289,6 +289,20 @@ html.holiday .bg-primary {
   );
 }
 
+/* Dark mode uses lighter red and green so primary fills stand out from dark
+   cards while white text on them stays readable. The colours blend smoothly
+   in oklab to keep the same soft 16px rhythm as light mode without dipping
+   dark in the middle of each stripe. */
+html.holiday.dark .bg-primary {
+  background-color: #dc2626;
+  background-image: repeating-linear-gradient(
+    135deg in oklab,
+    #dc2626 0px,
+    #15803d 8px,
+    #dc2626 16px
+  );
+}
+
 /* Red/white candy-cane stripes in the same soft rhythm for the banner trim. */
 .holiday-candy {
   background-color: #b91c1c;
