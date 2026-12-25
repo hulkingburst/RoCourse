@@ -18,6 +18,7 @@ vi.mock("@/i18n/navigation", () => ({
 import { HolidayBanner } from "@/components/layout/holiday-banner";
 import { HolidayThemeProvider } from "@/components/providers/holiday-theme-provider";
 import { HolidayThemeToggle } from "@/components/settings/holiday-theme-toggle";
+import { getHolidayThemeSnapshot } from "@/lib/holiday-theme-store";
 import {
   DEFAULT_HOLIDAY_THEME,
   HOLIDAY_BANNER_DISMISSED_CLASS,
@@ -390,5 +391,53 @@ describe("Holiday theme toggle and banner", () => {
     expect(
       document.documentElement.classList.contains(HOLIDAY_BANNER_DISMISSED_CLASS)
     ).toBe(true);
+  });
+
+  it("keeps the toggle change in memory when storage writes are blocked", async () => {
+    await render();
+    expect(switchButton().getAttribute("aria-checked")).toBe("true");
+    expect(banner()).not.toBeNull();
+
+    // Storage writes fail (private mode or full quota); reads still work and
+    // return the old stored value.
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("QuotaExceededError", "QuotaExceededError");
+      });
+    try {
+      await click(switchButton());
+
+      expect(switchButton().getAttribute("aria-checked")).toBe("false");
+      expect(
+        document.documentElement.classList.contains(HOLIDAY_THEME_CLASS)
+      ).toBe(false);
+      expect(banner()).toBeNull();
+      expect(storedState()).toBeNull();
+
+      // Reading the snapshot again must not reset to the old stored value.
+      expect(getHolidayThemeSnapshot()).toEqual({
+        enabled: false,
+        bannerDismissed: false,
+      });
+      expect(getHolidayThemeSnapshot()).toEqual({
+        enabled: false,
+        bannerDismissed: false,
+      });
+
+      // Turning it back on in memory also holds.
+      await click(switchButton());
+      expect(switchButton().getAttribute("aria-checked")).toBe("true");
+      expect(
+        document.documentElement.classList.contains(HOLIDAY_THEME_CLASS)
+      ).toBe(true);
+      expect(banner()).not.toBeNull();
+      expect(getHolidayThemeSnapshot()).toEqual({
+        enabled: true,
+        bannerDismissed: false,
+      });
+    } finally {
+      setItem.mockRestore();
+    }
   });
 });

@@ -94,7 +94,10 @@ function writeHolidayTheme(next: HolidayThemeState): void {
     } catch {
       // Storage can be blocked (private mode or full quota). The in-memory
       // state still updates for this page, and the next visit falls back to
-      // the default.
+      // the default. Re-read the stored value so the cache key matches what
+      // is actually stored; otherwise the next snapshot read sees a mismatch
+      // and resets the state to the old stored value.
+      cachedRaw = readRaw();
     }
     applyHolidayThemeClasses(state);
   }

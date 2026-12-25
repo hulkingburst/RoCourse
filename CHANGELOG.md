@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+
+- Fix (safe sweep, 2026-12-24 finding): the holiday theme switch now keeps its change when the browser blocks localStorage writes. When `setItem` throws, `writeHolidayTheme` in `src/lib/holiday-theme-store.ts` now re-reads the stored value into `cachedRaw`, so the cache key matches what is actually stored and the next snapshot read keeps the new in-memory state instead of resetting to the old stored value. Before, the next `getClientSnapshot` saw the mismatch and put the switch back. Added a test that blocks `setItem` and proves the toggle still turns the theme off and on in memory and that the snapshot reads back consistently. Behaviour when storage works, the default state, copy and styles are unchanged. Verified: `npm test`, `npx tsc --noEmit`, `npm run check:content` and `npm run build`.
+
 ## 2026-12-24
 
 - Fix (safe sweep, 2026-12-24 findings): closed two Update 18 holiday theme issues. `HolidayThemeProvider` now applies the saved client snapshot from localStorage on mount instead of the hook's server-render default, so hydration no longer overwrites the classes the boot script set and a learner who turned the theme off or dismissed the banner never sees them flash back. Dark mode now has its own primary stripe rule (`html.holiday.dark .bg-primary`) with lighter red `#dc2626` and green `#15803d` blended smoothly in oklab over the same 16px rhythm, so primary fills stand out from dark cards while white text on them stays readable. Light mode, the banner copy and the toggle behaviour are unchanged. Added a hydration regression test that spies on the class toggles and proves the off state and dismissed banner survive hydration. Verified: `npm test`, `npx tsc --noEmit`, `npm run check:content` and `npm run build`, plus browser checks of the theme on and off in light and dark mode.
