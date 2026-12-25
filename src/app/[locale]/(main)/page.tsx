@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, BookOpen, Cpu, Gamepad2 } from "lucide-react";
 import { courseTagline } from "@content/course";
+import { formatStatNumber } from "@/lib/compact-number";
 import { getCourseStructure } from "@/lib/lessons";
 import { getSiteStats } from "@/lib/site-stats";
 import { CourseOverview } from "@/components/home/course-overview";
@@ -40,9 +41,9 @@ const courseJsonLd = {
 };
 
 export default async function HomePage() {
-  const [t, format, stats] = await Promise.all([
+  const [t, locale, stats] = await Promise.all([
     getTranslations("home"),
-    getFormatter(),
+    getLocale(),
     getSiteStats(),
   ]);
   const sections = getCourseStructure();
@@ -52,7 +53,7 @@ export default async function HomePage() {
   // not read them". When the database is over quota the cards show a dash and
   // one small label instead of three plausible-looking zeros.
   const statValue = (value: number) =>
-    stats.unavailable ? "—" : format.number(value);
+    stats.unavailable ? "—" : formatStatNumber(value, locale);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-14">
@@ -81,28 +82,28 @@ export default async function HomePage() {
           </Button>
         </div>
 
-        <dl className="mt-10 grid grid-cols-3 gap-4">
-          <div className="rounded-xl border bg-card p-4">
-            <dt className="text-xs text-muted-foreground">
+        <dl className="mt-10 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3 sm:gap-4">
+          <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+            <dt className="break-words text-[11px] leading-4 text-muted-foreground min-[400px]:text-xs">
               {t("statsLessonsCompleted")}
             </dt>
-            <dd className="mt-1 text-2xl font-bold">
+            <dd className="mt-1 text-lg font-bold tabular-nums min-[400px]:text-xl sm:text-2xl">
               {statValue(stats.lessonsCompleted)}
             </dd>
           </div>
-          <div className="rounded-xl border bg-card p-4">
-            <dt className="text-xs text-muted-foreground">
+          <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+            <dt className="break-words text-[11px] leading-4 text-muted-foreground min-[400px]:text-xs">
               {t("statsXpEarned")}
             </dt>
-            <dd className="mt-1 text-2xl font-bold">
+            <dd className="mt-1 text-lg font-bold tabular-nums min-[400px]:text-xl sm:text-2xl">
               {statValue(stats.xpEarned)}
             </dd>
           </div>
-          <div className="rounded-xl border bg-card p-4">
-            <dt className="text-xs text-muted-foreground">
+          <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+            <dt className="break-words text-[11px] leading-4 text-muted-foreground min-[400px]:text-xs">
               {t("statsLearners")}
             </dt>
-            <dd className="mt-1 text-2xl font-bold">
+            <dd className="mt-1 text-lg font-bold tabular-nums min-[400px]:text-xl sm:text-2xl">
               {statValue(stats.learners)}
             </dd>
           </div>
