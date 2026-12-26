@@ -22,14 +22,32 @@ describe("formatStatNumber", () => {
     expect(formatStatNumber(3_000_000_000, "en")).toBe("3B");
   });
 
+  it("formats trillions with T", () => {
+    expect(formatStatNumber(1_000_000_000_000, "en")).toBe("1T");
+    expect(formatStatNumber(1_250_000_000_000, "en")).toBe("1.3T");
+    expect(formatStatNumber(1_250_000_000_000, "es")).toBe("1,3T");
+    expect(formatStatNumber(500_000_000_000_000, "en")).toBe("500T");
+  });
+
   it("rolls over to the next unit instead of showing 1000 of a unit", () => {
     expect(formatStatNumber(999_950, "en")).toBe("1M");
     expect(formatStatNumber(999_999_999, "en")).toBe("1B");
+    expect(formatStatNumber(999_950_000_000, "en")).toBe("1T");
+    expect(formatStatNumber(999_999_999_999, "en")).toBe("1T");
     expect(formatStatNumber(99_950, "en")).toBe("100k");
   });
 
   it("keeps every possible compact value short enough for a phone card", () => {
-    const samples = [10_000, 99_999, 999_999, 9_999_999, 999_999_999];
+    const samples = [
+      10_000,
+      99_999,
+      999_999,
+      9_999_999,
+      999_999_999,
+      999_950_000_000,
+      1_000_000_000_000,
+      999_000_000_000_000,
+    ];
     for (const value of samples) {
       expect(formatStatNumber(value, "en").length).toBeLessThanOrEqual(6);
     }
