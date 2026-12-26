@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { RETRACTED_NOTIFICATION_IDS } from "@/lib/notification-retractions";
-import { scheduleNotificationSweeps } from "@/lib/notification-sweeps";
+import { scheduleFeedbackSync } from "@/lib/notification-sweeps";
 import type { AppNotification, NotificationType } from "@/lib/notification-types";
 import {
   deleteNotifications,
@@ -11,7 +11,7 @@ import {
 } from "@/lib/notifications-api";
 import { PRIVATE_JSON_HEADERS } from "@/lib/private-json";
 import { isSameOriginRequest } from "@/lib/same-origin";
-import { getFeedbackResolvedCount } from "@/lib/feedback-resolved";
+import { getFeedbackBadgeStats } from "@/lib/feedback-resolved";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,23 +30,24 @@ export async function GET() {
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
-  // Retractions and the author's feedback resolutions are scheduled, not run
-  // here: this endpoint is polled, and both are throttled writes/GitHub calls
-  // that the read must not wait on (see src/lib/notification-sweeps.ts). The
-  // bell therefore answers from the stored backup alone, and a due sweep lands
-  // in a later poll rather than in this response.
-  scheduleNotificationSweeps(session.user.id);
   // The response also carries the one badge input the client cannot derive,
   // because it lives in the GitHub-facing ticket table: how many of this
   // learner's feedback reports were resolved. Badge awards are fired from the
   // bell (src/lib/use-notifications.ts), which otherwise only sees the local
   // progress store, so the `successful-feedback` badge could never be earned.
-  // A plain count, not `getWeeklyFirstCount`: that one settles a week first,
-  // and this read must not write.
-  const [state, feedbackResolved] = await Promise.all([
+  // The same grouped read returns how many tickets are still open, which is
+  // the only case where the GitHub feedback sweep can do anything. Global
+  // cleanup (the cutoff delete and retraction unsends) is not scheduled here
+  // at all: the poll route runs it only while a poll is live. A fresh isolate
+  // serving a page load therefore repeats no deleteMany/findMany housekeeping
+  // on this endpoint (see src/lib/notification-sweeps.ts).
+  const [state, feedback] = await Promise.all([
     getUserNotifications(session.user.id),
-    getFeedbackResolvedCount(session.user.id),
+    getFeedbackBadgeStats(session.user.id),
   ]);
+  if (feedback.pending > 0) {
+    scheduleFeedbackSync(session.user.id);
+  }
   // A retracted notification must never be shown, and that guarantee cannot
   // depend on the background sweep having run yet: the read filters them out
   // itself (no write on this path), so a poll can be early but never wrong.
@@ -56,7 +57,7 @@ export async function GET() {
     {
       notifications,
       lastUpdated: notifications[0]?.createdAt ?? null,
-      badgeStats: { feedbackResolved },
+      badgeStats: { feedbackResolved: feedback.resolved },
     },
     { headers: PRIVATE_JSON_HEADERS }
   );

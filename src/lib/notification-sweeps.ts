@@ -14,12 +14,17 @@ import { RETRACTED_NOTIFICATION_IDS } from "@/lib/notification-retractions";
  * per poll meant a client polling once a minute multiplied both by sixty, for
  * changes that at most happen a few times a day.
  *
- * The Cloudflare build emits no cron handler and the polling GET must stay a
- * read, so the sweeps are throttled here and scheduled from the read instead of
- * being awaited by it: at most once per window, and never on the response path.
- * Each is idempotent, so an instance that misses its turn (or two instances
- * sweeping at once) cannot corrupt anything — the next due request picks the
- * work up.
+ * The Cloudflare build emits no cron handler, so the sweeps are throttled here
+ * and scheduled from a read instead of being awaited by it. They must not run
+ * on every page-load read either: the bell GET is polled by every signed-in
+ * visitor and `/api/polls` is fetched once per page load for every visitor.
+ * So the global cleanup (cutoff delete, retraction delete) is scheduled only
+ * from the poll route while a poll is live, and the feedback sync is scheduled
+ * from the bell GET only when that read sees an open ticket for the learner.
+ * The read paths already filter retracted ids and rows before the cutoff, so
+ * correctness never depends on a sweep having run. Each sweep is idempotent,
+ * so an instance that misses its turn (or two instances sweeping at once)
+ * cannot corrupt anything — the next due request picks the work up.
  */
 
 /** How often each sweep may run. */
@@ -58,33 +63,40 @@ export function scheduleNotificationCutoffSweep(): Promise<void> {
 }
 
 /**
- * Schedules due housekeeping for the given user. Safe to call on every poll:
- * it returns immediately when nothing is due, and never rejects.
+ * Deletes retracted notification ids from every account's backup. Keyed
+ * across accounts, so one run serves every learner; throttled per instance
+ * and scheduled only while a poll is live. Never rejects.
  */
-export function scheduleNotificationSweeps(userId: string, now: number = Date.now()): void {
-  // The clean-slate reset is account-independent and one-time. The bell read
-  // does not wait on it; the first page load after a deploy does (see the poll
-  // route), so the physical delete is not left to a terminated isolate.
-  void scheduleNotificationCutoffSweep();
-
-  // Retractions are keyed across accounts, so one run serves every learner —
-  // a single global throttle, not one per user.
+export function scheduleNotificationRetractions(
+  now: number = Date.now()
+): Promise<void> {
   if (
-    !retractionRunning &&
-    RETRACTED_NOTIFICATION_IDS.length > 0 &&
-    now - retractionRunAt >= SWEEP_INTERVAL_MS
+    retractionRunning ||
+    RETRACTED_NOTIFICATION_IDS.length === 0 ||
+    now - retractionRunAt < SWEEP_INTERVAL_MS
   ) {
-    retractionRunAt = now;
-    retractionRunning = true;
-    void unsendNotifications(RETRACTED_NOTIFICATION_IDS)
-      .catch(() => null)
-      .finally(() => {
-        retractionRunning = false;
-      });
+    return Promise.resolve();
   }
+  retractionRunAt = now;
+  retractionRunning = true;
+  return unsendNotifications(RETRACTED_NOTIFICATION_IDS)
+    .then(() => undefined)
+    .catch(() => undefined)
+    .finally(() => {
+      retractionRunning = false;
+    });
+}
 
-  // The feedback sync is per user: an account needs its own pass, so it gets
-  // its own throttle entry.
+/**
+ * Checks this learner's open feedback tickets against GitHub. Only scheduled
+ * when the bell read saw an open ticket (the only kind that can resolve), so
+ * accounts with no tickets, and accounts whose tickets are all closed, do no
+ * sweep query at all. Throttled per user and instance; never rejects.
+ */
+export function scheduleFeedbackSync(
+  userId: string,
+  now: number = Date.now()
+): void {
   const lastForUser = feedbackRunAt.get(userId) ?? 0;
   if (now - lastForUser < SWEEP_INTERVAL_MS) return;
   if (feedbackRunAt.size >= MAX_TRACKED_USERS) feedbackRunAt.clear();

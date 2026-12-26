@@ -12,15 +12,23 @@ import { getApprovedShowcase } from "@/lib/showcase";
 import type { ShowcaseGame } from "@/lib/showcase-shared";
 import { SubmitGameDialog } from "@/components/showcase/submit-dialog";
 import { Badge } from "@/components/ui/badge";
+import { pageAlternates } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Student Games Showcase — RoCourse",
-  description:
-    "Complete Roblox games built end to end by RoCourse graduates. Reviewed before listing — a look at what you'll be able to make.",
-  alternates: { canonical: "/showcase" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Student Games Showcase — RoCourse",
+    description:
+      "Complete Roblox games built end to end by RoCourse graduates. Reviewed before listing — a look at what you'll be able to make.",
+    alternates: pageAlternates("/showcase", locale),
+  };
+}
 
 async function GameCard({ game }: { game: ShowcaseGame }) {
   const t = await getTranslations("showcase");

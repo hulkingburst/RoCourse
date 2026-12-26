@@ -9,6 +9,7 @@ import { LessonStepper } from "@/components/lessons/lesson-stepper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site";
 import { routing } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getCourseStructure()
@@ -27,13 +28,13 @@ export async function generateMetadata({
 }: {
   params: LessonParams;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale } = await params;
   const lesson = getLessonMeta(slug);
   if (!lesson) return {};
   return {
     title: lesson.title,
     description: lesson.description,
-    alternates: { canonical: `/lessons/${lesson.slug}` },
+    alternates: pageAlternates(`/lessons/${lesson.slug}`, locale),
   };
 }
 

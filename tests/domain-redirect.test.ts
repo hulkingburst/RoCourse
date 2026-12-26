@@ -12,6 +12,11 @@ const config: DomainConfig = {
   handoffPath: "/handoff",
 };
 
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const GOOGLEBOT_UA =
+  "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+
 function request(overrides: Partial<Parameters<typeof domainAction>[0]> = {}) {
   return {
     host: "rocourse.dev",
@@ -20,6 +25,7 @@ function request(overrides: Partial<Parameters<typeof domainAction>[0]> = {}) {
     protocol: "https:",
     method: "GET",
     accept: "text/html",
+    userAgent: BROWSER_UA,
     ...overrides,
   };
 }
@@ -131,6 +137,65 @@ describe("legacy Vercel host redirect map", () => {
         config
       )
     ).toEqual({ type: "handoff", destination: "/lessons/loops?step=3" });
+  });
+
+  it("301s search crawlers and other non-browser clients even when they accept HTML", () => {
+    for (const userAgent of [
+      GOOGLEBOT_UA,
+      "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      "Mozilla/5.0 (compatible; Applebot/0.1; +http://www.apple.com/go/applebot)",
+      "facebookexternalhit/1.1",
+      "Slackbot-LinkExpanding 1.0",
+      "curl/8.4.0",
+      "python-requests/2.31.0",
+      "",
+      undefined,
+    ]) {
+      expect(
+        domainAction(
+          request({
+            host: "ro-course.vercel.app",
+            pathname: "/es/lessons/loops",
+            search: "?step=2",
+            accept: "text/html,application/xhtml+xml",
+            userAgent,
+          }),
+          config
+        ),
+        String(userAgent)
+      ).toEqual({
+        type: "redirect",
+        status: 301,
+        location: "https://rocourse.dev/es/lessons/loops?step=2",
+      });
+    }
+  });
+
+  it("keeps serving /handoff to everyone, crawlers included", () => {
+    expect(
+      domainAction(
+        request({
+          host: "ro-course.vercel.app",
+          pathname: "/handoff",
+          accept: "text/html",
+          userAgent: GOOGLEBOT_UA,
+        }),
+        config
+      )
+    ).toEqual({ type: "handoff", destination: "/lessons" });
+  });
+
+  it("still serves the real handoff page to a browser navigation", () => {
+    expect(
+      domainAction(
+        request({
+          host: "ro-course.vercel.app",
+          pathname: "/lessons/loops",
+          accept: "text/html,application/xhtml+xml",
+        }),
+        config
+      )
+    ).toEqual({ type: "handoff", destination: "/lessons/loops" });
   });
 
   it("always serves /handoff itself instead of redirecting it", () => {

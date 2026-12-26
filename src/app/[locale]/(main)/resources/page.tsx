@@ -5,15 +5,23 @@ import { Plus } from "lucide-react";
 import { getAcceptedResources } from "@/lib/resources";
 import { ResourcesCatalog } from "@/components/resources/resources-catalog";
 import { Button } from "@/components/ui/button";
+import { pageAlternates } from "@/lib/seo";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Free Roblox Scripts, Assets & Tools",
-  description:
-    "Hand-picked community resources for Roblox development: scripts, asset packs, UI modules and more. Every item is reviewed before it's listed.",
-  alternates: { canonical: "/resources" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Free Roblox Scripts, Assets & Tools",
+    description:
+      "Hand-picked community resources for Roblox development: scripts, asset packs, UI modules and more. Every item is reviewed before it's listed.",
+    alternates: pageAlternates("/resources", locale),
+  };
+}
 
 export default async function ResourcesPage() {
   const t = await getTranslations("resources");

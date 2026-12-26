@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getAllLessonMetas } from "@/lib/lessons";
+import { pageAlternates } from "@/lib/seo";
 import type { LessonMeta } from "@/lib/types";
 
 export async function generateMetadata({
@@ -15,7 +16,7 @@ export async function generateMetadata({
   return {
     title: t("learnWeek.metaTitle"),
     description: t("learnWeek.metaDescription"),
-    alternates: { canonical: "/guides/learn-roblox-scripting-in-a-week" },
+    alternates: pageAlternates("/guides/learn-roblox-scripting-in-a-week", locale),
   };
 }
 

@@ -29,6 +29,7 @@ export function proxy(request: NextRequest) {
     protocol: requestProtocol(request),
     method: request.method,
     accept: request.headers.get("accept"),
+    userAgent: request.headers.get("user-agent"),
   });
 
   if (action.type === "redirect") {

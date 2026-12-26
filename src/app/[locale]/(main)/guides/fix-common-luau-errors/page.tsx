@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
+import { pageAlternates } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,7 +14,7 @@ export async function generateMetadata({
   return {
     title: t("fixErrors.metaTitle"),
     description: t("fixErrors.metaDescription"),
-    alternates: { canonical: "/guides/fix-common-luau-errors" },
+    alternates: pageAlternates("/guides/fix-common-luau-errors", locale),
   };
 }
 

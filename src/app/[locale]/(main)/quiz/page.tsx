@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { QuizClient } from "@/components/quiz/quiz-client";
 import { QUIZ_QUESTIONS, QUIZ_SIZE } from "@/lib/quiz-data";
+import { pageAlternates } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Roblox Luau Quiz — Test Your Skills",
-  description:
-    "Test your Luau and Roblox knowledge with a quick multiple-choice quiz.",
-  alternates: { canonical: "/quiz" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Roblox Luau Quiz — Test Your Skills",
+    description:
+      "Test your Luau and Roblox knowledge with a quick multiple-choice quiz.",
+    alternates: pageAlternates("/quiz", locale),
+  };
+}
 
 export default async function QuizPage() {
   const t = await getTranslations("quiz");

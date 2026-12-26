@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { REFERENCE_CATEGORIES, referenceEntries } from "@/lib/reference";
 import { ReferenceClient } from "@/components/reference/reference-client";
+import { pageAlternates } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Luau Cheat Sheet & Roblox Reference",
-  description:
-    "A searchable Luau cheat sheet: syntax, functions, loops, tables, and Roblox scripting patterns.",
-  alternates: { canonical: "/reference" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Luau Cheat Sheet & Roblox Reference",
+    description:
+      "A searchable Luau cheat sheet: syntax, functions, loops, tables, and Roblox scripting patterns.",
+    alternates: pageAlternates("/reference", locale),
+  };
+}
 
 export default async function ReferencePage() {
   const t = await getTranslations("reference");

@@ -18,10 +18,10 @@ export const ROWS_PER_PAGE = 50;
 /**
  * How long the shared board may be served from cache. Every visitor used to pay
  * for the same `findMany`; the rows only ever gain XP, and the caller's own-row
- * marker is applied after the read, so a minute of staleness costs nothing. The
+ * marker is applied after the read, so five minutes of staleness costs nothing. The
  * friends view is not cached — it depends on who is asking.
  */
-const BOARD_REVALIDATE_SECONDS = 60;
+const BOARD_REVALIDATE_SECONDS = 300;
 
 const select = {
   id: true,

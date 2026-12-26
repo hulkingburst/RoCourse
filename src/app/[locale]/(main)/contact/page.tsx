@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
+import { pageAlternates } from "@/lib/seo";
 import {
   CONTACT_EMAIL,
   CONTACT_X_HANDLE,
@@ -27,7 +28,7 @@ export async function generateMetadata({
   return {
     title: t("metadataTitle"),
     description: t("metadataDescription"),
-    alternates: { canonical: "/contact" },
+    alternates: pageAlternates("/contact", locale),
   };
 }
 

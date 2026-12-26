@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { pageAlternates } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
 import {
   BookOpen,
@@ -20,7 +21,7 @@ export async function generateMetadata({
   return {
     title: t("metadataTitle"),
     description: t("metadataDescription"),
-    alternates: { canonical: "/guides" },
+    alternates: pageAlternates("/guides", locale),
   };
 }
 

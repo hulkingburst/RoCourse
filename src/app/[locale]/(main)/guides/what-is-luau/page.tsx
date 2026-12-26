@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
+import { pageAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
@@ -14,7 +15,7 @@ export async function generateMetadata({
   return {
     title: t("whatIsLuau.metaTitle"),
     description: t("whatIsLuau.metaDescription"),
-    alternates: { canonical: "/guides/what-is-luau" },
+    alternates: pageAlternates("/guides/what-is-luau", locale),
   };
 }
 

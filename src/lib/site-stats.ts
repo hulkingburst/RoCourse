@@ -28,9 +28,11 @@ interface ProfileTotalsRow {
  * to walk every stored progress blob — it is the single most expensive read on
  * the site. Recomputing it once per home page request (including every crawler)
  * was the app's largest avoidable database cost, so the result is cached for
- * ten minutes instead. A number that is a few minutes old is worth it.
+ * an hour instead. A counter that is a few minutes old is worth it: the Neon
+ * free plan bills compute time, and recomputing this aggregate on every cold
+ * isolate is what can use up the monthly quota.
  */
-const STATS_REVALIDATE_SECONDS = 600;
+const STATS_REVALIDATE_SECONDS = 3600;
 
 /**
  * Site-wide activity counters shown on the home page. Lesson completions and

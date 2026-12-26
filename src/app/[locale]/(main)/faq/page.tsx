@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { countLessons, getCourseStructure } from "@/lib/lessons";
 import { JsonLd } from "@/components/seo/json-ld";
+import { pageAlternates } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -14,7 +15,7 @@ export async function generateMetadata({
   return {
     title: t("metadataTitle"),
     description: t("metadataDescription"),
-    alternates: { canonical: "/faq" },
+    alternates: pageAlternates("/faq", locale),
   };
 }
 

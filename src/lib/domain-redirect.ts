@@ -18,6 +18,9 @@ import {
  *     origin, because only that origin can read its localStorage. The page
  *     sends the progress to the new site and then navigates to the canonical
  *     site with the same path and query.
+ *   - Crawlers, link-preview bots and other non-browser clients always 301 to
+ *     the canonical site even when they accept HTML: they never run the
+ *     handoff page, and a 200 noindex page would hide the move from them.
  *   - `/handoff` itself is always served (never 301'd).
  *   - `POST /api/handoff` is served on the legacy origin too, so the handoff
  *     page can post same-origin and the route can read the old host's NextAuth
@@ -33,6 +36,7 @@ export interface DomainRequestInfo {
   protocol: string;
   method?: string;
   accept?: string | null;
+  userAgent?: string | null;
 }
 
 export type DomainAction =
@@ -61,10 +65,26 @@ function bareProtocol(protocol: string): string {
   return value.endsWith(":") ? value.slice(0, -1) : value;
 }
 
+/**
+ * User agents that must be redirected, never shown the handoff page. Search
+ * crawlers and link-preview bots do not run the page's JavaScript and would
+ * index (or unfurl) the noindex handoff page instead of following a redirect;
+ * CLI clients do not render HTML either. A missing or empty user agent is
+ * treated the same way, so anything non-browser gets the canonical 301.
+ */
+const NON_BROWSER_UA =
+  /bot|crawler|spider|slurp|archiver|inspectiontool|externalhit|embedly|preview|whatsapp|mediapartners|lighthouse|curl\/|wget\/|python|go-http-client|httpclient|axios\/|node-fetch|undici|postman/i;
+
+function isNonBrowser(userAgent: string | null | undefined): boolean {
+  const value = userAgent?.trim();
+  return !value || NON_BROWSER_UA.test(value);
+}
+
 function isDocumentRequest(info: DomainRequestInfo): boolean {
   const method = (info.method ?? "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") return false;
-  return (info.accept ?? "").toLowerCase().includes("text/html");
+  if (!(info.accept ?? "").toLowerCase().includes("text/html")) return false;
+  return !isNonBrowser(info.userAgent);
 }
 
 /**
