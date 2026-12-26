@@ -1119,6 +1119,8 @@
   "questions": {
     "title": "Preguntas",
     "description": "¿Atascado con una actividad, un concepto o tu proyecto final? Haz una pregunta y la comunidad te ayudará.",
+    "temporarilyDisabled": "Preguntas desactivadas temporalmente",
+    "unavailableHint": "El sitio ha alcanzado su límite de uso por ahora. Las preguntas volverán en breve.",
     "askButton": "Hacer una pregunta",
     "filterAll": "Todas",
     "filterOpen": "Abiertas",

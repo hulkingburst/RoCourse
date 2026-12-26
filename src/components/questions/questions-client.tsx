@@ -36,9 +36,11 @@ type Filter = "all" | "open" | "solved";
 export function QuestionsClient({
   initialQuestions,
   lessons,
+  unavailable = false,
 }: {
   initialQuestions: QuestionListItem[];
   lessons: { slug: string; title: string }[];
+  unavailable?: boolean;
 }) {
   const t = useTranslations("questions");
   const router = useRouter();
@@ -92,56 +94,65 @@ export function QuestionsClient({
             {t("description")}
           </p>
         </div>
-        <Button onClick={handleAsk}>
+        <Button onClick={handleAsk} disabled={unavailable}>
           <MessageSquarePlus className="h-4 w-4" />
           {t("askButton")}
         </Button>
       </div>
 
-      <div className="mt-8 flex gap-1 rounded-lg border bg-muted/40 p-1">
-        {(
-          [
-            ["all", t("filterAll")],
-            ["open", t("filterOpen")],
-            ["solved", t("filterSolved")],
-          ] as [Filter, string][]
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setFilter(value)}
-            className={cn(
-              "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-              filter === value
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {label}
-            <span className="ml-1.5 text-xs text-muted-foreground">{counts[value]}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 space-y-3">
-        {visible.length === 0 ? (
-          <div className="rounded-xl border border-dashed px-6 py-16 text-center">
-            <SearchX className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-medium">{t("noQuestions")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {filter === "all" ? t("noQuestionsAll") : t("noQuestionsFiltered")}
-            </p>
+      {unavailable ? (
+        <div className="mt-8 flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-16 text-center">
+          <Badge variant="muted">{t("temporarilyDisabled")}</Badge>
+          <p className="text-sm text-muted-foreground">{t("unavailableHint")}</p>
+        </div>
+      ) : (
+        <>
+          <div className="mt-8 flex gap-1 rounded-lg border bg-muted/40 p-1">
+            {(
+              [
+                ["all", t("filterAll")],
+                ["open", t("filterOpen")],
+                ["solved", t("filterSolved")],
+              ] as [Filter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setFilter(value)}
+                className={cn(
+                  "flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                  filter === value
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {label}
+                <span className="ml-1.5 text-xs text-muted-foreground">{counts[value]}</span>
+              </button>
+            ))}
           </div>
-        ) : (
-          visible.map((question) => (
-            <QuestionRow
-              key={question.id}
-              question={question}
-              lessonTitle={question.lessonSlug ? lessonTitles.get(question.lessonSlug) : undefined}
-            />
-          ))
-        )}
-      </div>
+
+          <div className="mt-6 space-y-3">
+            {visible.length === 0 ? (
+              <div className="rounded-xl border border-dashed px-6 py-16 text-center">
+                <SearchX className="mx-auto h-8 w-8 text-muted-foreground" />
+                <p className="mt-3 font-medium">{t("noQuestions")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {filter === "all" ? t("noQuestionsAll") : t("noQuestionsFiltered")}
+                </p>
+              </div>
+            ) : (
+              visible.map((question) => (
+                <QuestionRow
+                  key={question.id}
+                  question={question}
+                  lessonTitle={question.lessonSlug ? lessonTitles.get(question.lessonSlug) : undefined}
+                />
+              ))
+            )}
+          </div>
+        </>
+      )}
 
       {askOpen && (
         <AskQuestionDialog

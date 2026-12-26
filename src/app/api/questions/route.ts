@@ -5,6 +5,7 @@ import { isRateLimited, pruneRateLimits, recordRateLimit } from "@/lib/rate-limi
 import { serializeQuestionListItem, validateQuestionInput } from "@/lib/questions";
 import { moderatePublicText } from "@/lib/moderation";
 import { isSameOriginRequest } from "@/lib/same-origin";
+import { PRIVATE_JSON_HEADERS } from "@/lib/private-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,14 @@ const MAX_BODY_BYTES = 16 * 1024;
 // Auth-required but a signed-in user could otherwise spam the write endpoint.
 const LIMIT_PER_USER = 10;
 const LIMIT_WINDOW_MS = 60 * 60 * 1000;
+
+/** The database could not be read (over quota, refusing connections, down). */
+function unavailableResponse() {
+  return NextResponse.json(
+    { error: "Unavailable", unavailable: true },
+    { status: 503, headers: PRIVATE_JSON_HEADERS }
+  );
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -28,21 +37,27 @@ export async function GET(request: Request) {
         ? { solved: true }
         : {};
 
-  const questions = await prisma.question.findMany({
-    where: lessonSlug ? { ...where, lessonSlug } : where,
-    select: {
-      id: true,
-      title: true,
-      body: true,
-      lessonSlug: true,
-      solved: true,
-      createdAt: true,
-      author: { select: { name: true, handle: true, publicProfile: true } },
-      _count: { select: { answers: true } },
-    },
-    orderBy: [{ createdAt: "desc" }],
-    take: limit,
-  });
+  const questions = await prisma.question
+    .findMany({
+      where: lessonSlug ? { ...where, lessonSlug } : where,
+      select: {
+        id: true,
+        title: true,
+        body: true,
+        lessonSlug: true,
+        solved: true,
+        createdAt: true,
+        author: { select: { name: true, handle: true, publicProfile: true } },
+        _count: { select: { answers: true } },
+      },
+      orderBy: [{ createdAt: "desc" }],
+      take: limit,
+    })
+    .catch((error) => {
+      console.error("Failed to load questions", error);
+      return null;
+    });
+  if (!questions) return unavailableResponse();
 
   return NextResponse.json({ questions: questions.map(serializeQuestionListItem) });
 }

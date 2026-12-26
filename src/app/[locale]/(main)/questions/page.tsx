@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getCourseStructure } from "@/lib/lessons";
-import { listQuestions } from "@/lib/questions";
+import { listQuestions, type QuestionListItem } from "@/lib/questions";
 import { QuestionsClient } from "@/components/questions/questions-client";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +17,23 @@ export default async function QuestionsPage() {
     .flatMap((section) => section.lessons)
     .map((lesson) => ({ slug: lesson.slug, title: lesson.title }));
 
-  const [questions] = await Promise.all([
-    listQuestions({ limit: 100 }),
-    Promise.resolve(lessons),
-  ]);
+  let questions: QuestionListItem[] = [];
+  let unavailable = false;
+  try {
+    questions = await listQuestions({ limit: 100 });
+  } catch (error) {
+    // A database outage (for example a provider quota) must not turn the page
+    // into a 500. The client shows a "temporarily disabled" notice instead of
+    // pretending there are no questions.
+    console.error("Failed to load questions", error);
+    unavailable = true;
+  }
 
-  return <QuestionsClient initialQuestions={questions} lessons={lessons} />;
+  return (
+    <QuestionsClient
+      initialQuestions={questions}
+      lessons={lessons}
+      unavailable={unavailable}
+    />
+  );
 }

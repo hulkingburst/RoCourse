@@ -1119,6 +1119,8 @@
   "questions": {
     "title": "Questions",
     "description": "Stuck on an activity, a concept, or your final project? Ask a question and the community will help.",
+    "temporarilyDisabled": "Questions temporarily disabled",
+    "unavailableHint": "The site has hit its usage limit for now. Questions will be back shortly.",
     "askButton": "Ask a question",
     "filterAll": "All",
     "filterOpen": "Open",
