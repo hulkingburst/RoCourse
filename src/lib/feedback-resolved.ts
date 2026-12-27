@@ -17,23 +17,27 @@ export interface FeedbackBadgeStats {
 }
 
 /**
- * One grouped read for the notification bell: the resolved count it shows,
- * and whether the learner still has an open ticket the feedback sweep could
- * close. Accounts with no tickets pay one query instead of a separate count
- * plus a sweep `findMany` on every fresh isolate.
+ * One read for the notification bell: the resolved count it shows, and whether
+ * the learner still has an open ticket the feedback sweep could close.
+ * Accounts with no tickets pay one query instead of a separate count plus a
+ * sweep `findMany` on every fresh isolate.
+ *
+ * States are counted in JS rather than with `groupBy` so the read works
+ * identically through Prisma and through the raw neon SQL layer used on
+ * Cloudflare (which has no `groupBy`), the same pattern as `getTallies` in
+ * `src/lib/poll-votes.ts`. A learner has very few tickets.
  */
 export async function getFeedbackBadgeStats(
   userId: string
 ): Promise<FeedbackBadgeStats> {
-  const rows = await prisma.feedbackTicket.groupBy({
-    by: ["state"],
+  const rows = await prisma.feedbackTicket.findMany({
     where: { userId },
-    _count: { _all: true },
+    select: { state: true },
   });
   const stats: FeedbackBadgeStats = { resolved: 0, pending: 0 };
   for (const row of rows) {
-    if (row.state === "closed") stats.resolved += row._count._all;
-    else if (row.state === "open") stats.pending += row._count._all;
+    if (row.state === "closed") stats.resolved += 1;
+    else if (row.state === "open") stats.pending += 1;
   }
   return stats;
 }
