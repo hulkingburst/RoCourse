@@ -4,13 +4,23 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, Search, SearchX } from "lucide-react";
-import { createSearchFuse } from "@/lib/search";
+import {
+  createSearchFuse,
+  searchLessons,
+  type SearchExcerpt,
+} from "@/lib/search";
 import type { SearchEntry } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useProgressStore } from "@/lib/progress-store";
 
-function ResultRow({ entry }: { entry: SearchEntry }) {
+function ResultRow({
+  entry,
+  excerpt = null,
+}: {
+  entry: SearchEntry;
+  excerpt?: SearchExcerpt | null;
+}) {
   const difficulty = useTranslations("difficulty");
   return (
     <Link
@@ -28,9 +38,19 @@ function ResultRow({ entry }: { entry: SearchEntry }) {
           </Badge>
         </span>
       </div>
-      <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">
-        {entry.description}
-      </p>
+      {excerpt ? (
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-foreground">
+          {excerpt.before}
+          <mark className="bg-transparent font-medium text-foreground underline decoration-black decoration-2 underline-offset-2 dark:decoration-white">
+            {excerpt.match}
+          </mark>
+          {excerpt.after}
+        </p>
+      ) : (
+        <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">
+          {entry.description}
+        </p>
+      )}
     </Link>
   );
 }
@@ -56,12 +76,10 @@ export function SearchExperience({
   }, [query]);
 
   const fuse = React.useMemo(() => createSearchFuse(entries), [entries]);
-  const results = React.useMemo(() => {
-    const term = debounced.trim().toLowerCase();
-    if (!term) return [];
-    const scored = fuse.search(debounced.trim());
-    return scored.map((result) => result.item);
-  }, [debounced, fuse]);
+  const results = React.useMemo(
+    () => searchLessons(entries, debounced, fuse),
+    [entries, debounced, fuse]
+  );
 
   const bookmarkEntries = React.useMemo(
     () =>
@@ -96,8 +114,12 @@ export function SearchExperience({
         {query.trim() ? (
           results.length > 0 ? (
             <div className="space-y-1">
-              {results.map((entry) => (
-                <ResultRow key={entry.slug} entry={entry} />
+              {results.map((result) => (
+                <ResultRow
+                  key={result.entry.slug}
+                  entry={result.entry}
+                  excerpt={result.excerpt}
+                />
               ))}
             </div>
           ) : (

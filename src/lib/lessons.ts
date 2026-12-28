@@ -136,7 +136,13 @@ export function getSearchIndex(): SearchEntry[] {
       ? readSearchEntries()
       : [...CONTENT_SNAPSHOT.metas]
           .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
-          .map((meta) => toSearchEntry(meta, CONTENT_SNAPSHOT.headings[meta.slug] ?? []));
+          .map((meta) =>
+            toSearchEntry(
+              meta,
+              CONTENT_SNAPSHOT.headings[meta.slug] ?? [],
+              CONTENT_SNAPSHOT.bodies[meta.slug] ?? []
+            )
+          );
   });
 }
 

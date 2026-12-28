@@ -70,4 +70,6 @@ export interface SearchEntry {
   tags: string[];
   keywords: string[];
   headings: string[];
+  /** Prose and inline-code sentences from the lesson body, in reading order. */
+  body: string[];
 }

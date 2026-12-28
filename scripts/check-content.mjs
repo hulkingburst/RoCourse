@@ -18,7 +18,8 @@
  *      learner is asked to use an idea before the lesson that explains it.
  *   5. The committed snapshot in `src/generated/content-snapshot.json` matches
  *      a fresh build, so the Cloudflare bundle can never serve a lesson list
- *      that drifted from the files.
+ *      that drifted from the files. Every lesson must also carry its search
+ *      prose sentences in the snapshot.
  *   6. The lesson count and total estimated minutes match the release figures
  *      below, so a lost lesson file or a minutes typo cannot ship silently.
  *   7. No lesson renders the literal text "[object Object]" — not in its parsed
@@ -211,6 +212,19 @@ if (failures.length === 0) {
         if (text.includes(literal)) {
           failures.push(`${slug}: parsed heading ${field} contains the literal "${literal}"`);
         }
+      }
+    }
+    for (const [slug, sentences] of Object.entries(snapshot.bodies)) {
+      for (const [field, text] of stringLeaves(sentences)) {
+        if (text.includes(literal)) {
+          failures.push(`${slug}: search prose ${field} contains the literal "${literal}"`);
+        }
+      }
+    }
+    for (const meta of snapshot.metas) {
+      const sentences = snapshot.bodies[meta.slug];
+      if (!Array.isArray(sentences) || sentences.length === 0) {
+        failures.push(`${meta.slug}: content snapshot has no prose sentences for search`);
       }
     }
 

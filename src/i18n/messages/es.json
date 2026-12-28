@@ -2093,11 +2093,11 @@
     "aria": "Buscar",
     "title": "Buscar lecciones",
     "description": "Busca en todas las lecciones del curso.",
-    "pageIntro": "Encuentra lecciones por título, descripción, etiquetas y palabras clave. Prueba con <code>RemoteEvents</code> o <code>leaderstats</code>.",
+    "pageIntro": "Encuentra lecciones por título, descripción, etiquetas, palabras clave o palabras dentro de una lección. Prueba con <code>RemoteEvents</code> o <code>leaderstats</code>.",
     "placeholder": "Buscar lecciones…  p. ej. RemoteEvents",
     "noResults": "Ninguna lección coincide con “{query}”.",
     "suggestions": "Prueba con “variables”, “RemoteEvents” o “leaderstats”.",
-    "hint": "La búsqueda encuentra lecciones por título, descripción, etiquetas y palabras clave.",
+    "hint": "La búsqueda encuentra lecciones por título, descripción, etiquetas, palabras clave y palabras dentro de las lecciones.",
     "browseAll": "Ver las {count} lecciones"
   },
   "lessons": {

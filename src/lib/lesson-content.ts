@@ -4,6 +4,7 @@ import yaml from "js-yaml";
 import { courseSections } from "@content/course";
 import { slugify } from "@/lib/utils";
 import { gradedActivitySteps } from "@/lib/steps";
+import { extractProseSentences } from "@/lib/lesson-prose";
 import type {
   Heading,
   Lesson,
@@ -234,12 +235,20 @@ export function readLessonMetas(): LessonMeta[] {
 /** Search entries for every lesson, read from disk, in file-name order. */
 export function readSearchEntries(): SearchEntry[] {
   return readAllLessonFiles().map((file) =>
-    toSearchEntry(toMeta(file), extractHeadings(file.raw))
+    toSearchEntry(
+      toMeta(file),
+      extractHeadings(file.raw),
+      extractProseSentences(splitFrontmatter(file.raw).content)
+    )
   );
 }
 
 /** The search entry for one lesson — shared by the disk and snapshot paths. */
-export function toSearchEntry(meta: LessonMeta, headings: Heading[]): SearchEntry {
+export function toSearchEntry(
+  meta: LessonMeta,
+  headings: Heading[],
+  body: string[]
+): SearchEntry {
   return {
     slug: meta.slug,
     title: meta.title,
@@ -251,15 +260,17 @@ export function toSearchEntry(meta: LessonMeta, headings: Heading[]): SearchEntr
     tags: meta.tags,
     keywords: meta.keywords ?? [],
     headings: headings.map((heading) => heading.text),
+    body,
   };
 }
 
 /**
  * Everything the app needs to answer content questions with no filesystem:
- * every lesson's meta plus its headings, keyed by slug. Raw MDX source is
- * deliberately excluded — the only routes that render lesson bodies
- * (`/lessons/[slug]` and `/review/[slug]`) are statically generated, so the
- * bundle never has to carry ~750 KB of lesson text.
+ * every lesson's meta, its headings and its searchable prose sentences, keyed
+ * by slug. Raw MDX source is deliberately excluded (lesson bodies are
+ * statically generated), but the plain sentences — prose and inline code, no
+ * code samples — are kept so search can match inside lesson text without a
+ * filesystem.
  */
 export interface ContentSnapshot {
   metas: LessonMeta[];
@@ -269,6 +280,11 @@ export interface ContentSnapshot {
    * both hosting targets.
    */
   headings: Record<string, Heading[]>;
+  /**
+   * Prose and inline-code sentences per lesson slug, in reading order, for
+   * body search. Built by `extractProseSentences` in `src/lib/lesson-prose.ts`.
+   */
+  bodies: Record<string, string[]>;
 }
 
 /**
@@ -279,9 +295,12 @@ export interface ContentSnapshot {
 export function buildContentSnapshot(): ContentSnapshot {
   const files = readAllLessonFiles();
   const headings: Record<string, Heading[]> = {};
+  const bodies: Record<string, string[]> = {};
   for (const file of files) {
-    headings[String(parseFrontmatter(file.raw).slug)] = extractHeadings(file.raw);
+    const slug = String(parseFrontmatter(file.raw).slug);
+    headings[slug] = extractHeadings(file.raw);
+    bodies[slug] = extractProseSentences(splitFrontmatter(file.raw).content);
   }
 
-  return { metas: files.map(toMeta).sort(byCourseOrder), headings };
+  return { metas: files.map(toMeta).sort(byCourseOrder), headings, bodies };
 }

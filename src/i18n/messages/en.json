@@ -2093,11 +2093,11 @@
     "aria": "Search",
     "title": "Search lessons",
     "description": "Search across every lesson in the course.",
-    "pageIntro": "Find lessons by title, description, tags, and keywords. Try <code>RemoteEvents</code> or <code>leaderstats</code>.",
+    "pageIntro": "Find lessons by title, description, tags, keywords, or words inside a lesson. Try <code>RemoteEvents</code> or <code>leaderstats</code>.",
     "placeholder": "Search lessons…  e.g. RemoteEvents",
     "noResults": "No lessons match “{query}”.",
     "suggestions": "Try “variables”, “RemoteEvents”, or “leaderstats”.",
-    "hint": "Search finds lessons by title, description, tags, and keywords.",
+    "hint": "Search finds lessons by title, description, tags, keywords, and words inside lessons.",
     "browseAll": "Browse all {count} lessons"
   },
   "lessons": {
