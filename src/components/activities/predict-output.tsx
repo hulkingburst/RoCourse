@@ -3,11 +3,16 @@
 import * as React from "react";
 import { Brain } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 import { Mcq } from "@/components/activities/mcq";
@@ -83,18 +88,20 @@ function FreeTextPredict({
   children,
 }: Omit<PredictOutputProps, "options" | "answerIndex">) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("predictOutputLabel");
   const [value, setValue] = React.useState("");
   const [status, setStatus] = React.useState<ActivityStatus>(() =>
     alreadySolved || stepSolved ? "correct" : "idle"
   );
+  const a11y = useActivityA11y(status, explanation);
 
   const check = () => {
     const correct = isAnswerMatch(value, answer);
     const firstTry = status === "idle";
     setStatus(correct ? "correct" : "wrong");
-    onResult(correct, firstTry);
+    reportResult(correct, firstTry);
   };
 
   const reset = () => {
@@ -106,11 +113,19 @@ function FreeTextPredict({
   const acceptedFirst = answerPreview(answer);
 
   return (
-    <ActivityCard label={resolvedLabel} icon={Brain} status={correct ? "correct" : status}>
+    <ActivityCard
+      label={resolvedLabel}
+      icon={Brain}
+      status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
+    >
       <div className="overflow-hidden rounded-lg bg-[#0d1117]/60 p-1">{children}</div>
       <input
         value={value}
         disabled={correct}
+        aria-invalid={a11y.invalid || undefined}
+        aria-describedby={a11y.invalid ? a11y.errorId : undefined}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter") check();

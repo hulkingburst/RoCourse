@@ -70,6 +70,10 @@
   "activity": {
     "correct": "Correcto",
     "notQuite": "Casi",
+    "announceCorrect": "Correcto.",
+    "announceCorrectReason": "Correcto. {reason}",
+    "announceWrong": "Casi. Inténtalo de nuevo.",
+    "announceWrongReason": "Casi. {reason}",
     "checkAnswer": "Comprobar respuesta",
     "run": "Ejecutar",
     "running": "Ejecutando…",

@@ -3,12 +3,17 @@
 import * as React from "react";
 import { ListOrdered } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import { cn } from "@/lib/utils";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 
@@ -63,7 +68,8 @@ export function ArrangeCode({
   alreadySolved = false,
 }: ArrangeCodeProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("arrangeCodeLabel");
   const mounted = React.useSyncExternalStore(
     () => () => {},
@@ -77,6 +83,7 @@ export function ArrangeCode({
   const [status, setStatus] = React.useState<ActivityStatus>(() =>
     alreadySolved || stepSolved ? "correct" : "idle"
   );
+  const a11y = useActivityA11y(status, explanation);
 
   const correct = status === "correct";
 
@@ -104,7 +111,7 @@ export function ArrangeCode({
       );
     const firstTry = status === "idle";
     setStatus(isRight ? "correct" : "wrong");
-    onResult(isRight, firstTry);
+    reportResult(isRight, firstTry);
   };
 
   const reset = () => {
@@ -115,7 +122,13 @@ export function ArrangeCode({
 
   if (!mounted) {
     return (
-      <ActivityCard label={resolvedLabel} icon={ListOrdered} status={status}>
+      <ActivityCard
+        label={resolvedLabel}
+        icon={ListOrdered}
+        status={status}
+        announcement={a11y.announcement}
+        statusId={a11y.errorId}
+      >
         <div className="h-28 animate-pulse rounded-lg bg-muted/50" />
       </ActivityCard>
     );
@@ -128,10 +141,20 @@ export function ArrangeCode({
       : t("arrangeSimple"));
 
   return (
-    <ActivityCard label={resolvedLabel} icon={ListOrdered} status={correct ? "correct" : status}>
+    <ActivityCard
+      label={resolvedLabel}
+      icon={ListOrdered}
+      status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
+    >
       <p className="font-medium">{instructionText}</p>
 
-      <ol className="mt-4 space-y-1.5">
+      <ol
+        className="mt-4 space-y-1.5"
+        aria-invalid={a11y.invalid || undefined}
+        aria-describedby={a11y.invalid ? a11y.errorId : undefined}
+      >
         {order.length === 0 && (
           <li className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground/70">
             {correct ? t("arrangeAllDone") : t("arrangePlaceholder")}

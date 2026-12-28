@@ -3,11 +3,16 @@
 import * as React from "react";
 import { CheckCircle2, Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 import { runLuau } from "@/lib/luau-runtime";
@@ -68,7 +73,8 @@ export function BuildCheckpoint({
   alreadySolved = false,
 }: BuildCheckpointProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("buildCheckpointLabel");
   const [value, setValue] = React.useState(starterCode);
   const [status, setStatus] = React.useState<ActivityStatus>(() =>
@@ -116,7 +122,7 @@ export function BuildCheckpoint({
     );
     setStatus(isCorrect ? "correct" : "wrong");
     if (!isCorrect) setWrongAttempts((count) => count + 1);
-    onResult(isCorrect, firstTry);
+    reportResult(isCorrect, firstTry);
   };
 
   const reset = () => {
@@ -128,12 +134,26 @@ export function BuildCheckpoint({
   };
 
   const correct = status === "correct";
+  const checksSummary = resultCounts
+    ? t("checksPassed", { passed: resultCounts.passed, total: resultCounts.total })
+    : null;
+  const visibleFeedback =
+    wrongAttempts >= 2 ? [hint, explanation].filter(Boolean).join(" ") : "";
+  const a11yReason =
+    status === "correct"
+      ? explanation
+      : status === "wrong"
+        ? [visibleFeedback, checksSummary].filter(Boolean).join(" ") || null
+        : null;
+  const a11y = useActivityA11y(status, a11yReason);
 
   return (
     <ActivityCard
       label={resolvedLabel}
       icon={Flag}
       status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
     >
       <p className="font-medium">{instruction}</p>
 
@@ -187,6 +207,8 @@ export function BuildCheckpoint({
         ref={textareaRef}
         value={value}
         disabled={correct}
+        aria-invalid={a11y.invalid || undefined}
+        aria-describedby={a11y.invalid ? a11y.errorId : undefined}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
           indentOnTab(event);
@@ -209,13 +231,8 @@ export function BuildCheckpoint({
             : undefined
         }
       />
-      {resultCounts && (
-        <p className="mt-3 text-sm font-medium text-destructive">
-          {t("checksPassed", {
-            passed: resultCounts.passed,
-            total: resultCounts.total,
-          })}
-        </p>
+      {resultCounts && checksSummary && (
+        <p className="mt-3 text-sm font-medium text-destructive">{checksSummary}</p>
       )}
       {output !== null && !correct && (
         <pre className="mt-4 max-h-64 overflow-auto rounded-lg bg-[#0d1117] p-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-red-300">

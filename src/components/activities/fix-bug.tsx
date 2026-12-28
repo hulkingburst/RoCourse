@@ -3,11 +3,16 @@
 import * as React from "react";
 import { Bug } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 import {
@@ -64,7 +69,8 @@ export function FixBug({
   alreadySolved = false,
 }: FixBugProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("fixBugLabel");
   const resolvedQuestion = question === "What's the bug?" ? t("whatsTheBug") : question;
   const resolvedInstruction =
@@ -84,7 +90,7 @@ export function FixBug({
     const firstTry = status === "idle";
     setStatus(correct ? "correct" : "wrong");
     if (!correct) setWrongAttempts((count) => count + 1);
-    onResult(correct, firstTry);
+    reportResult(correct, firstTry);
   };
 
   const reset = () => {
@@ -99,6 +105,13 @@ export function FixBug({
     status === "wrong" && isTypeMode
       ? generateHint(value, fix!, { strictLocal: requireLocal }, t)
       : undefined;
+  const a11yReason =
+    status === "correct"
+      ? explanation
+      : status === "wrong" && wrongAttempts >= 2
+        ? [hint, explanation].filter(Boolean).join(" ")
+        : null;
+  const a11y = useActivityA11y(status, a11yReason);
 
   if (!isTypeMode) {
     return (
@@ -117,7 +130,13 @@ export function FixBug({
   }
 
   return (
-    <ActivityCard label={resolvedLabel} icon={Bug} status={correct ? "correct" : status}>
+    <ActivityCard
+      label={resolvedLabel}
+      icon={Bug}
+      status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
+    >
       <div className="overflow-hidden rounded-lg bg-[#0d1117]/60 p-1">{children}</div>
       <p className="mt-4 font-medium">{resolvedInstruction}</p>
       <TouchCodeBar
@@ -129,6 +148,8 @@ export function FixBug({
         ref={textareaRef}
         value={value}
         disabled={correct}
+        aria-invalid={a11y.invalid || undefined}
+        aria-describedby={a11y.invalid ? a11y.errorId : undefined}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
           indentOnTab(event);

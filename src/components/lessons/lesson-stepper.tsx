@@ -86,6 +86,9 @@ export function LessonStepper({
   const [phase, setPhase] = React.useState<"steps" | "done">("steps");
   const topRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const continueRef = React.useRef<HTMLButtonElement>(null);
+  const pendingContinueFocus = React.useRef(false);
+  const [continueFocusTick, setContinueFocusTick] = React.useState(0);
 
   React.useEffect(() => {
     recordView(slug);
@@ -114,6 +117,21 @@ export function LessonStepper({
   const isLast = active === total - 1;
   // On the last step Skip would record the step and go nowhere, so it is gone.
   const canSkipStep = showSkipStep(currentMeta.hasActivity, stepSolved, isLast);
+
+  const requestContinueFocus = React.useCallback(() => {
+    pendingContinueFocus.current = true;
+    setContinueFocusTick((tick) => tick + 1);
+  }, []);
+
+  // The Continue button unlocks in the same update as the correct result, so
+  // the focus request runs after the render where the button is enabled.
+  React.useEffect(() => {
+    if (!pendingContinueFocus.current || continueFocusTick === 0) return;
+    const button = continueRef.current;
+    if (!button || button.disabled) return;
+    pendingContinueFocus.current = false;
+    button.focus();
+  }, [continueFocusTick, canContinue]);
 
   const onResult = React.useCallback(
     (stepIndex: number, correct: boolean, firstTry?: boolean) => {
@@ -245,8 +263,9 @@ export function LessonStepper({
         solved: isStepSolved(complete, replaying, solvedSteps, index),
         onResult: (correct: boolean, firstTry?: boolean) =>
           onResult(index, correct, firstTry),
+        focusContinue: requestContinueFocus,
       })),
-    [total, complete, replaying, solvedSteps, onResult]
+    [total, complete, replaying, solvedSteps, onResult, requestContinueFocus]
   );
 
   if (locked) {
@@ -423,6 +442,7 @@ export function LessonStepper({
                 </button>
               )}
               <button
+                ref={continueRef}
                 type="button"
                 onClick={next}
                 disabled={!canContinue}

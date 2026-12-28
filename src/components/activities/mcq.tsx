@@ -6,9 +6,14 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   markActivity,
+  useActivityResult,
   useStepper,
 } from "@/components/activities/activity-context";
-import { ActivityCard, Feedback } from "@/components/activities/activity-shell";
+import {
+  ActivityCard,
+  Feedback,
+  useActivityA11y,
+} from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 
 const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -37,7 +42,8 @@ export function Mcq({
   alreadySolved = false,
 }: McqProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("quickCheck");
   const [selected, setSelected] = React.useState<number | null>(null);
   const [status, setStatus] = React.useState<ActivityStatus>(() =>
@@ -45,6 +51,7 @@ export function Mcq({
   );
 
   const isCorrect = status === "correct";
+  const a11y = useActivityA11y(status, explanation);
 
   // Normalise defensively so a malformed prop or a stale payload can never
   // throw while the activity renders or is clicked. Options are expected to
@@ -69,10 +76,10 @@ export function Mcq({
     setSelected(index);
     if (index === answerIndex) {
       setStatus("correct");
-      onResult(true, firstTry);
+      reportResult(true, firstTry);
     } else {
       setStatus("wrong");
-      onResult(false, firstTry);
+      reportResult(false, firstTry);
     }
   };
 
@@ -81,6 +88,8 @@ export function Mcq({
       label={resolvedLabel}
       icon={HelpCircle}
       status={isCorrect ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
     >
       <p className="font-medium">{question}</p>
       {/* Keep-clear: on a phone the floating GitHub/Feedback group can sit
@@ -91,12 +100,15 @@ export function Mcq({
           const isAnswer = index === answerIndex;
           const isSelected = index === selected;
           const showState = status !== "idle";
+          const wrongPick = status === "wrong" && isSelected && !isAnswer;
           return (
             <button
               key={index}
               type="button"
               onClick={() => pick(index)}
               disabled={isCorrect}
+              aria-invalid={wrongPick || undefined}
+              aria-describedby={wrongPick ? a11y.errorId : undefined}
               className={cn(
                 "flex items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-all duration-150 motion-reduce:transition-none active:scale-[0.99]",
                 !showState && "cursor-pointer hover:border-primary/50 hover:bg-accent",

@@ -3,11 +3,16 @@
 import * as React from "react";
 import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 import { runLuau, type LuauRunResult } from "@/lib/luau-runtime";
@@ -64,7 +69,8 @@ export function RunCode({
   alreadySolved = false,
 }: RunCodeProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("runCodeLabel");
   const [value, setValue] = React.useState(starterCode);
   const [status, setStatus] = React.useState<ActivityStatus>(() =>
@@ -105,7 +111,7 @@ export function RunCode({
     setOutput(displayOutput(result));
     setResultCounts(correct || result.error ? null : parsed);
     setStatus(correct ? "correct" : "wrong");
-    onResult(correct, firstTry);
+    reportResult(correct, firstTry);
   };
 
   const reset = () => {
@@ -116,9 +122,25 @@ export function RunCode({
   };
 
   const correct = status === "correct";
+  const checksSummary = resultCounts
+    ? t("checksPassed", { passed: resultCounts.passed, total: resultCounts.total })
+    : null;
+  const a11yReason =
+    status === "correct"
+      ? explanation
+      : status === "wrong"
+        ? [explanation, checksSummary].filter(Boolean).join(" ") || null
+        : null;
+  const a11y = useActivityA11y(status, a11yReason);
 
   return (
-    <ActivityCard label={resolvedLabel} icon={Play} status={correct ? "correct" : status}>
+    <ActivityCard
+      label={resolvedLabel}
+      icon={Play}
+      status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
+    >
       <p className="font-medium">{instruction}</p>
       {hint && (
         <p className="mt-2 text-sm text-muted-foreground">Hint: {hint}</p>
@@ -133,6 +155,8 @@ export function RunCode({
         ref={textareaRef}
         value={value}
         disabled={correct}
+        aria-invalid={a11y.invalid || undefined}
+        aria-describedby={a11y.invalid ? a11y.errorId : undefined}
         onChange={(event) => setValue(event.target.value)}
         onKeyDown={(event) => {
           indentOnTab(event);
@@ -151,10 +175,8 @@ export function RunCode({
         onReset={!running && (output !== null || status === "wrong") ? reset : undefined}
         checkLabel={running ? t("running") : t("run")}
       />
-      {resultCounts && !correct && (
-        <p className="mt-3 text-sm font-medium text-destructive">
-          {t("checksPassed", { passed: resultCounts.passed, total: resultCounts.total })}
-        </p>
+      {resultCounts && !correct && checksSummary && (
+        <p className="mt-3 text-sm font-medium text-destructive">{checksSummary}</p>
       )}
       {output !== null && (
         <div

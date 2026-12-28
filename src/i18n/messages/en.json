@@ -70,6 +70,10 @@
   "activity": {
     "correct": "Correct",
     "notQuite": "Not quite",
+    "announceCorrect": "Correct.",
+    "announceCorrectReason": "Correct. {reason}",
+    "announceWrong": "Not quite. Try again.",
+    "announceWrongReason": "Not quite. {reason}",
     "checkAnswer": "Check answer",
     "run": "Run",
     "running": "Running…",

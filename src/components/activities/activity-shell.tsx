@@ -14,20 +14,71 @@ import { cn } from "@/lib/utils";
 
 export type ActivityStatus = "idle" | "correct" | "wrong";
 
+export interface ActivityA11y {
+  /** Text for the card's polite live region: the result and its reason. */
+  announcement: string;
+  /** Id of that live region, used as the error text for aria-describedby. */
+  errorId: string;
+  /** True on a wrong answer, for aria-invalid on the answer field. */
+  invalid: boolean;
+}
+
+/**
+ * Shared accessibility wiring for one graded activity. The live region is
+ * rendered by `ActivityCard` and stays mounted from the first render, so a
+ * change from empty text to the result is announced by screen readers.
+ */
+export function useActivityA11y(
+  status: ActivityStatus,
+  reason?: string | null
+): ActivityA11y {
+  const t = useTranslations("activity");
+  const id = React.useId();
+  const trimmed = reason?.trim();
+  let announcement = "";
+  if (status === "correct") {
+    announcement = trimmed
+      ? t("announceCorrectReason", { reason: trimmed })
+      : t("announceCorrect");
+  } else if (status === "wrong") {
+    announcement = trimmed
+      ? t("announceWrongReason", { reason: trimmed })
+      : t("announceWrong");
+  }
+  return { announcement, errorId: `${id}-error`, invalid: status === "wrong" };
+}
+
 export function ActivityCard({
   label,
   icon: Icon,
   status,
+  announcement = "",
+  statusId,
   children,
 }: {
   label: string;
   icon: LucideIcon;
   status: ActivityStatus;
+  /** Result and reason for the polite live region. Empty while idle. */
+  announcement?: string;
+  /** Id for the live region, so the answer field can point aria-describedby at it. */
+  statusId?: string;
   children: React.ReactNode;
 }) {
   const t = useTranslations("activity");
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      {/* One polite live region per activity. It stays mounted with empty text
+          while idle so the result and its reason are announced when they appear. */}
+      <div
+        id={statusId}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
       {/* The label and Correct/Wrong badge are chrome, not lesson prose —
           read-aloud skips any subtree marked with data-narration-skip. */}
       <div data-narration-skip className="flex items-center gap-2 border-b px-5 py-3">

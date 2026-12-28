@@ -3,11 +3,16 @@
 import * as React from "react";
 import { Type } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { markActivity, useStepper } from "@/components/activities/activity-context";
+import {
+  markActivity,
+  useActivityResult,
+  useStepper,
+} from "@/components/activities/activity-context";
 import {
   ActivityCard,
   ActionButtons,
   Feedback,
+  useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
 import {
@@ -44,7 +49,8 @@ export function FillBlank({
   alreadySolved = false,
 }: FillBlankProps) {
   const t = useTranslations("activity");
-  const { solved: stepSolved, onResult } = useStepper();
+  const { solved: stepSolved } = useStepper();
+  const reportResult = useActivityResult();
   const resolvedLabel = label ?? t("fillBlankLabel");
   const resolvedPlaceholder =
     placeholder === "Type here…" ? t("fillBlankPlaceholder") : placeholder;
@@ -56,6 +62,7 @@ export function FillBlank({
     alreadySolved || stepSolved ? "correct" : "idle"
   );
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const a11y = useActivityA11y(status, explanation);
 
   const value = joinGapAnswers(values);
 
@@ -63,7 +70,7 @@ export function FillBlank({
     const correct = isAnswerCorrect(value, answer);
     const firstTry = status === "idle";
     setStatus(correct ? "correct" : "wrong");
-    onResult(correct, firstTry);
+    reportResult(correct, firstTry);
   };
 
   const reset = () => {
@@ -79,6 +86,8 @@ export function FillBlank({
       label={resolvedLabel}
       icon={Type}
       status={correct ? "correct" : status}
+      announcement={a11y.announcement}
+      statusId={a11y.errorId}
     >
       <p className="font-medium leading-relaxed">
         {parts.map((part, index) => (
@@ -89,6 +98,8 @@ export function FillBlank({
                 ref={index === 0 ? inputRef : undefined}
                 value={values[index] ?? ""}
                 disabled={correct}
+                aria-invalid={a11y.invalid || undefined}
+                aria-describedby={a11y.invalid ? a11y.errorId : undefined}
                 onChange={(event) => {
                   const next = [...values];
                   next[index] = event.target.value;
