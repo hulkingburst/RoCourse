@@ -247,7 +247,13 @@
     "skippedRemaining": "Responde los pasos saltados para terminar esta lección.",
     "skipLesson": "Saltar lección",
     "skipLessonConfirm": "Tus respuestas guardadas se mantienen. ¿Saltar esta lección?",
-    "skipLessonStay": "Quedarme"
+    "skipLessonStay": "Quedarme",
+    "noteTitle": "Nota privada para este paso",
+    "notePlaceholder": "Escribe una nota breve para ti…",
+    "noteHint": "Solo tú puedes ver esta nota. Se guarda con tu progreso y se incluye en tu exportación.",
+    "noteSave": "Guardar nota",
+    "noteSaved": "Nota guardada.",
+    "noteClear": "Borrar nota"
   },
   "lessonError": {
     "title": "Esta lección tuvo un error",
@@ -2190,7 +2196,7 @@
     "languageHint": "Elige el idioma usado en todo el sitio.",
     "dataTitle": "Datos y progreso",
     "dataHint": "Todo lo que has avanzado vive aquí.",
-    "dataDescription": "Descarga una copia de tu progreso en JSON — lecciones, marcadores, XP, rachas y tu lista de repaso. Se queda en tu dispositivo; no se envía nada a ningún sitio.",
+    "dataDescription": "Descarga una copia de tu progreso en JSON — lecciones, marcadores, notas privadas, XP, rachas y tu lista de repaso. Se queda en tu dispositivo; no se envía nada a ningún sitio.",
     "dataExportButton": "Descargar mi progreso",
     "dataImportButton": "Importar progreso",
     "dataImportConfirm": "¿Importar progreso? Esto reemplaza tu progreso actual en este dispositivo con la copia de seguridad.",

@@ -111,3 +111,53 @@ describe("saveCloudState spaced review state", () => {
     );
   });
 });
+
+describe("saveCloudState private notes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("stores notes in the progress blob and never in leaderboard rows", async () => {
+    const progress = sanitizeSnapshot({
+      lessons: { scripts: lessonRecordForNotes() },
+      weeklyXp: {},
+      notes: { scripts: { "2": "  remember this  " } },
+    });
+
+    await saveCloudState(userId, {
+      progress,
+      lastUpdated: progress.lastUpdated,
+      completions: [],
+    });
+
+    const upsertArg = prismaMock.progressProfile.upsert.mock.calls[0][0];
+    expect(upsertArg.create.data.notes).toEqual({
+      scripts: { "2": "remember this" },
+    });
+    expect(JSON.stringify(prismaMock.weeklyXp.create.mock.calls)).not.toContain(
+      "remember this"
+    );
+    expect(JSON.stringify(prismaMock.weeklyXp.update.mock.calls)).not.toContain(
+      "remember this"
+    );
+  });
+});
+
+function lessonRecordForNotes() {
+  return {
+    completedAt: "2026-12-01T12:00:00.000Z",
+    reviewStage: 0,
+    reviewDueAt: null,
+    lastReviewedAt: null,
+    lastVisitedAt: "2026-12-01T12:00:00.000Z",
+    quizCorrect: 0,
+    quizAttempted: 0,
+    challengesSolved: 0,
+    challengesAttempted: 0,
+    activitiesSolved: 0,
+    activitiesAttempted: 0,
+    firstTrySolvedSteps: [],
+    skippedSteps: [],
+    skipped: false,
+  };
+}

@@ -1,4 +1,5 @@
 import type { FinishedPath, LessonRecord } from "@/lib/progress-store";
+import { sanitizeNotes } from "@/lib/notes";
 import { normalizeReviewSchedule } from "@/lib/spaced-review";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { MAX_LIFETIME_XP, sanitizeWeeklyXp } from "@/lib/xp";
@@ -45,6 +46,7 @@ export function sanitizeSnapshot(
     xp: Math.min(MAX_LIFETIME_XP, sanitizeCount(snapshot?.xp)),
     weeklyXp: sanitizeWeeklyXp(snapshot?.weeklyXp),
     missedSteps: sanitizeMissedSteps(snapshot?.missedSteps),
+    notes: sanitizeNotes(snapshot?.notes),
     lastUpdated:
       typeof snapshot?.lastUpdated === "string" ? snapshot.lastUpdated : null,
   };

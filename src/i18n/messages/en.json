@@ -247,7 +247,13 @@
     "skippedRemaining": "Answer the skipped steps to finish this lesson.",
     "skipLesson": "Skip lesson",
     "skipLessonConfirm": "Your saved answers stay saved. Skip this lesson?",
-    "skipLessonStay": "Stay"
+    "skipLessonStay": "Stay",
+    "noteTitle": "Private note for this step",
+    "notePlaceholder": "Write a short note for yourself…",
+    "noteHint": "Only you can see this note. It is saved with your progress and included in your export.",
+    "noteSave": "Save note",
+    "noteSaved": "Note saved.",
+    "noteClear": "Clear note"
   },
   "lessonError": {
     "title": "This lesson hit an error",
@@ -2190,7 +2196,7 @@
     "languageHint": "Choose the language used across the site.",
     "dataTitle": "Data & progress",
     "dataHint": "Everything about how far you've come lives here.",
-    "dataDescription": "Download a JSON backup of your progress — lessons, bookmarks, XP, streaks, and your review list. It stays on your device; nothing is sent anywhere.",
+    "dataDescription": "Download a JSON backup of your progress — lessons, bookmarks, private notes, XP, streaks, and your review list. It stays on your device; nothing is sent anywhere.",
     "dataExportButton": "Download my progress",
     "dataImportButton": "Import progress",
     "dataImportConfirm": "Import progress? This replaces your current progress on this device with the backup.",

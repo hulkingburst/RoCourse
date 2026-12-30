@@ -19,6 +19,7 @@ import { LessonMedalBadge } from "@/components/lessons/lesson-medal";
 import { extractProseText, ReadAloudButton, cancelSpeech } from "@/components/lessons/read-aloud";
 import { isStepSolved } from "@/components/lessons/stepper-solved";
 import { showSkipStep } from "@/components/lessons/stepper-skip";
+import { StepNote } from "@/components/lessons/step-note";
 
 interface StepMeta {
   hasActivity: boolean;
@@ -415,6 +416,8 @@ export function LessonStepper({
                 </div>
               ))}
             </div>
+
+            <StepNote key={`${slug}:${active}`} slug={slug} step={active} />
 
             {/* Marked keep-clear so the floating actions step aside while this
                 row is in the corner they occupy — on a phone the Continue

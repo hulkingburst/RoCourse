@@ -39,6 +39,12 @@ export interface ProgressSnapshot {
    * re-renders exactly those steps so nothing else needs to be duplicated.
    */
   missedSteps: Record<string, number[]>;
+  /**
+   * Private per-step notes: lesson slug → step index (decimal string) → text.
+   * Kept with the learner's progress (sync and export) and never included in
+   * public profiles, the leaderboard, or certificates.
+   */
+  notes: Record<string, Record<string, string>>;
   lastUpdated: string | null;
 }
 

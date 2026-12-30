@@ -35,6 +35,7 @@ export function getSnapshot(): ProgressSnapshot {
     xp: state.xp,
     weeklyXp: state.weeklyXp,
     missedSteps: state.missedSteps,
+    notes: state.notes,
     lastUpdated: state.lastUpdated,
   };
 }
@@ -53,7 +54,8 @@ export function hasAnyProgress(snapshot: ProgressSnapshot): boolean {
     snapshot.drillHighScore > 0 ||
     Object.keys(snapshot.activityDays).length > 0 ||
     snapshot.streak > 0 ||
-    snapshot.xp > 0
+    snapshot.xp > 0 ||
+    Object.keys(snapshot.notes ?? {}).length > 0
   );
 }
 
@@ -87,6 +89,7 @@ export function applySnapshot(
     xp: clean.xp,
     weeklyXp: clean.weeklyXp,
     missedSteps: clean.missedSteps,
+    notes: clean.notes,
     lastUpdated: lastUpdated ?? clean.lastUpdated,
   });
 }
@@ -205,6 +208,9 @@ export function mergeSnapshots(
     // Review ledgers union across devices: a step stays queued for review
     // until it has been solved again on every device that still had it.
     missedSteps: unionMissedSteps(cloud.missedSteps, local.missedSteps),
+    // Notes union across devices too; when both sides hold a note for the same
+    // step, the newer (cloud) side wins. A note only on one side is kept.
+    notes: unionNotes(cloud.notes, local.notes),
     // Merging lessons keeps the newer record's counters, while the spaced
     // review schedule keeps the furthest finished stage from either device.
     lessons: mergeLessons(local.lessons, cloud.lessons),
@@ -280,6 +286,20 @@ function unionStrings(...arrays: string[][]): string[] {
         seen.add(item);
         out.push(item);
       }
+    }
+  }
+  return out;
+}
+
+function unionNotes(
+  cloud: Record<string, Record<string, string>> | undefined,
+  local: Record<string, Record<string, string>> | undefined
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const map of [local, cloud]) {
+    if (!map) continue;
+    for (const [slug, steps] of Object.entries(map)) {
+      out[slug] = { ...(out[slug] ?? {}), ...steps };
     }
   }
   return out;

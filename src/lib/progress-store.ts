@@ -9,6 +9,7 @@ import {
   initialReviewSchedule,
   normalizeReviewSchedule,
 } from "@/lib/spaced-review";
+import { cleanNoteText } from "@/lib/notes";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import {
   MAX_WEEKLY_XP_ENTRIES,
@@ -106,6 +107,8 @@ interface ProgressState {
    * lesson completion, counters, XP, or streaks.
    */
   missedSteps: Record<string, number[]>;
+  /** Private per-step notes: lesson slug → step index → text. */
+  notes: Record<string, Record<string, string>>;
   /**
    * True after `resetProgress` until the wipe has reached the cloud. The sync
    * host turns it into an explicit reset flag, so the server deletes stored
@@ -139,6 +142,11 @@ interface ProgressState {
    * effects.
    */
   updateMissedStep: (slug: string, step: number, correct: boolean) => void;
+  /**
+   * Saves a private note for one lesson step. The text is cleaned and bounded;
+   * an empty note removes the saved note for that step.
+   */
+  setStepNote: (slug: string, step: number, text: string) => void;
   /** Records a step the learner skipped instead of answering. */
   skipStep: (slug: string, step: number) => void;
   /** Clears a skip once that step has been answered. */
@@ -215,6 +223,7 @@ export const useProgressStore = create<ProgressState>()(
       xp: 0,
       weeklyXp: {},
       missedSteps: {},
+      notes: {},
       resetRequested: false,
 
       setHydrated: (value) => set({ hydrated: value }),
@@ -467,6 +476,28 @@ export const useProgressStore = create<ProgressState>()(
           };
         }),
 
+      setStepNote: (slug, step, text) =>
+        set((state) => {
+          if (!slug || !Number.isInteger(step) || step < 0) return state;
+          const clean = cleanNoteText(text);
+          const key = String(step);
+          const current = state.notes?.[slug] ?? {};
+          if (!clean) {
+            if (!(key in current)) return state;
+            const remaining = { ...current };
+            delete remaining[key];
+            const notes = { ...state.notes };
+            if (Object.keys(remaining).length > 0) notes[slug] = remaining;
+            else delete notes[slug];
+            return { notes, lastUpdated: nowIso() };
+          }
+          if (current[key] === clean) return state;
+          return {
+            notes: { ...state.notes, [slug]: { ...current, [key]: clean } },
+            lastUpdated: nowIso(),
+          };
+        }),
+
       restoreProgress: (snapshot) =>
         set((state) => ({
           ...snapshot,
@@ -483,6 +514,7 @@ export const useProgressStore = create<ProgressState>()(
           lastStreakDate: snapshot.lastStreakDate ?? state.lastStreakDate,
           xp: snapshot.xp ?? state.xp,
           weeklyXp: snapshot.weeklyXp ?? state.weeklyXp,
+          notes: snapshot.notes ?? state.notes,
         })),
 
       resetProgress: () =>
@@ -505,6 +537,7 @@ export const useProgressStore = create<ProgressState>()(
           xp: 0,
           weeklyXp: {},
           missedSteps: {},
+          notes: {},
           resetRequested: true,
         }),
     }),
@@ -530,6 +563,7 @@ export const useProgressStore = create<ProgressState>()(
         xp: state.xp,
         weeklyXp: state.weeklyXp,
         missedSteps: state.missedSteps,
+        notes: state.notes,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

@@ -1,5 +1,11 @@
 import type { FinishedPath, LessonRecord } from "@/lib/progress-store";
 import { prohibitedNameReason } from "@/lib/profanity";
+import {
+  MAX_NOTE_LESSONS,
+  MAX_NOTE_RAW_LENGTH,
+  MAX_NOTE_STEP,
+  MAX_NOTES_PER_LESSON,
+} from "@/lib/notes";
 import { sanitizeSnapshot } from "@/lib/sanitize-snapshot";
 import type { ProgressSnapshot } from "@/lib/sync-types";
 import { MAX_LIFETIME_XP, isValidWeekKey } from "@/lib/xp";
@@ -68,6 +74,7 @@ const PROGRESS_KEYS = [
   "xp",
   "weeklyXp",
   "missedSteps",
+  "notes",
   "lastUpdated",
 ] as const;
 
@@ -289,6 +296,7 @@ function validateProgress(
       if (!isSafeKey(slug) || !isStepArray(steps, 50, 50)) return { ok: false };
     }
   }
+  if (raw.notes !== undefined && !isValidNotes(raw.notes)) return { ok: false };
   if (
     raw.lastUpdated !== undefined &&
     raw.lastUpdated !== null &&
@@ -298,6 +306,30 @@ function validateProgress(
   }
 
   return { ok: true, progress: sanitizeSnapshot(raw as Partial<ProgressSnapshot>) };
+}
+
+/** Shape check for private step notes; the sanitizer cleans the text. */
+function isValidNotes(value: unknown): boolean {
+  if (!isPlainObject(value)) return false;
+  const entries = Object.entries(value);
+  if (entries.length > MAX_NOTE_LESSONS) return false;
+  for (const [slug, steps] of entries) {
+    if (!isSafeKey(slug) || !isPlainObject(steps)) return false;
+    const stepEntries = Object.entries(steps);
+    if (stepEntries.length > MAX_NOTES_PER_LESSON) return false;
+    for (const [step, text] of stepEntries) {
+      if (!/^\d+$/.test(step)) return false;
+      const index = Number(step);
+      if (!Number.isInteger(index) || index < 0 || index >= MAX_NOTE_STEP) {
+        return false;
+      }
+      if (String(index) !== step) return false;
+      if (typeof text !== "string" || text.length > MAX_NOTE_RAW_LENGTH) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 function validateGuest(
@@ -457,7 +489,8 @@ export function snapshotHasProgress(snapshot: Partial<ProgressSnapshot>): boolea
     clean.longestStreak > 0 ||
     clean.xp > 0 ||
     Object.keys(clean.weeklyXp).length > 0 ||
-    Object.keys(clean.missedSteps).length > 0
+    Object.keys(clean.missedSteps).length > 0 ||
+    Object.keys(clean.notes).length > 0
   );
 }
 
@@ -542,6 +575,20 @@ function unionStepMaps(
       const merged = new Set(out[slug] ?? []);
       for (const step of steps) merged.add(step);
       out[slug] = [...merged].sort((a, b) => a - b);
+    }
+  }
+  return out;
+}
+
+function unionNotes(
+  existing: Record<string, Record<string, string>> | undefined,
+  incoming: Record<string, Record<string, string>> | undefined
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const map of [incoming, existing]) {
+    if (!map) continue;
+    for (const [slug, steps] of Object.entries(map)) {
+      out[slug] = { ...(out[slug] ?? {}), ...steps };
     }
   }
   return out;
@@ -647,6 +694,9 @@ function mergeSnapshots(
     xp: Math.max(existing.xp, incoming.xp),
     weeklyXp: maxNumberMap(existing.weeklyXp, incoming.weeklyXp),
     missedSteps: unionStepMaps(existing.missedSteps, incoming.missedSteps),
+    // Notes union across both sides; the existing (current/account) side wins
+    // when both hold a note for the same step.
+    notes: unionNotes(existing.notes, incoming.notes),
     lastUpdated: laterTimestamp(existing.lastUpdated, incoming.lastUpdated),
   };
 }

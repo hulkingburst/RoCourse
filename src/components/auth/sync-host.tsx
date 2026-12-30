@@ -148,6 +148,7 @@ function emptySnapshot(): ProgressSnapshot {
     xp: 0,
     weeklyXp: {},
     missedSteps: {},
+    notes: {},
     lastUpdated: null,
   };
 }

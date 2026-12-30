@@ -45,6 +45,7 @@ function snapshot(capstone: LessonRecord): ProgressSnapshot {
     xp: 0,
     weeklyXp: {},
     missedSteps: {},
+    notes: {},
     lastUpdated: null,
   };
 }
