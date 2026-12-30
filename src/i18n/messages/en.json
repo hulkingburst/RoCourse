@@ -281,6 +281,40 @@
     "noOutput": "(no output)",
     "runHint": "Run the code to see output here."
   },
+  "errorHelp": {
+    "whatItMeans": "What it means:",
+    "nextCheck": "Next check:",
+    "indexNil": {
+      "cause": "You tried to read a property or child of something that is nil — it was never set, the name is misspelled, or the object does not exist yet.",
+      "next": "Find the variable on that line and print it before the line, or use WaitForChild for a child that may not have loaded yet.",
+      "lesson": "Read: The classic errors"
+    },
+    "callNil": {
+      "cause": "You tried to call something that is not a function — the name is misspelled, the function is nil, or it was never assigned.",
+      "next": "Check the name on that line, make sure the function is defined before the call, and print it to see what it holds.",
+      "lesson": "Read: Functions"
+    },
+    "unknownGlobal": {
+      "cause": "Luau does not know a global name you used — it was never declared, or the name is misspelled.",
+      "next": "Declare the value with local before using it, or fix the spelling to match the variable you created.",
+      "lesson": "Read: Variables"
+    },
+    "stringArithmetic": {
+      "cause": "You did math on a string — text from a TextBox, a saved value, or quotes around a number is still a string.",
+      "next": "Wrap the value in tonumber() before adding, subtracting, or multiplying it.",
+      "lesson": "Read: The classic errors"
+    },
+    "compareTypes": {
+      "cause": "You used <, >, <=, or >= on values of different types — usually a number and a string.",
+      "next": "Convert the value with tonumber() or tostring() so both sides have the same type before you compare them.",
+      "lesson": "Read: Types"
+    },
+    "argumentCount": {
+      "cause": "A function needs more arguments than you passed — the call is missing a value the function expects.",
+      "next": "Check the function's parameters and pass every required argument in order.",
+      "lesson": "Read: Functions"
+    }
+  },
   "codeBar": {
     "label": "Code insert keys",
     "indent": "Insert indent",

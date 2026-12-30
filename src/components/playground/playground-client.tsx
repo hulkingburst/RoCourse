@@ -11,6 +11,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { TouchCodeBar } from "@/components/editor/touch-code-bar";
+import { LuauErrorHelp } from "@/components/lessons/luau-error-help";
 import { runLuau, stopLuau } from "@/lib/luau-runtime";
 
 const EXAMPLE_KEYS = [
@@ -299,6 +300,11 @@ export function PlaygroundClient() {
               </span>
             )}
           </pre>
+          {isError && output !== null && (
+            <div className="px-4 pb-4">
+              <LuauErrorHelp message={output} />
+            </div>
+          )}
         </div>
       </div>
 

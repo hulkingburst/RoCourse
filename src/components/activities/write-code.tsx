@@ -21,6 +21,7 @@ import {
   answerPreview,
   type AnswerSpec,
 } from "@/components/activities/grading";
+import { LuauErrorHelp } from "@/components/lessons/luau-error-help";
 import { runLuau } from "@/lib/luau-runtime";
 import {
   buildChecksScript,
@@ -95,6 +96,7 @@ export function WriteCode({
   const [wrongAttempts, setWrongAttempts] = React.useState(0);
   const [checking, setChecking] = React.useState(false);
   const [hiddenOutput, setHiddenOutput] = React.useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const indentOnTab = useTabIndent(setValue);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -121,9 +123,11 @@ export function WriteCode({
         if (accepted) {
           setStatus("correct");
           setHiddenOutput(null);
+          setErrorMessage(null);
           reportResult(true, firstTry);
         } else {
           setHiddenOutput(result.error ?? null);
+          setErrorMessage(result.error ?? null);
         }
         return;
       }
@@ -132,6 +136,7 @@ export function WriteCode({
       correct = !result.error && parsed !== null && parsed.total > 0 &&
         parsed.passed === parsed.total;
       setHiddenOutput(result.error ?? (stripResultMarker(result.output) || null));
+      setErrorMessage(result.error ?? null);
     } else {
       correct = isAnswerCorrect(value, answer, { strictLocal: requireLocal });
     }
@@ -146,6 +151,7 @@ export function WriteCode({
     setStatus("idle");
     setWrongAttempts(0);
     setHiddenOutput(null);
+    setErrorMessage(null);
   };
 
   const correct = status === "correct";
@@ -210,9 +216,16 @@ export function WriteCode({
         onReset={status === "wrong" ? reset : undefined}
       />
       {checks && hiddenOutput !== null && (
-        <pre className="mt-4 max-h-48 overflow-auto rounded-lg bg-[#0d1117] p-3 font-mono text-[13px] leading-relaxed text-zinc-300">
-          {hiddenOutput}
-        </pre>
+        <>
+          <pre className="mt-4 max-h-48 overflow-auto rounded-lg bg-[#0d1117] p-3 font-mono text-[13px] leading-relaxed text-zinc-300">
+            {hiddenOutput}
+          </pre>
+          {errorMessage && (
+            <div className="mt-3">
+              <LuauErrorHelp message={errorMessage} />
+            </div>
+          )}
+        </>
       )}
       <Feedback
         status={status}

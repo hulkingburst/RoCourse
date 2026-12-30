@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Play, RefreshCw, Square, Terminal } from "lucide-react";
 import { TouchCodeBar } from "@/components/editor/touch-code-bar";
 import { runLuau, stopLuau } from "@/lib/luau-runtime";
+import { LuauErrorHelp } from "@/components/lessons/luau-error-help";
 import { useTabIndent } from "@/lib/tab-indent";
 import { cn } from "@/lib/utils";
 
@@ -147,6 +148,11 @@ export function TryIt({ code }: { code: string }) {
                 <span className="text-zinc-600">{t("runHint")}</span>
               )}
             </pre>
+            {isError && output !== null && (
+              <div className="px-4 pb-4">
+                <LuauErrorHelp message={output} />
+              </div>
+            )}
           </div>
         </div>
       )}

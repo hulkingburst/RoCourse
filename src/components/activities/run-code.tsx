@@ -15,6 +15,7 @@ import {
   useActivityA11y,
 } from "@/components/activities/activity-shell";
 import type { ActivityStatus } from "@/components/activities/activity-shell";
+import { LuauErrorHelp } from "@/components/lessons/luau-error-help";
 import { runLuau, type LuauRunResult } from "@/lib/luau-runtime";
 import {
   buildChecksScript,
@@ -78,6 +79,7 @@ export function RunCode({
   );
   const [running, setRunning] = React.useState(false);
   const [output, setOutput] = React.useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [resultCounts, setResultCounts] = React.useState<{
     passed: number;
     total: number;
@@ -93,6 +95,7 @@ export function RunCode({
     setResultCounts(null);
     const result = await runLuau(buildChecksScript(value, checks, checkSetup));
     setRunning(false);
+    setErrorMessage(result.error);
 
     // The sandbox failing to start means the code never ran — show that as a
     // runner problem, not as a wrong answer, so it does not queue the step for
@@ -117,6 +120,7 @@ export function RunCode({
   const reset = () => {
     setValue(starterCode);
     setOutput(null);
+    setErrorMessage(null);
     setResultCounts(null);
     setStatus("idle");
   };
@@ -185,6 +189,11 @@ export function RunCode({
           }`}
         >
           {output || "(no output)"}
+        </div>
+      )}
+      {errorMessage && (
+        <div className="mt-3">
+          <LuauErrorHelp message={errorMessage} />
         </div>
       )}
       <Feedback

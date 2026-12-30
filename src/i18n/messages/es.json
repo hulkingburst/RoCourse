@@ -281,6 +281,40 @@
     "noOutput": "(sin salida)",
     "runHint": "Ejecuta el código para ver la salida aquí."
   },
+  "errorHelp": {
+    "whatItMeans": "Qué significa:",
+    "nextCheck": "Revisa esto:",
+    "indexNil": {
+      "cause": "Intentaste leer una propiedad o un hijo de algo que es nil — nunca se asignó, el nombre está mal escrito o el objeto aún no existe.",
+      "next": "Busca la variable de esa línea e imprímela antes, o usa WaitForChild para un hijo que puede no haber cargado todavía.",
+      "lesson": "Lee: Los errores clásicos"
+    },
+    "callNil": {
+      "cause": "Intentaste llamar a algo que no es una función — el nombre está mal escrito, la función es nil o nunca se asignó.",
+      "next": "Revisa el nombre de esa línea, asegúrate de que la función esté definida antes de llamarla e imprímela para ver qué contiene.",
+      "lesson": "Lee: Funciones"
+    },
+    "unknownGlobal": {
+      "cause": "Luau no reconoce un nombre global que usaste — nunca se declaró o el nombre está mal escrito.",
+      "next": "Declara el valor con local antes de usarlo o corrige la ortografía para que coincida con la variable que creaste.",
+      "lesson": "Lee: Variables"
+    },
+    "stringArithmetic": {
+      "cause": "Hiciste una operación matemática con un texto — lo que llega de un TextBox, un valor guardado o un número entre comillas sigue siendo un string.",
+      "next": "Envuelve el valor en tonumber() antes de sumarlo, restarlo o multiplicarlo.",
+      "lesson": "Lee: Los errores clásicos"
+    },
+    "compareTypes": {
+      "cause": "Usaste <, >, <= o >= con valores de tipos distintos — normalmente un número y un string.",
+      "next": "Convierte el valor con tonumber() o tostring() para que ambos lados tengan el mismo tipo antes de compararlos.",
+      "lesson": "Lee: Tipos"
+    },
+    "argumentCount": {
+      "cause": "Una función necesita más argumentos de los que pasaste — a la llamada le falta un valor que la función espera.",
+      "next": "Revisa los parámetros de la función y pasa todos los argumentos obligatorios en orden.",
+      "lesson": "Lee: Funciones"
+    }
+  },
   "codeBar": {
     "label": "Teclas para insertar código",
     "indent": "Insertar sangría",
