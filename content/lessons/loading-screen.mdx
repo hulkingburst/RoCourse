@@ -1,0 +1,205 @@
+---
+slug: loading-screen
+title: Loading screens — preload assets before the game starts
+description: Run a loading screen from ReplicatedFirst, remove Roblox's default screen, preload images and sounds with ContentProvider, fill a progress bar from the callbacks, and hide the screen when everything is ready.
+sectionId: publishing
+order: 5
+difficulty: intermediate
+estimatedMinutes: 7
+tags: [loading-screen, replicatedfirst, contentprovider, preloadasync, gui, udim2]
+objectives:
+  - Show a loading screen from ReplicatedFirst before the rest of the game loads
+  - Remove Roblox's default loading screen
+  - Preload images and sounds with ContentProvider:PreloadAsync
+  - Fill a progress bar from preload callbacks and hide the screen when loading finishes
+prerequisites: [guis, udim2, publishing]
+keywords: [loading screen, replicatedfirst, removedefaultloadingscreen, contentprovider, preloadasync, preload, progress bar, assets, image, sound]
+---
+
+A published game starts with Roblox's plain grey loading screen while the place and its assets download. You can replace that wait with your own screen: a logo, a message, and a bar that fills as every image and sound loads. This lesson builds that screen in code and hides it at the right moment.
+
+<Note title="Studio only">
+This lesson needs a **LocalScript** in `ReplicatedFirst` and a running game: press **Play** in Roblox Studio to test it. The browser Try it runner cannot load Roblox services or real assets.
+</Note>
+
+<Step>
+
+## Why the screen starts in ReplicatedFirst
+
+`ReplicatedFirst` is the first container Roblox copies to a player's device, before the rest of the place arrives. A `LocalScript` placed there runs before the game loads, so it can show a screen while everything else is still on its way.
+
+A `ScreenGui` in `StarterGui` is too late: it appears only after the game has replicated, which is exactly when the default loading screen is already gone. Build the loading screen in `ReplicatedFirst` instead.
+
+The first job is to remove Roblox's own screen so the two do not stack:
+
+```luau
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
+
+ReplicatedFirst:RemoveDefaultLoadingScreen()
+```
+
+Call it once, at the top of the script. Without the script in `ReplicatedFirst` and this call, Roblox's default screen stays on top of yours.
+
+</Step>
+
+<Step>
+
+## Remove the default screen and build the bar
+
+A local script in `ReplicatedFirst` can build the screen in code and parent it to the player's `PlayerGui`. This example draws a dark background and a bar that starts empty, and places both with `UDim2`:
+
+```luau
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
+local Players = game:GetService("Players")
+
+ReplicatedFirst:RemoveDefaultLoadingScreen()
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local screen = Instance.new("ScreenGui")
+screen.Name = "LoadingScreen"
+screen.IgnoreGuiInset = true
+screen.ResetOnSpawn = false
+screen.Parent = playerGui
+
+local background = Instance.new("Frame")
+background.Size = UDim2.fromScale(1, 1)
+background.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+background.BorderSizePixel = 0
+background.Parent = screen
+
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(0.5, 0, 0, 18)
+barBack.Position = UDim2.new(0.5, 0, 0.8, 0)
+barBack.AnchorPoint = Vector2.new(0.5, 0.5)
+barBack.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+barBack.BorderSizePixel = 0
+barBack.Parent = background
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(0, 0, 1, 0)
+bar.BackgroundColor3 = Color3.fromRGB(80, 170, 255)
+bar.BorderSizePixel = 0
+bar.Parent = barBack
+```
+
+`bar.Size` starts at `UDim2.new(0, 0, 1, 0)`: zero progress across, full height of its track. `ResetOnSpawn = false` keeps the screen from being removed and rebuilt when the character respawns.
+
+</Step>
+
+<Step>
+
+## Preload images and sounds with ContentProvider
+
+Images and sounds download when something first uses them. `ContentProvider:PreloadAsync` asks Roblox to fetch a list of assets now and calls your callback for each one. It takes **instances**, not asset id strings, so create the `ImageLabel` and `Sound` first and collect them in a table:
+
+```luau
+local ContentProvider = game:GetService("ContentProvider")
+
+local image = Instance.new("ImageLabel")
+image.Image = "rbxassetid://1234567890" -- replace with your asset id
+image.Size = UDim2.new(0, 96, 0, 96)
+image.Position = UDim2.new(0.5, 0, 0.35, 0)
+image.AnchorPoint = Vector2.new(0.5, 0.5)
+image.BackgroundTransparency = 1
+image.Parent = background
+
+local music = Instance.new("Sound")
+music.SoundId = "rbxassetid://9876543210" -- replace with your asset id
+music.Parent = screen
+
+local assets = { image, music }
+
+ContentProvider:PreloadAsync(assets, function(contentId, status)
+    print(contentId, status)
+end)
+```
+
+Each asset in the list triggers the callback once. The callback receives the asset's content id and its fetch status. Do not assume the callbacks arrive in list order: count them instead.
+
+</Step>
+
+<Step>
+
+## Fill the bar from the callbacks and hide the screen
+
+The bar's width is the fraction of assets loaded: `loaded / #assets`. When the last callback runs, every asset has arrived, so the screen can be destroyed. Two edge cases matter: the list can be empty (hide at once), and the call after `PreloadAsync` returns is a safety net so a missing callback never leaves the player stuck.
+
+```luau
+local finished = false
+
+local function finish()
+    if finished then
+        return
+    end
+    finished = true
+    screen:Destroy()
+end
+
+if #assets == 0 then
+    finish()
+else
+    local loaded = 0
+    ContentProvider:PreloadAsync(assets, function()
+        loaded += 1
+        bar.Size = UDim2.new(loaded / #assets, 0, 1, 0)
+        if loaded >= #assets then
+            finish()
+        end
+    end)
+    -- All callbacks have fired by the time PreloadAsync returns.
+    finish()
+end
+```
+
+`UDim2.new(loaded / #assets, 0, 1, 0)` grows the bar from empty to full one asset at a time. The `finished` guard makes `finish()` safe to call twice: the last callback destroys the screen, and the call after `PreloadAsync` returns does nothing.
+
+</Step>
+
+<Step>
+
+## Fix a loading screen that never hides
+
+The script below was meant to hide the screen after the last asset loads, but the player stays on the loading screen forever. Find the bad line and type the fixed line.
+
+<FixBug
+  instruction="Type the fixed line so the screen hides after the last asset loads."
+  fix={["loaded += 1", "loaded = loaded + 1"]}
+  placeholder="loaded = ..."
+  explanation="The callback reset loaded to 1 for every asset, so with two or more assets it never reached #assets and the screen never hid. loaded += 1 adds one per asset, so the final callback reaches #assets and destroys the screen."
+  label="Fix the screen that never hides"
+>
+
+```luau
+local assets = { image, music }
+local loaded = 0
+
+ContentProvider:PreloadAsync(assets, function()
+    loaded = 1
+    bar.Size = UDim2.new(loaded / #assets, 0, 1, 0)
+
+    if loaded == #assets then
+        screen:Destroy()
+    end
+end)
+```
+
+</FixBug>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Building the screen in StarterGui.** It appears only after the game loads. Put the LocalScript in `ReplicatedFirst`.
+- **Keeping Roblox's default screen.** Call `ReplicatedFirst:RemoveDefaultLoadingScreen()` at the top of the script.
+- **Passing asset ids to PreloadAsync.** It needs instances — `ImageLabel`, `Sound`, and other objects — not strings.
+- **Never hiding the screen.** Count callbacks with `loaded += 1` and hide when `loaded >= #assets`; hide at once when the list is empty.
+- **Assuming callback order.** Count each callback; do not rely on the list order.
+
+<Mistake title="A loading screen that never goes away">
+A screen that never hides is usually a counter that never reaches the list length, or a hide call placed before the assets finish. Test with at least two assets so an off-by-one counter cannot pass by accident.
+</Mistake>
+
+</Step>

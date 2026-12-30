@@ -3865,6 +3865,52 @@
       ]
     },
     {
+      "slug": "loading-screen",
+      "title": "Loading screens — preload assets before the game starts",
+      "description": "Run a loading screen from ReplicatedFirst, remove Roblox's default screen, preload images and sounds with ContentProvider, fill a progress bar from the callbacks, and hide the screen when everything is ready.",
+      "sectionId": "publishing",
+      "order": 5,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 7,
+      "tags": [
+        "loading-screen",
+        "replicatedfirst",
+        "contentprovider",
+        "preloadasync",
+        "gui",
+        "udim2"
+      ],
+      "objectives": [
+        "Show a loading screen from ReplicatedFirst before the rest of the game loads",
+        "Remove Roblox's default loading screen",
+        "Preload images and sounds with ContentProvider:PreloadAsync",
+        "Fill a progress bar from preload callbacks and hide the screen when loading finishes"
+      ],
+      "prerequisites": [
+        "guis",
+        "udim2",
+        "publishing"
+      ],
+      "keywords": [
+        "loading screen",
+        "replicatedfirst",
+        "removedefaultloadingscreen",
+        "contentprovider",
+        "preloadasync",
+        "preload",
+        "progress bar",
+        "assets",
+        "image",
+        "sound"
+      ],
+      "sectionTitle": "Publishing & Testing",
+      "sectionOrder": 6,
+      "activityCount": 1,
+      "activitySteps": [
+        5
+      ]
+    },
+    {
       "slug": "recap-publishing",
       "title": "Recap — taking your game live",
       "description": "Refresh publishing, permissions, and data store testing before the final stretch.",
@@ -6175,6 +6221,38 @@
       {
         "id": "from-loaded-number-to-leaderboard",
         "text": "From loaded number to leaderboard",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
+        "level": 2
+      }
+    ],
+    "loading-screen": [
+      {
+        "id": "why-the-screen-starts-in-replicatedfirst",
+        "text": "Why the screen starts in ReplicatedFirst",
+        "level": 2
+      },
+      {
+        "id": "remove-the-default-screen-and-build-the-bar",
+        "text": "Remove the default screen and build the bar",
+        "level": 2
+      },
+      {
+        "id": "preload-images-and-sounds-with-contentprovider",
+        "text": "Preload images and sounds with ContentProvider",
+        "level": 2
+      },
+      {
+        "id": "fill-the-bar-from-the-callbacks-and-hide-the-screen",
+        "text": "Fill the bar from the callbacks and hide the screen",
+        "level": 2
+      },
+      {
+        "id": "fix-a-loading-screen-that-never-hides",
+        "text": "Fix a loading screen that never hides",
         "level": 2
       },
       {
@@ -9897,6 +9975,50 @@
       "Forgetting you still need the save.",
       "Loading is only half the loop — the data must be written back on leave, or next join loads nothing.",
       "Next: keeping saves safe with the full save loop and autosave."
+    ],
+    "loading-screen": [
+      "A published game starts with Roblox's plain grey loading screen while the place and its assets download.",
+      "You can replace that wait with your own screen: a logo, a message, and a bar that fills as every image and sound loads.",
+      "This lesson builds that screen in code and hides it at the right moment.",
+      "This lesson needs a LocalScript in ReplicatedFirst and a running game: press Play in Roblox Studio to test it.",
+      "The browser Try it runner cannot load Roblox services or real assets.",
+      "ReplicatedFirst is the first container Roblox copies to a player's device, before the rest of the place arrives.",
+      "A LocalScript placed there runs before the game loads, so it can show a screen while everything else is still on its way.",
+      "A ScreenGui in StarterGui is too late: it appears only after the game has replicated, which is exactly when the default loading screen is already gone.",
+      "Build the loading screen in ReplicatedFirst instead.",
+      "The first job is to remove Roblox's own screen so the two do not stack:",
+      "Call it once, at the top of the script.",
+      "Without the script in ReplicatedFirst and this call, Roblox's default screen stays on top of yours.",
+      "A local script in ReplicatedFirst can build the screen in code and parent it to the player's PlayerGui.",
+      "This example draws a dark background and a bar that starts empty, and places both with UDim2:",
+      "bar.Size starts at UDim2.new(0, 0, 1, 0): zero progress across, full height of its track.",
+      "ResetOnSpawn = false keeps the screen from being removed and rebuilt when the character respawns.",
+      "Images and sounds download when something first uses them.",
+      "ContentProvider:PreloadAsync asks Roblox to fetch a list of assets now and calls your callback for each one.",
+      "It takes instances, not asset id strings, so create the ImageLabel and Sound first and collect them in a table:",
+      "Each asset in the list triggers the callback once.",
+      "The callback receives the asset's content id and its fetch status.",
+      "Do not assume the callbacks arrive in list order: count them instead.",
+      "The bar's width is the fraction of assets loaded: loaded / #assets.",
+      "When the last callback runs, every asset has arrived, so the screen can be destroyed.",
+      "Two edge cases matter: the list can be empty (hide at once), and the call after PreloadAsync returns is a safety net so a missing callback never leaves the player stuck.",
+      "UDim2.new(loaded / #assets, 0, 1, 0) grows the bar from empty to full one asset at a time.",
+      "The finished guard makes finish() safe to call twice: the last callback destroys the screen, and the call after PreloadAsync returns does nothing.",
+      "The script below was meant to hide the screen after the last asset loads, but the player stays on the loading screen forever.",
+      "Find the bad line and type the fixed line.",
+      "Building the screen in StarterGui.",
+      "It appears only after the game loads.",
+      "Put the LocalScript in ReplicatedFirst.",
+      "Keeping Roblox's default screen.",
+      "Call ReplicatedFirst:RemoveDefaultLoadingScreen() at the top of the script.",
+      "Passing asset ids to PreloadAsync.",
+      "It needs instances — ImageLabel, Sound, and other objects — not strings.",
+      "Never hiding the screen.",
+      "Count callbacks with loaded += 1 and hide when loaded >= #assets; hide at once when the list is empty.",
+      "Assuming callback order.",
+      "Count each callback; do not rely on the list order.",
+      "A screen that never hides is usually a counter that never reaches the list length, or a hide call placed before the assets finish.",
+      "Test with at least two assets so an off-by-one counter cannot pass by accident."
     ],
     "loops": [
       "Every living game has a heartbeat: something that runs constantly, checking and updating.",
