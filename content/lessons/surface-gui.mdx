@@ -1,0 +1,169 @@
+---
+slug: surface-gui
+title: SurfaceGui — GUIs on a part's face
+description: Build a SurfaceGui in code, set Adornee and Face, size it with UDim2, and know when to use a BillboardGui or a ScreenGui instead.
+sectionId: ui-screens
+order: 8
+difficulty: intermediate
+estimatedMinutes: 6
+tags: [gui, surfacegui, adornee, face, part, billboardgui, screengui]
+objectives:
+  - Build a SurfaceGui in code and attach it to a part
+  - Point a SurfaceGui at the right part and face with Adornee and Face
+  - Size a SurfaceGui and its children with UDim2
+  - Choose between SurfaceGui, BillboardGui, and ScreenGui
+prerequisites: [guis, udim2]
+keywords: [surfacegui, surface gui, adornee, face, normalid, billboardgui, screengui, udim2, canvas, sign, display, part]
+---
+
+A ScreenGui lives on the player's screen. A **SurfaceGui** lives in the 3D world: it draws a GUI onto one flat face of a part, so a sign on a shop wall, a screen on a control panel, or a keypad on a door stays part of the scene. Players read it from the angle they look at the part — it does not follow the camera.
+
+<Step>
+
+## Three GUIs, three places to live
+
+Roblox has three roots for interface, and each one solves a different problem:
+
+| GUI | Where it appears | How it faces the player |
+| --- | --- | --- |
+| `ScreenGui` | On the player's screen, inside `PlayerGui` | Always flat to the screen — it ignores the 3D world |
+| `SurfaceGui` | On one face of a part in the world | Fixed to that face; you see it at whatever angle you approach the part |
+| `BillboardGui` | Floating in the world, attached to a part or attachment | Always turns to face the camera, like a name tag or a health bar |
+
+Use a **ScreenGui** for the HUD, menus, and buttons. Use a **SurfaceGui** when the interface belongs to an object — a shop sign, a wall display, a keypad. Use a **BillboardGui** when text must stay readable from every angle, such as a player's name or a health bar above a character.
+
+</Step>
+
+<Step>
+
+## Build a SurfaceGui in code
+
+A SurfaceGui is created like any other Instance. The parent is the part, and the GUI draws onto the face you choose:
+
+```luau
+local signPart = workspace.ShopSign
+
+local sign = Instance.new("SurfaceGui")
+sign.Name = "ShopSign"
+sign.Adornee = signPart
+sign.Face = Enum.NormalId.Front
+sign.Parent = signPart
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, 0, 1, 0)
+label.BackgroundTransparency = 1
+label.Text = "SHOP"
+label.TextScaled = true
+label.Parent = sign
+```
+
+Three properties do the real work:
+
+- **`Adornee`** is the part the GUI is drawn on. Set it to the part, even when the GUI is parented to that part — it makes the target explicit and lets the GUI live somewhere else when you need it to.
+- **`Face`** is which side of the part gets the GUI.
+- **`Parent`** puts the GUI in the tree so it renders. For a shared sign, parent it to the part (or to StarterGui with `Adornee` set to the part).
+
+</Step>
+
+<Step>
+
+## Adornee and Face — the two properties that pick the spot
+
+`Face` takes an `Enum.NormalId`: `Front`, `Back`, `Left`, `Right`, `Top`, or `Bottom`. Leave it alone and it stays `Front`, which is the face the part is looking along.
+
+```luau
+local sign = Instance.new("SurfaceGui")
+sign.Adornee = workspace.ShopSign
+sign.Face = Enum.NormalId.Front   -- the side customers walk up to
+sign.Parent = workspace.ShopSign
+```
+
+If the GUI shows up on the wrong face — on the back of a sign when players stand in front of it, or on the top of a button — check both properties. `Adornee` must point at the part you mean, and `Face` must name the side the players actually see. A GUI on a face nobody looks at is invisible, not broken.
+
+</Step>
+
+<Step>
+
+## Size it with UDim2
+
+A SurfaceGui is a canvas. Its children are laid out with **UDim2**, exactly like the children of a ScreenGui: scale takes a fraction of the canvas, offset takes pixels. A child sized `UDim2.new(1, 0, 1, 0)` fills the whole surface.
+
+The canvas itself is controlled by `CanvasSize` and `SizingMode`:
+
+```luau
+sign.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+sign.CanvasSize = Vector2.new(400, 200)   -- pixels across and down
+
+local panel = Instance.new("Frame")
+panel.Size = UDim2.new(1, 0, 1, 0)        -- fill the canvas
+panel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+panel.Parent = sign
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, -16, 1, -16)    -- full size minus padding
+label.Position = UDim2.new(0, 8, 0, 8)
+label.BackgroundTransparency = 1
+label.Text = "SHOP"
+label.TextScaled = true
+label.Parent = panel
+```
+
+With `FixedSize`, `CanvasSize` is the number of pixels across and down, so you control the resolution of the display. With `PixelsPerStud` (the default), the canvas scales with the size of the part. Either way, the children inside use UDim2 so the layout scales with the canvas.
+
+</Step>
+
+<Step>
+
+## SurfaceGui or BillboardGui? Compare before you build
+
+The choice is about how the player looks at the object:
+
+- A **SurfaceGui** is stuck to the part. Walk around it and the GUI turns with the part — you read it like a poster on a wall. A shop sign, a scoreboard on a building, or a keypad on a door should be a SurfaceGui.
+- A **BillboardGui** always turns to face the camera. Walk around it and the text keeps facing you. A name tag above a character or a health bar over an enemy should be a BillboardGui — that is how the health bar lesson builds one, with `Adornee` set to the character's root part.
+- A **ScreenGui** ignores the world completely. It sits on the screen in front of everything: health bars for the local player, menus, and buttons belong there.
+
+A quick test: if the text must stay readable from every side, use a BillboardGui. If the text belongs to one side of one object, use a SurfaceGui. If it belongs to the player's screen, use a ScreenGui.
+
+</Step>
+
+<Step>
+
+## Fix a GUI on the wrong face
+
+The shop sign below was built to face the front of the part, but the code sets the wrong face. Players stand on the front side and see a blank wall while the text shows on the back. Find the bad line and type the fixed line.
+
+<FixBug
+  instruction="Type the fixed line so the sign shows on the front face."
+  fix={["sign.Face = Enum.NormalId.Front"]}
+  placeholder="sign.Face = ..."
+  explanation="Face was set to Enum.NormalId.Back, so the SurfaceGui drew on the back of the part. Setting sign.Face = Enum.NormalId.Front puts it on the side the players see."
+  label="Fix the wrong face"
+>
+
+```luau
+local sign = Instance.new("SurfaceGui")
+sign.Adornee = signPart
+sign.Face = Enum.NormalId.Back
+sign.Parent = signPart
+```
+
+</FixBug>
+
+</Step>
+
+<Step>
+
+## Common SurfaceGui mistakes
+
+- **Wrong face.** `Face` stays at `Front` unless you set it. If the part is turned around, the GUI is on the far side.
+- **Forgetting `Adornee`.** A SurfaceGui needs a part to draw on. Parent it to the part, or set `Adornee` to the part.
+- **Expecting it to follow the camera.** A SurfaceGui stays on its face. If the text must always face the player, use a BillboardGui.
+- **Sizing the wrong thing.** `SurfaceGui` uses `CanvasSize` (a `Vector2`); its children use `UDim2`. Set the canvas and then lay out children with scale and offset.
+
+<Mistake
+  title="Build the SurfaceGui where the player can see it"
+>
+A SurfaceGui on a part parented to Workspace is visible to every player. A SurfaceGui inside a player's PlayerGui with an `Adornee` works too, but a GUI built on the server and never parented to a part or PlayerGui renders nowhere.
+</Mistake>
+
+</Step>
