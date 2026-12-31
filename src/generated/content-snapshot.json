@@ -1694,6 +1694,53 @@
       ]
     },
     {
+      "slug": "global-leaderboard",
+      "title": "Global leaderboard — a top ten across all servers",
+      "description": "Save each player's best score to an OrderedDataStore, read the top ten with GetSortedAsync and one page, cache the result on the server to stay inside the DataStore budget, and draw the board in a SurfaceGui.",
+      "sectionId": "data",
+      "order": 19,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "leaderboard",
+        "ordereddatastore",
+        "getsortedasync",
+        "datastore",
+        "cache",
+        "surfacegui",
+        "top-ten"
+      ],
+      "objectives": [
+        "Save each player's best score to an OrderedDataStore",
+        "Read the top ten with GetSortedAsync and one page",
+        "Cache the page on the server so calls stay inside the DataStore budget",
+        "Draw the top ten in a SurfaceGui text list"
+      ],
+      "prerequisites": [
+        "leaderstats",
+        "datastores",
+        "save-loop"
+      ],
+      "keywords": [
+        "global leaderboard",
+        "ordereddatastore",
+        "getsortedasync",
+        "getcurrentpage",
+        "top ten",
+        "cache",
+        "datastore budget",
+        "surfacegui",
+        "textlabel",
+        "bestscore"
+      ],
+      "sectionTitle": "Player Data & Security",
+      "sectionOrder": 2,
+      "activityCount": 1,
+      "activitySteps": [
+        6
+      ]
+    },
+    {
       "slug": "guis",
       "title": "GUIs — building interfaces in code",
       "description": "Create ScreenGui, Frame, and TextButton elements from a script, and lay out a simple on-screen button.",
@@ -6008,6 +6055,43 @@
         "level": 2
       }
     ],
+    "global-leaderboard": [
+      {
+        "id": "a-board-for-every-server-needs-an-ordereddatastore",
+        "text": "A board for every server needs an OrderedDataStore",
+        "level": 2
+      },
+      {
+        "id": "write-each-players-best-score",
+        "text": "Write each player's best score",
+        "level": 2
+      },
+      {
+        "id": "read-the-top-ten-with-getsortedasync",
+        "text": "Read the top ten with GetSortedAsync",
+        "level": 2
+      },
+      {
+        "id": "cache-the-page-on-the-server",
+        "text": "Cache the page on the server",
+        "level": 2
+      },
+      {
+        "id": "draw-the-board-in-a-surfacegui",
+        "text": "Draw the board in a SurfaceGui",
+        "level": 2
+      },
+      {
+        "id": "fix-the-board-that-runs-out-of-requests",
+        "text": "Fix the board that runs out of requests",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
+        "level": 2
+      }
+    ],
     "gui-styling": [
       {
         "id": "colors",
@@ -9706,6 +9790,92 @@
       "Every mark() call is a line inside code you already wrote, the counters ride in the same DataStore habit as your saves, and the report is a twenty-line module.",
       "Measuring a game well is a by-product of a game that is already easy to read.",
       "Next up: the save loop, assembled end to end from shuffled lines — because a funnel counts a session that only lasts if the save is right."
+    ],
+    "global-leaderboard": [
+      "The leaderstats lesson puts a score list in the corner of one server.",
+      "That list disappears when the server closes.",
+      "A global leaderboard is different: it ranks players across every server, and it is still there when the player comes back tomorrow.",
+      "This lesson saves each player's best score to an OrderedDataStore, reads the top ten back, caches the page on the server, and draws the board in a SurfaceGui.",
+      "The examples use DataStores and need a running game: press Play in Roblox Studio with Enable Studio Access to API Services turned on in Game Settings → Security.",
+      "Full DataStore access needs a published game.",
+      "A normal DataStore can only look up a value by its exact key.",
+      "It cannot sort players by score.",
+      "An OrderedDataStore is a DataStore that stores numbers and keeps them sorted, so Roblox can return the highest scores in order without you sorting anything.",
+      "Three rules make the store easy to read later:",
+      "The key is the player's UserId as a string.",
+      "tostring(player.UserId) is unique and never changes.",
+      "The value is a whole number.",
+      "An OrderedDataStore stores numbers only, so save the best score, not a table of stats.",
+      "Keep the board in its own store.",
+      "\"BestScores\" is a separate store from the \"Coins\" store in earlier lessons.",
+      "Save the player's best score, not the score from their last run.",
+      "If leaderstats carries a BestScore NumberValue that only goes up, a bad run never lowers it.",
+      "Write the value when the player leaves, and wrap the call in pcall so a failed write logs a warning instead of stopping the script:",
+      "SetAsync takes the key and the value.",
+      "tostring(player.UserId) gives the store a string key, and best is the whole number it ranks by.",
+      "Skipping scores of 0 keeps the board from filling with entries for players who never set a score.",
+      "Two servers can write the same player's key.",
+      "If you need the stored score to never go down, use UpdateAsync from the Hardening save data lesson and keep the larger value.",
+      "For a first board, saving the best on leave is enough.",
+      "To read the board, ask the OrderedDataStore for a sorted page of entries:",
+      "ascending = false puts the highest scores first.",
+      "true would put the lowest first.",
+      "pageSize = 10 gives at most ten entries, which is exactly a top ten.",
+      "GetSortedAsync returns a pages object, not a list.",
+      "GetCurrentPage() returns the page as an array.",
+      "Each entry has two fields: entry.key is the string you saved (the UserId), and entry.value is the score.",
+      "You only need the first page for a top ten, so do not call AdvanceToNextPageAsync().",
+      "One call reads one page; advance only when you also want ranks 11 to 20.",
+      "Turn the page into a plain list your board can use:",
+      "tonumber(entry.key) turns the saved UserId string back into a number so it can be passed to Players:GetNameFromUserIdAsync when the board needs a name.",
+      "Every GetSortedAsync call spends a DataStore read request from the server's minute budget.",
+      "By default a server gets 60 + 40 × players read requests per minute for all its DataStores.",
+      "Fetch the top ten once per player, or once per frame, and the budget runs out.",
+      "Calls then start to fail and the board stops updating.",
+      "The fix is a cache: fetch the list once, keep it in a variable next to the time of the fetch, and let every player and every refresh read that copy.",
+      "Fetch again only when the cache is older than CACHE_SECONDS:",
+      "lastFetch starts at 0, so the first call always fetches.",
+      "os.clock() returns seconds on the server, so now - lastFetch < CACHE_SECONDS means the cached copy is still fresh.",
+      "On a failed read, the function warns and returns the last good list, so the board keeps its old scores instead of breaking.",
+      "pcall catches the DataStore error before it stops the refresh.",
+      "The cache lives on one server.",
+      "Each server keeps its own copy and asks the store at most once per CACHE_SECONDS.",
+      "Add a part named Leaderboard to the Workspace.",
+      "Put a SurfaceGui inside it (Face = Front), and a TextLabel named Entries inside the SurfaceGui.",
+      "Set the label's TextWrapped to true and make it tall enough for ten lines.",
+      "The server can set label.Text directly, and every player sees the change.",
+      "A stored key is a UserId, not a name.",
+      "Ask Players:GetNameFromUserIdAsync(userId) for the name inside pcall, and cache the answer in a names table so each player is looked up only once:",
+      "Then turn the list into lines of text and draw it on a timer:",
+      "drawBoard builds one line per row with string.format, then joins the lines with a newline using table.concat(lines, \"\\n\").",
+      "The task.spawn loop draws from getTopTen() every CACHE_SECONDS; if another script calls getTopTen() too, both share the same cache and the store is still asked only once per window.",
+      "The script below refreshes the board by asking the DataStore for the top ten once for every player in the server.",
+      "With ten players, one refresh spends ten read requests, and a few refreshes empty the minute budget.",
+      "The cached helper getTopTen() is already there.",
+      "Write the fixed refreshBoard function so it gets the top ten once and draws that list for every player.",
+      "Calling GetSortedAsync inside a player loop.",
+      "Each call spends a read request.",
+      "Fetch the page once, cache it, and share it with every player.",
+      "Refreshing every frame.",
+      "A while true do loop with no task.wait asks the store nonstop.",
+      "Refresh on a timer of CACHE_SECONDS.",
+      "Using a normal DataStore for a top ten.",
+      "A normal DataStore cannot sort by value.",
+      "Use an OrderedDataStore, which stores numbers and returns them in score order.",
+      "Saving a table or a string as the score.",
+      "OrderedDataStores store whole numbers only.",
+      "Use tostring(player.UserId) as the key and the number as the value.",
+      "Calling AdvanceToNextPageAsync for a top ten.",
+      "One page of ten is the whole board.",
+      "Advance only when you want ranks 11 to 20.",
+      "Skipping pcall.",
+      "A failed read or write should warn and keep the last good board, not break the script.",
+      "Looking up names on every refresh.",
+      "Cache GetNameFromUserIdAsync results in the names table so each player is looked up once.",
+      "A board that looks fine in a quiet test server can break on a busy one.",
+      "Each refresh spends one DataStore read per player, the minute budget runs out, and the board stops updating.",
+      "Fetch the top ten once, cache the page on the server, then draw the cached list for everyone.",
+      "Next section: UI & Screens — building the player's interface from scratch."
     ],
     "gui-styling": [
       "A plain gray box isn't an interface.",

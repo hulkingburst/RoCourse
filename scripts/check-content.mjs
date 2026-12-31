@@ -44,8 +44,8 @@ const SNAPSHOT = path.join(root, "src", "generated", "content-snapshot.json");
  * Release figures: the lesson count and the sum of every estimatedMinutes.
  * Update both in the same commit as the content change they describe.
  */
-const EXPECTED_LESSON_COUNT = 120;
-const EXPECTED_TOTAL_MINUTES = 831;
+const EXPECTED_LESSON_COUNT = 121;
+const EXPECTED_TOTAL_MINUTES = 839;
 
 /** Text of a JSX string prop: `{`...`}`, "..." or '...'. Null when absent. */
 function propText(block, name) {
