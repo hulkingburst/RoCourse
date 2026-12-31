@@ -397,6 +397,15 @@
     "/audio/loading-data/step-4-525d7be86ae936bb.opus",
     "/audio/loading-data/step-5-84ceac27d5c9595b.opus"
   ],
+  "loading-screen": [
+    "/audio/loading-screen/step-1-73c5fe302f56e3cf.opus",
+    "/audio/loading-screen/step-2-a45955e14952ce32.opus",
+    "/audio/loading-screen/step-3-b27748aa82db3bd9.opus",
+    "/audio/loading-screen/step-4-55b0c3b0491274f3.opus",
+    "/audio/loading-screen/step-5-79ac610bb34b223c.opus",
+    "/audio/loading-screen/step-6-59ea86f2e1d98d3a.opus",
+    "/audio/loading-screen/step-7-e4be3cd75553bad5.opus"
+  ],
   "loops": [
     "/audio/loops/step-1-e41c5f4117f2d267.opus",
     "/audio/loops/step-2-d295156ed09ba28f.opus",
@@ -769,6 +778,16 @@
     "/audio/studio-window/step-3-850233c0334e371a.opus",
     "/audio/studio-window/step-4-f090c71a0022b2d7.opus",
     "/audio/studio-window/step-5-e8dbaa8cccca1e73.opus"
+  ],
+  "surface-gui": [
+    "/audio/surface-gui/step-1-cb9b023ae4c13e9a.opus",
+    "/audio/surface-gui/step-2-49bcc3e41c1d9f08.opus",
+    "/audio/surface-gui/step-3-68a3d5b7e4163879.opus",
+    "/audio/surface-gui/step-4-5d66756c414e7d2d.opus",
+    "/audio/surface-gui/step-5-6b35900c19e1d73f.opus",
+    "/audio/surface-gui/step-6-463a71fd9fb21a08.opus",
+    "/audio/surface-gui/step-7-b0b103d3c2addeb1.opus",
+    "/audio/surface-gui/step-8-84fe12624bddb839.opus"
   ],
   "tables": [
     "/audio/tables/step-1-0293a9f84f156833.opus",

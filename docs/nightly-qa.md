@@ -99,11 +99,11 @@ Run all commands from the repo root (`C:\dev\rocourse`).
    })()
    ```
 
-   `init()` clears local/session storage, reads all 117 lessons in course order
+   `init()` clears local/session storage, reads all 121 lessons in course order
    from `/lessons`, and checks that the second lesson is locked on a fresh
    profile. It returns the lesson count, first/last lesson, and `precheck`.
    Current course totals (content snapshot, Update 14 Final Project Overhaul):
-   **117 lessons, 810 minutes, 11 sections** (Luau Basics has 21 lessons; Leveling Up
+   **121 lessons, 839 minutes, 11 sections** (Luau Basics has 21 lessons; Leveling Up
    has 11). A full pass expects **11 SectionCompletion rows**, one per section.
 
 3. Start the background pass (the evaluate bridge has a 10s limit, so do not
@@ -138,7 +138,7 @@ Run all commands from the repo root (`C:\dev\rocourse`).
    `finishError` is set).    `finish()` reloads `/profile` from localStorage to
    prove persistence, signs in `qa-nightly@local.test` (local DB only, created
    through the app sign-up path by `fresh-account.mjs`), waits for the login sync push,
-   and checks `/profile` (117 of 117 lessons), `/certificate` (QA Nightly
+   and checks `/profile` (121 of 121 lessons), `/certificate` (QA Nightly
    certificate), and `/leaderboard` (QA Nightly row) plus the leaderboard API.
    The local account credential is local-only: `qa-nightly@local.test` /
    `QaNightly-2026!`.
