@@ -1,5 +1,5 @@
 {
-  "/": "2026-12-30",
+  "/": "2026-12-31",
   "/contact": "2026-12-26",
   "/faq": "2026-12-26",
   "/guides": "2026-12-26",
@@ -8,7 +8,7 @@
   "/guides/learn-roblox-scripting-in-a-week": "2026-12-26",
   "/guides/roblox-scripting-for-beginners": "2026-12-26",
   "/guides/what-is-luau": "2026-12-26",
-  "/lessons": "2026-12-30",
+  "/lessons": "2026-12-31",
   "/lessons/animations": "2026-12-18",
   "/lessons/arrange-code-basics": "2026-12-18",
   "/lessons/arrange-save-loop": "2026-12-16",
@@ -113,6 +113,7 @@
   "/lessons/teams": "2026-12-15",
   "/lessons/teleporting": "2026-12-16",
   "/lessons/testing-fundamentals": "2026-12-18",
+  "/lessons/tools": "2026-12-31",
   "/lessons/tweens": "2026-12-16",
   "/lessons/typed-luau": "2026-12-18",
   "/lessons/types": "2026-12-18",
@@ -129,12 +130,12 @@
   "/lessons/welcome": "2026-08-05",
   "/lessons/workspace-parts": "2026-10-07",
   "/playground": "2026-12-30",
-  "/privacy": "2026-12-26",
+  "/privacy": "2026-12-30",
   "/quiz": "2026-12-26",
   "/quiz/daily": "2026-12-26",
   "/quiz/drills": "2026-12-26",
   "/reference": "2026-12-26",
   "/resources": "2026-12-26",
   "/showcase": "2026-12-26",
-  "/terms": "2026-12-26"
+  "/terms": "2026-12-30"
 }

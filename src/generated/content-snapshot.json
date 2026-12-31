@@ -3668,6 +3668,57 @@
       ]
     },
     {
+      "slug": "tools",
+      "title": "Tools — equip, activate, and validate on the server",
+      "description": "Build a Tool template with a Handle, use Equipped, Unequipped and Activated, and check cooldown, distance and ownership on the server through a RemoteEvent before damage applies.",
+      "sectionId": "objects",
+      "order": 27,
+      "difficulty": "intermediate",
+      "estimatedMinutes": 8,
+      "tags": [
+        "tools",
+        "tool",
+        "handle",
+        "equipped",
+        "unequipped",
+        "activated",
+        "remoteevent",
+        "server"
+      ],
+      "objectives": [
+        "Build a Tool template with a Handle part and set RequiresHandle",
+        "Use the Equipped, Unequipped and Activated events on a held tool",
+        "Send an activation request to the server through a RemoteEvent",
+        "Check cooldown, distance and ownership on the server before damage applies"
+      ],
+      "prerequisites": [
+        "inventory-hotbar",
+        "health-damage",
+        "remotes"
+      ],
+      "keywords": [
+        "tool",
+        "tools",
+        "handle",
+        "requireshandle",
+        "activated",
+        "equipped",
+        "unequipped",
+        "remoteevent",
+        "cooldown",
+        "distance",
+        "ownership",
+        "server",
+        "backpack"
+      ],
+      "sectionTitle": "World & Players",
+      "sectionOrder": 5,
+      "activityCount": 1,
+      "activitySteps": [
+        6
+      ]
+    },
+    {
       "slug": "recap-objects",
       "title": "Recap — the world and the players in it",
       "description": "Refresh players, characters, instances, attributes, sounds, and tweens before you take your game live.",
@@ -7691,6 +7742,43 @@
       {
         "id": "regression-tests-lock-in-fixes",
         "text": "Regression tests lock in fixes",
+        "level": 2
+      }
+    ],
+    "tools": [
+      {
+        "id": "a-tool-needs-a-template-and-a-handle",
+        "text": "A Tool needs a template and a Handle",
+        "level": 2
+      },
+      {
+        "id": "give-the-tool-to-the-player-on-the-server",
+        "text": "Give the tool to the player on the server",
+        "level": 2
+      },
+      {
+        "id": "equipped-unequipped-and-activated",
+        "text": "Equipped, Unequipped, and Activated",
+        "level": 2
+      },
+      {
+        "id": "the-client-asks-through-a-remoteevent",
+        "text": "The client asks through a RemoteEvent",
+        "level": 2
+      },
+      {
+        "id": "the-server-checks-ownership-cooldown-and-distance",
+        "text": "The server checks ownership, cooldown, and distance",
+        "level": 2
+      },
+      {
+        "id": "fix-the-tool-that-damages-on-the-client",
+        "text": "Fix the tool that damages on the client",
+        "level": 2
+      },
+      {
+        "id": "common-mistakes",
+        "text": "Common mistakes",
         "level": 2
       }
     ],
@@ -12223,6 +12311,82 @@
       "Your course has come a long way: two games fully built, an economy hardened against floods, saves that survive restarts, and code you can now clean and verify with confidence.",
       "The next lesson — Rojo + Git — puts your game in a real repository and keeps Studio in sync with it.",
       "Next: Rojo + Git — source files, default.project.json, and a clean commit and pull request loop."
+    ],
+    "tools": [
+      "The inventory lesson clones a tool into a character and lets the player hold it.",
+      "That is only half the job: a held item needs a Handle, a way to know when it is equipped or unequipped, and a safe way to use it.",
+      "In Roblox that item is a Tool — the class behind every sword, potion, and gadget in a player's hotbar.",
+      "This lesson builds one from a template and sends its use through the server.",
+      "The examples need a LocalScript inside the Tool and a running game: press Play in Roblox Studio to test them.",
+      "The browser Try it runner cannot load Roblox services or the Tool class.",
+      "A Tool is an Instance.",
+      "It sits in a player's Backpack until the player equips it, then it moves into their character.",
+      "Keep one template in ServerStorage and let the server give copies to players.",
+      "Every physical tool also needs a child Part named exactly Handle.",
+      "With RequiresHandle set to true (the default), the tool works only when that part exists — no Handle, no equip.",
+      "Set RequiresHandle to false for non-physical tools such as spells or menu openers.",
+      "The Handle is the part the character holds.",
+      "Its name matters: Handle with a capital H, as a direct child of the Tool.",
+      "A part named handle or Blade does not count.",
+      "Keep templates in ServerStorage, not ReplicatedStorage.",
+      "Players cannot see or clone ServerStorage, so the server decides who gets a tool and when.",
+      "The server owns tools.",
+      "When a player should get one, the server clones the template into their Backpack and records that the player owns it:",
+      "A Tool parented to the Backpack appears in the player's hotbar.",
+      "The player clicks the slot to equip it, and Roblox moves the Tool into their character.",
+      "The ownedTools table is the server's record of what each player is allowed to use.",
+      "A Tool has three events for the player's input and state.",
+      "Put a LocalScript inside the Tool template so each copy carries its own script:",
+      "Event — When it fires — Use it for",
+      "Equipped — The player takes the Tool out of their Backpack — Showing a trail, playing a sound",
+      "Unequipped — The player puts the Tool away or switches tools — Turning those effects off",
+      "Activated — The player clicks, taps, or presses the trigger while holding the Tool — The use request",
+      "Equipped and Unequipped also do not fire when RequiresHandle is true and there is no part named Handle — another reason a missing Handle makes the tool feel broken.",
+      "Activated runs on the player's client.",
+      "It tells you what the player wants to do.",
+      "It cannot decide whether the action is allowed.",
+      "To use the tool, the client asks the server with a RemoteEvent.",
+      "Add a RemoteEvent named ToolUsed to ReplicatedStorage so both sides can see it:",
+      "Then replace the print in the tool's LocalScript with a request to the server:",
+      "Notice what the client sends: nothing.",
+      "No target, no damage number, no tool name.",
+      "The server already knows which player fired and which Tool they are holding.",
+      "Anything the client sends could be made up.",
+      "The server listens with OnServerEvent.",
+      "Every request passes three checks before it can apply damage or an effect:",
+      "Each check blocks a different cheat:",
+      "Ownership confirms the Tool is actually in the player's character and that the server gave it to them.",
+      "A player holding nothing, or holding a renamed copy, is ignored.",
+      "Cooldown uses server time and a per-player table, so firing the remote every frame still gets one use per window.",
+      "Distance measures the real positions of both characters on the server.",
+      "The client cannot pick a far-away target, because it sends no target at all.",
+      "Reject silently with return.",
+      "An exploiter who gets no response learns nothing about which check failed.",
+      "Clean up ownedTools and lastUse in PlayerRemoving so the tables do not grow forever.",
+      "The tool below applies damage straight from the client with no server check.",
+      "Any player can fire it from anywhere, as many times as they like, and pick their own damage number — the server never hears about it.",
+      "Find the line that applies damage and type the fixed line that asks the server instead.",
+      "No Handle, or the wrong name.",
+      "A physical Tool needs a direct child Part named exactly Handle.",
+      "With RequiresHandle = true and no Handle, the tool never equips and its equip events never fire.",
+      "Doing damage in Activated on the client.",
+      "The client only asks.",
+      "Send a RemoteEvent and let the server apply the damage.",
+      "Not checking ownership.",
+      "A player can fire the remote with no tool in hand.",
+      "Check that the held Tool is one the server gave them.",
+      "A cooldown only on the client.",
+      "A client debounce can be bypassed.",
+      "Track lastUse on the server, per player.",
+      "Trusting a target or damage number from the client.",
+      "The server picks the targets and the damage.",
+      "The client sends no arguments.",
+      "Never cleaning up tables.",
+      "Clear ownedTools and lastUse in PlayerRemoving.",
+      "A Tool that deals damage inside Activated works in Play mode, so it looks fine.",
+      "But every player runs that script on their own machine, which means they can change the damage, the range, or the cooldown.",
+      "Treat Activated as a doorbell: it rings on the server, and the server decides what happens next.",
+      "Next: recap-objects — refresh the world and the players before you publish."
     ],
     "tweens": [
       "Teleporting a part with part.Position = newPos snaps it — instant, harsh, and cheap-feeling.",

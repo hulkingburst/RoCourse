@@ -1,0 +1,287 @@
+---
+slug: tools
+title: Tools — equip, activate, and validate on the server
+description: Build a Tool template with a Handle, use Equipped, Unequipped and Activated, and check cooldown, distance and ownership on the server through a RemoteEvent before damage applies.
+sectionId: objects
+order: 27
+difficulty: intermediate
+estimatedMinutes: 8
+tags: [tools, tool, handle, equipped, unequipped, activated, remoteevent, server]
+objectives:
+  - Build a Tool template with a Handle part and set RequiresHandle
+  - Use the Equipped, Unequipped and Activated events on a held tool
+  - Send an activation request to the server through a RemoteEvent
+  - Check cooldown, distance and ownership on the server before damage applies
+prerequisites: [inventory-hotbar, health-damage, remotes]
+keywords: [tool, tools, handle, requireshandle, activated, equipped, unequipped, remoteevent, cooldown, distance, ownership, server, backpack]
+---
+
+The inventory lesson clones a tool into a character and lets the player hold it. That is only half the job: a held item needs a **Handle**, a way to know when it is equipped or unequipped, and a safe way to use it. In Roblox that item is a **Tool** — the class behind every sword, potion, and gadget in a player's hotbar. This lesson builds one from a template and sends its use through the server.
+
+<Note title="Studio only">
+The examples need a **LocalScript** inside the Tool and a running game: press **Play** in Roblox Studio to test them. The browser Try it runner cannot load Roblox services or the Tool class.
+</Note>
+
+<Step>
+
+## A Tool needs a template and a Handle
+
+A `Tool` is an Instance. It sits in a player's `Backpack` until the player equips it, then it moves into their character. Keep one template in `ServerStorage` and let the server give copies to players.
+
+Every physical tool also needs a child `Part` named exactly `Handle`. With `RequiresHandle` set to `true` (the default), the tool works only when that part exists — no `Handle`, no equip. Set `RequiresHandle` to `false` for non-physical tools such as spells or menu openers.
+
+```luau
+-- ServerStorage: one template per tool
+local tool = Instance.new("Tool")
+tool.Name = "Blast"
+tool.RequiresHandle = true
+
+local handle = Instance.new("Part")
+handle.Name = "Handle"
+handle.Size = Vector3.new(1, 1, 1)
+handle.Parent = tool
+
+tool.Parent = game:GetService("ServerStorage")
+```
+
+The Handle is the part the character holds. Its name matters: `Handle` with a capital H, as a direct child of the Tool. A part named `handle` or `Blade` does not count.
+
+<Note>
+Keep templates in `ServerStorage`, not `ReplicatedStorage`. Players cannot see or clone `ServerStorage`, so the server decides who gets a tool and when.
+</Note>
+
+</Step>
+
+<Step>
+
+## Give the tool to the player on the server
+
+The server owns tools. When a player should get one, the server clones the template into their `Backpack` and records that the player owns it:
+
+```luau
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+
+local ownedTools = {} -- player -> { Blast = true }
+
+local function giveTool(player, toolName)
+    local template = ServerStorage:FindFirstChild(toolName)
+    if not template then return end
+
+    local tool = template:Clone()
+    tool.Parent = player:WaitForChild("Backpack")
+
+    ownedTools[player] = ownedTools[player] or {}
+    ownedTools[player][toolName] = true
+end
+
+Players.PlayerAdded:Connect(function(player)
+    giveTool(player, "Blast")
+end)
+```
+
+A Tool parented to the `Backpack` appears in the player's hotbar. The player clicks the slot to equip it, and Roblox moves the Tool into their character. The `ownedTools` table is the server's record of what each player is allowed to use.
+
+</Step>
+
+<Step>
+
+## Equipped, Unequipped, and Activated
+
+A Tool has three events for the player's input and state. Put a `LocalScript` inside the Tool template so each copy carries its own script:
+
+```luau
+-- LocalScript inside the Tool template
+local tool = script.Parent
+local equipped = false
+
+tool.Equipped:Connect(function()
+    equipped = true
+end)
+
+tool.Unequipped:Connect(function()
+    equipped = false
+end)
+
+tool.Activated:Connect(function()
+    if not equipped then return end
+    print("use requested")
+end)
+```
+
+| Event | When it fires | Use it for |
+| --- | --- | --- |
+| `Equipped` | The player takes the Tool out of their Backpack | Showing a trail, playing a sound |
+| `Unequipped` | The player puts the Tool away or switches tools | Turning those effects off |
+| `Activated` | The player clicks, taps, or presses the trigger while holding the Tool | The use request |
+
+`Equipped` and `Unequipped` also do not fire when `RequiresHandle` is `true` and there is no part named `Handle` — another reason a missing Handle makes the tool feel broken.
+
+<Warning>
+`Activated` runs on the player's client. It tells you what the player wants to do. It cannot decide whether the action is allowed.
+</Warning>
+
+</Step>
+
+<Step>
+
+## The client asks through a RemoteEvent
+
+To use the tool, the client asks the server with a `RemoteEvent`. Add a `RemoteEvent` named `ToolUsed` to `ReplicatedStorage` so both sides can see it:
+
+```luau
+-- Server: create the remote once, before any tool is used
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local toolRemote = Instance.new("RemoteEvent")
+toolRemote.Name = "ToolUsed"
+toolRemote.Parent = ReplicatedStorage
+```
+
+Then replace the print in the tool's `LocalScript` with a request to the server:
+
+```luau
+-- LocalScript inside the Tool template
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local tool = script.Parent
+local toolRemote = ReplicatedStorage:WaitForChild("ToolUsed")
+
+tool.Activated:Connect(function()
+    toolRemote:FireServer()
+end)
+```
+
+Notice what the client sends: nothing. No target, no damage number, no tool name. The server already knows which player fired and which Tool they are holding. Anything the client sends could be made up.
+
+</Step>
+
+<Step>
+
+## The server checks ownership, cooldown, and distance
+
+The server listens with `OnServerEvent`. Every request passes three checks before it can apply damage or an effect:
+
+```luau
+-- ServerScriptService
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local toolRemote = ReplicatedStorage:WaitForChild("ToolUsed")
+
+local COOLDOWN = 0.8 -- seconds between uses, per player
+local RANGE = 10      -- studs from the player
+local DAMAGE = 25
+
+local ownedTools = {} -- player -> { Blast = true } (filled by giveTool)
+local lastUse = {}    -- player -> os.clock() of the last accepted use
+
+toolRemote.OnServerEvent:Connect(function(player)
+    -- 1. Ownership: the player must hold a tool the server gave them.
+    local character = player.Character
+    if not character then return end
+
+    local tool = character:FindFirstChildOfClass("Tool")
+    if not tool then return end
+
+    local owned = ownedTools[player]
+    if not owned or not owned[tool.Name] then return end
+
+    -- 2. Cooldown: one accepted use per window, per player.
+    local now = os.clock()
+    if now - (lastUse[player] or 0) < COOLDOWN then return end
+    lastUse[player] = now
+
+    -- 3. Distance: only living players within RANGE take damage.
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    for _, other in Players:GetPlayers() do
+        if other ~= player and other.Character then
+            local otherRoot = other.Character:FindFirstChild("HumanoidRootPart")
+            local humanoid = other.Character:FindFirstChildOfClass("Humanoid")
+            if otherRoot and humanoid and humanoid.Health > 0 then
+                local distance = (root.Position - otherRoot.Position).Magnitude
+                if distance <= RANGE then
+                    humanoid:TakeDamage(DAMAGE)
+                end
+            end
+        end
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    ownedTools[player] = nil
+    lastUse[player] = nil
+end)
+```
+
+Each check blocks a different cheat:
+
+- **Ownership** confirms the Tool is actually in the player's character and that the server gave it to them. A player holding nothing, or holding a renamed copy, is ignored.
+- **Cooldown** uses server time and a per-player table, so firing the remote every frame still gets one use per window.
+- **Distance** measures the real positions of both characters on the server. The client cannot pick a far-away target, because it sends no target at all.
+
+<Note>
+Reject silently with `return`. An exploiter who gets no response learns nothing about which check failed. Clean up `ownedTools` and `lastUse` in `PlayerRemoving` so the tables do not grow forever.
+</Note>
+
+</Step>
+
+<Step>
+
+## Fix the tool that damages on the client
+
+The tool below applies damage straight from the client with no server check. Any player can fire it from anywhere, as many times as they like, and pick their own damage number — the server never hears about it. Find the line that applies damage and type the fixed line that asks the server instead.
+
+<WriteCode
+  instruction="The tool below applies damage on the client with no server check. Write the fixed line that replaces the client-side damage with a request to the server."
+  answer={["toolRemote:FireServer()"]}
+  starterCode={`local tool = script.Parent
+local toolRemote = ReplicatedStorage:WaitForChild("ToolUsed")
+
+tool.Activated:Connect(function()
+    local target = findNearestTarget()
+    if not target then return end
+    target.Humanoid:TakeDamage(25) -- BUG: damage on the client
+end)
+`}
+  checkSetup={`local __toolFired = 0
+local __toolArgs = 0
+toolRemote = {
+    FireServer = function(self, ...)
+        __toolFired += 1
+        __toolArgs = __select("#", ...)
+    end,
+}
+target = {
+    Humanoid = {
+        TakeDamage = function(self, amount) end,
+    },
+}
+`}
+  checks={`check(__toolFired == 1, "the tool should ask the server once when it activates")
+check(__toolArgs == 0, "send no target or damage number — the server decides")`}
+  hint="Type the remote call that asks the server to handle the use: the remote variable, a colon, then FireServer()."
+  explanation="toolRemote:FireServer() sends the request to the server. The server checks ownership, cooldown and distance before it applies any damage, so the client cannot choose a damage number or reach a far-away target."
+  label="Fix the tool that damages on the client"
+/>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **No Handle, or the wrong name.** A physical Tool needs a direct child `Part` named exactly `Handle`. With `RequiresHandle = true` and no Handle, the tool never equips and its equip events never fire.
+- **Doing damage in `Activated` on the client.** The client only asks. Send a `RemoteEvent` and let the server apply the damage.
+- **Not checking ownership.** A player can fire the remote with no tool in hand. Check that the held Tool is one the server gave them.
+- **A cooldown only on the client.** A client debounce can be bypassed. Track `lastUse` on the server, per player.
+- **Trusting a target or damage number from the client.** The server picks the targets and the damage. The client sends no arguments.
+- **Never cleaning up tables.** Clear `ownedTools` and `lastUse` in `PlayerRemoving`.
+
+<Mistake title="A tool that trusts the click">
+A Tool that deals damage inside `Activated` works in Play mode, so it looks fine. But every player runs that script on their own machine, which means they can change the damage, the range, or the cooldown. Treat `Activated` as a doorbell: it rings on the server, and the server decides what happens next.
+</Mistake>
+
+Next: recap-objects — refresh the world and the players before you publish.
+
+</Step>
