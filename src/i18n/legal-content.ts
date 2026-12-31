@@ -40,7 +40,7 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
 
   return {
     title: s("Privacy Policy", "Política de privacidad"),
-    lastUpdated: s("December 21, 2026", "21 de diciembre de 2026"),
+    lastUpdated: s("December 30, 2026", "30 de diciembre de 2026"),
     intro: s(
       "RoCourse is a free course for learning Luau and Roblox game development. This policy explains what data the site collects, why we collect it, how long we keep it, and the choices you have.",
       "RoCourse es un curso gratuito para aprender Luau y desarrollo de juegos en Roblox. Esta política explica qué datos recoge el sitio, por qué los recogemos, cuánto tiempo los conservamos y qué opciones tienes."
@@ -141,8 +141,8 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
       {
         kind: "p",
         text: s(
-          "Lesson progress, streaks, quiz results, daily challenges, bookmarks, drill scores and recently viewed lessons are saved in your browser. When you are signed in, a copy is synced to our database so it can be restored on another device. The basis is performance of the contract (Art. 6(1)(b)).",
-          "El progreso de las lecciones, las rachas, los resultados de los cuestionarios, los retos diarios, los marcadores, las puntuaciones de los ejercicios y las lecciones vistas recientemente se guardan en tu navegador. Cuando tienes la sesión iniciada, una copia se sincroniza con nuestra base de datos para poder restaurarla en otro dispositivo. La base es la ejecución del contrato (art. 6.1.b)."
+          "Lesson progress, streaks, quiz results, daily challenges, bookmarks, drill scores and recently viewed lessons are saved in your browser. When you are signed in, a copy is synced to our database so it can be restored on another device. Private lesson notes are saved with your progress and synced to our database when you are signed in. The basis is performance of the contract (Art. 6(1)(b)).",
+          "El progreso de las lecciones, las rachas, los resultados de los cuestionarios, los retos diarios, los marcadores, las puntuaciones de los ejercicios y las lecciones vistas recientemente se guardan en tu navegador. Cuando tienes la sesión iniciada, una copia se sincroniza con nuestra base de datos para poder restaurarla en otro dispositivo. Las notas privadas de las lecciones se guardan con tu progreso y se sincronizan con nuestra base de datos cuando tienes la sesión iniciada. La base es la ejecución del contrato (art. 6.1.b)."
         ),
       },
       {
