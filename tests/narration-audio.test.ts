@@ -1,4 +1,8 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { readLesson } from "@/lib/lesson-content";
+import { splitLessonSource } from "@/lib/steps";
 import {
   DEFAULT_NARRATION_LANGUAGE,
   NARRATION_AUDIO_EXT,
@@ -269,4 +273,42 @@ describe("narration position memory", () => {
     expect(narrationPositionKey("welcome")).toBe(`${NARRATION_POSITION_KEY_PREFIX}welcome`);
     expect(narrationPositionKey("welcome")).not.toBe(narrationPositionKey("variables"));
   });
+});
+
+describe("lesson narration coverage", () => {
+  // An all-lessons check cannot land yet: tools and global-leaderboard are
+  // handled separately and still have no narration until that card lands.
+  // Pin the two lessons whose narration was added in 9c0b17a so they cannot
+  // lose their clips or manifest entries again.
+  const coveredSlugs = ["surface-gui", "loading-screen"] as const;
+  const manifest = JSON.parse(
+    readFileSync(path.join(process.cwd(), "src/generated/audio-manifest.json"), "utf8")
+  ) as Record<string, (string | null)[] | undefined>;
+
+  for (const slug of coveredSlugs) {
+    it(`${slug} has a manifest entry and clip file for every step`, () => {
+      const lesson = readLesson(slug);
+      expect(lesson, `${slug} is a lesson`).not.toBeNull();
+      const stepCount = Math.max(splitLessonSource(lesson!.content).length, 1);
+      const entries = manifest[slug];
+      expect(Array.isArray(entries), `${slug} has narration manifest entries`).toBe(true);
+      expect(entries, `${slug} has one clip per lesson step`).toHaveLength(stepCount);
+
+      entries!.forEach((entry, index) => {
+        const step = index + 1;
+        expect(typeof entry, `${slug} step ${step} has a clip entry`).toBe("string");
+        expect(entry, `${slug} step ${step} clip name`).toMatch(
+          new RegExp(`^/audio/${slug}/step-${step}-[0-9a-f]{16}\\.opus$`)
+        );
+        const file = path.join(process.cwd(), "public", entry!.replace(/^\//, ""));
+        expect(existsSync(file), `${slug} step ${step} clip file exists`).toBe(true);
+        const bytes = readFileSync(file);
+        expect(bytes.length, `${slug} step ${step} clip is not empty`).toBeGreaterThan(0);
+        expect(
+          bytes.subarray(0, 4).toString("latin1"),
+          `${slug} step ${step} clip is Ogg audio`
+        ).toBe("OggS");
+      });
+    });
+  }
 });
