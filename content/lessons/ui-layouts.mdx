@@ -1,0 +1,282 @@
+---
+slug: ui-layouts
+title: UI layouts — lists, grids, and spacing that adapt
+description: Arrange buttons and cards with UIListLayout and UIGridLayout, set Padding and CellPadding, add breathing room with UIPadding, and keep proportions with UIAspectRatioConstraint and UIScale instead of fixed UDim2 offsets.
+sectionId: ui-screens
+order: 9
+difficulty: intermediate
+estimatedMinutes: 6
+tags: [gui, layout, uilistlayout, uigridlayout, uipadding, uiaspectratioconstraint, uiscale, udim2]
+objectives:
+  - Arrange buttons in a column with UIListLayout and cards in a grid with UIGridLayout
+  - Set spacing with Padding and CellPadding
+  - Add inner space with UIPadding
+  - Keep shapes with UIAspectRatioConstraint and scale a whole panel with UIScale
+prerequisites: [udim2, shop-ui]
+keywords: [ui layouts, automatic layout, uilistlayout, uigridlayout, padding, cellpadding, uipadding, aspect ratio, uiaspectratioconstraint, uiscale, shop panel, layoutorder]
+---
+
+A shop panel with a title, two buttons, and a grid of cards has a lot of positions to keep straight. Hard-coded `UDim2` offsets work until the screen changes size. This lesson shows how Roblox's automatic layouts place those children for you, so the same panel stays aligned on a phone and on a desktop.
+
+<Step>
+
+## Fixed offsets do not survive a different screen
+
+A panel built from pixel positions only works at the size you tested it in. Every child needs its own guess:
+
+```luau
+buyButton.Position = UDim2.new(0, 16, 0, 64)
+sellButton.Position = UDim2.new(0, 16, 0, 120)
+upgradeButton.Position = UDim2.new(0, 16, 0, 176)
+```
+
+Change one button's height, make the text longer, or shrink the panel on a phone, and every number below the change is wrong. Miss one and two buttons sit on top of each other. **Automatic layouts** fix this: you add a layout object to the parent, give each child a size, and Roblox works out the positions from the container's current size — every time it changes.
+
+</Step>
+
+<Step>
+
+## UIListLayout — one column, no Position lines
+
+A **UIListLayout** is a child of the frame that holds the items. It stacks those items in one direction and ignores their `Position` values.
+
+```luau
+local list = Instance.new("UIListLayout")
+list.FillDirection = Enum.FillDirection.Vertical   -- top to bottom
+list.Padding = UDim.new(0, 8)                      -- 8 pixels between items
+list.SortOrder = Enum.SortOrder.LayoutOrder        -- follow each child's LayoutOrder
+list.Parent = buttonList
+
+local buyButton = Instance.new("TextButton")
+buyButton.Size = UDim2.new(1, 0, 0, 44)
+buyButton.LayoutOrder = 1
+buyButton.Text = "Buy"
+buyButton.Parent = buttonList
+
+local sellButton = Instance.new("TextButton")
+sellButton.Size = UDim2.new(1, 0, 0, 44)
+sellButton.LayoutOrder = 2
+sellButton.Text = "Sell"
+sellButton.Parent = buttonList
+```
+
+Three properties do the work:
+
+- **`FillDirection`** picks the line: `Vertical` stacks from top to bottom, `Horizontal` goes left to right.
+- **`Padding`** is the gap between items, as a `UDim`: `UDim.new(0, 8)` is 8 pixels.
+- **`SortOrder`** chooses the order. `LayoutOrder` follows each child's `LayoutOrder` number, so the Buy button stays first even if you parent the Sell button first.
+
+A `UIListLayout` arranges every child of its parent, so give the buttons their own frame. If the title and balance label share the same parent, the list stacks them too.
+
+</Step>
+
+<Step>
+
+## UIGridLayout — rows and columns for cards
+
+For a row of shop cards that wraps, use a **UIGridLayout** in the container around the cards. It uses the same idea as the list, but each cell has its own size and gap:
+
+```luau
+local grid = Instance.new("UIGridLayout")
+grid.CellSize = UDim2.new(0.5, -6, 0, 92)          -- half the width, minus half a gap
+grid.CellPadding = UDim2.new(0, 12, 0, 12)         -- 12 pixels across and down
+grid.SortOrder = Enum.SortOrder.LayoutOrder
+grid.Parent = cardsFrame
+```
+
+- **`CellSize`** is the size of one card. Scale is a fraction of `cardsFrame`, so two cells at `0.5` minus `6` pixels each leave room for the 12-pixel gap and still fit on a phone or a desktop.
+- **`CellPadding`** is a `UDim2`, so you set the X gap and the Y gap separately: `UDim2.new(0, 12, 0, 12)` is 12 pixels between columns and between rows.
+- **`SortOrder`** again chooses how cards are ordered; set `LayoutOrder` on each card to control the sequence.
+
+Compare the two gaps: `UIListLayout.Padding` is one `UDim` (a single gap along the line), while `UIGridLayout.CellPadding` is a `UDim2` (one gap across and one down). Each card fills its cell, and the cell size follows the frame: make the frame wider and the columns widen with it.
+
+</Step>
+
+<Step>
+
+## UIPadding — inner space around the panel content
+
+The layout places children edge to edge by default. A **UIPadding** child adds an inner margin to its parent, so the layout starts a little way in from every side:
+
+```luau
+local padding = Instance.new("UIPadding")
+padding.PaddingTop = UDim.new(0, 12)
+padding.PaddingBottom = UDim.new(0, 12)
+padding.PaddingLeft = UDim.new(0, 12)
+padding.PaddingRight = UDim.new(0, 12)
+padding.Parent = shopPanel
+```
+
+`UIPadding` works with the container, not with each child: the list or grid lays items out inside the padded area. Increase `PaddingLeft` and every row moves right together; no child needs a new `Position`. Use it on the outer panel for breathing room from the screen edge and inside cards when text sits too close to a border.
+
+</Step>
+
+<Step>
+
+## UIAspectRatioConstraint — keep a shape as it resizes
+
+A card thumbnail should stay square whether its card is 120 pixels wide on a phone or 180 pixels wide on a desktop. A **UIAspectRatioConstraint** keeps one dimension in proportion to the other:
+
+```luau
+local thumbnail = Instance.new("Frame")
+thumbnail.Size = UDim2.new(1, 0, 0, 0)             -- fill the card width
+thumbnail.Parent = card
+
+local ratio = Instance.new("UIAspectRatioConstraint")
+ratio.AspectRatio = 1                               -- width ÷ height = 1 means square
+ratio.AspectType = Enum.AspectType.FitWithinMaxSize
+ratio.DominantAxis = Enum.DominantAxis.Width        -- width leads, height follows
+ratio.Parent = thumbnail
+```
+
+`AspectRatio` is width divided by height: `1` is square, `16 / 9` is widescreen, `4 / 3` is a classic card. The constraint adjusts the size of the object it is parented to, so parent it to the thumbnail, not to the card. With `DominantAxis.Width`, the width sets the size and the height is calculated to match — the picture can never stretch tall and thin.
+
+</Step>
+
+<Step>
+
+## UIScale — shrink the whole panel at once
+
+Sometimes the whole shop panel is too big for a phone, but every button inside is already the right size relative to the others. A **UIScale** child scales its parent and everything inside it by one number:
+
+```luau
+local panelScale = Instance.new("UIScale")
+panelScale.Scale = 0.85                              -- 85% size
+panelScale.Parent = shopPanel
+```
+
+`Scale = 1` is the normal size; below 1 shrinks the panel, text, padding, and buttons together, and above 1 enlarges them. That keeps the proportions you built with the list and grid, because the layout inside still uses the same relative sizes. It is not a replacement for layout: use `UIScale` for the outer panel size and `UIListLayout` or `UIGridLayout` for the arrangement inside.
+
+If you want the scale to follow the screen, set `panelScale.Scale` from `workspace.CurrentCamera.ViewportSize.X` in a LocalScript, or leave a comfortable value for the smallest screen you support.
+
+</Step>
+
+<Step>
+
+## A shop panel that fits a phone and a desktop
+
+Here is the full panel with the pieces working together. The outer panel centers itself and holds the title, the cards frame, and the buttons in one vertical list. The cards frame runs a grid; the padding keeps text off the edge; the scale shrinks the whole panel on a small screen.
+
+```luau
+local panel = Instance.new("Frame")
+panel.Size = UDim2.new(0, 340, 0, 380)
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.Position = UDim2.new(0.5, 0, 0.5, 0)
+panel.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+panel.Parent = screenGui
+
+local panelPadding = Instance.new("UIPadding")
+panelPadding.PaddingTop = UDim.new(0, 12)
+panelPadding.PaddingBottom = UDim.new(0, 12)
+panelPadding.PaddingLeft = UDim.new(0, 12)
+panelPadding.PaddingRight = UDim.new(0, 12)
+panelPadding.Parent = panel
+
+local panelList = Instance.new("UIListLayout")
+panelList.FillDirection = Enum.FillDirection.Vertical
+panelList.Padding = UDim.new(0, 10)
+panelList.SortOrder = Enum.SortOrder.LayoutOrder
+panelList.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 28)
+title.LayoutOrder = 1
+title.Text = "Shop"
+title.TextWrapped = true
+title.AutomaticSize = Enum.AutomaticSize.Y
+title.Parent = panel
+
+local cardsFrame = Instance.new("Frame")
+cardsFrame.Size = UDim2.new(1, 0, 0, 196)
+cardsFrame.BackgroundTransparency = 1
+cardsFrame.LayoutOrder = 2
+cardsFrame.Parent = panel
+
+local cardsGrid = Instance.new("UIGridLayout")
+cardsGrid.CellSize = UDim2.new(0.5, -6, 0, 92)
+cardsGrid.CellPadding = UDim2.new(0, 12, 0, 12)
+cardsGrid.Parent = cardsFrame
+
+local buyButton = Instance.new("TextButton")
+buyButton.Size = UDim2.new(1, 0, 0, 44)
+buyButton.LayoutOrder = 3
+buyButton.Text = "Buy multiplier"
+buyButton.Parent = panel
+
+local sellButton = Instance.new("TextButton")
+sellButton.Size = UDim2.new(1, 0, 0, 44)
+sellButton.LayoutOrder = 4
+sellButton.Text = "Sell items"
+sellButton.Parent = panel
+
+local panelScale = Instance.new("UIScale")
+panelScale.Scale = 0.85
+panelScale.Parent = panel
+```
+
+Nothing inside uses a manual `Position` offset. On a phone the `UIScale` keeps the 340-pixel panel inside the screen; on a desktop the same code centers it with room to spare. If a fourth card appears, the grid places it in the second row; make `cardsFrame` and `panel` taller for more rows and the list moves the buttons down. If the title text gets longer, its wrapped label grows and the list pushes everything below it down too — no number to edit.
+
+</Step>
+
+<Step>
+
+## Fix a shop panel whose buttons overlap
+
+The shop panel below was built in code. The Buy and Sell buttons are supposed to stack in one column inside `buttonList`, but they sit on top of each other. Find the bad line and type the fixed line.
+
+<FixBug
+  instruction="Type the fixed line so the buttons stack inside their list frame."
+  fix={["layout.Parent = buttonList"]}
+  placeholder="layout.Parent = ..."
+  explanation="The UIListLayout was parented to shopPanel, so it arranged shopPanel's children — not the buttons. Inside buttonList there was no layout, so both buttons kept their fixed Position (0, 0) and overlapped. Parenting the layout to buttonList makes it stack Buy and Sell with 8 pixels of Padding."
+  label="Fix the overlapping buttons"
+>
+
+```luau
+local buttonList = Instance.new("Frame")
+buttonList.Size = UDim2.new(1, 0, 0, 120)
+buttonList.BackgroundTransparency = 1
+buttonList.Parent = shopPanel
+
+local layout = Instance.new("UIListLayout")
+layout.FillDirection = Enum.FillDirection.Vertical
+layout.Padding = UDim.new(0, 8)
+layout.Parent = shopPanel
+
+local buyButton = Instance.new("TextButton")
+buyButton.Size = UDim2.new(1, 0, 0, 44)
+buyButton.Position = UDim2.new(0, 0, 0, 0)
+buyButton.Text = "Buy"
+buyButton.Parent = buttonList
+
+local sellButton = Instance.new("TextButton")
+sellButton.Size = UDim2.new(1, 0, 0, 44)
+sellButton.Position = UDim2.new(0, 0, 0, 0)
+sellButton.Text = "Sell"
+sellButton.Parent = buttonList
+```
+
+</FixBug>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Leaving manual Position offsets on children of a layout.** A `UIListLayout` or `UIGridLayout` ignores them — remove the fixed offsets so they cannot confuse the next reader, or overlap when a layout is missing.
+- **Two layouts in the same parent.** A list and a grid parented to the same frame fight over the same children. Put the grid in its own frame inside the list.
+- **Putting UIPadding on the child.** `UIPadding` pads the frame it is parented to. Parent it to the panel whose contents need inner space.
+- **Forgetting one value on UIGridLayout.** `CellPadding` is a `UDim2`: if you only set the X value, rows still touch. Set both X and Y.
+- **Stretching a thumbnail with offsets.** Keep its shape with `UIAspectRatioConstraint` so it stays square or widescreen as the card width changes.
+- **Shrinking each button by hand.** Parent one `UIScale` to the panel to scale the whole interface together.
+
+<Mistake
+  title="Layouts replace Position, not Size"
+>
+A layout computes where each child goes. You still choose how big each child is with `Size` (and, in a grid, with `CellSize`). Keep `Size` relative — `UDim2.new(1, 0, 0, 44)` for a full-width button — and let the layout do the placing.
+</Mistake>
+
+Next: Recap — player data and trust, a review of saving, leaderboards, and keeping data safe.
+
+</Step>

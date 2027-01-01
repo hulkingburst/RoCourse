@@ -859,6 +859,18 @@
     "/audio/udim2/step-4-f21b268b2bd8ab5e.opus",
     "/audio/udim2/step-5-20859aade1522d2a.opus"
   ],
+  "ui-layouts": [
+    "/audio/ui-layouts/step-1-649d0d6e7f34a34d.opus",
+    "/audio/ui-layouts/step-2-0d6ef4d3ec4fdfa2.opus",
+    "/audio/ui-layouts/step-3-335a8fd71e94177a.opus",
+    "/audio/ui-layouts/step-4-f2fd92b82eab0528.opus",
+    "/audio/ui-layouts/step-5-e49c9594e15e1b5c.opus",
+    "/audio/ui-layouts/step-6-f530ea5930291361.opus",
+    "/audio/ui-layouts/step-7-9ec1e4f3cea02b8d.opus",
+    "/audio/ui-layouts/step-8-2a5f152bae377b8e.opus",
+    "/audio/ui-layouts/step-9-989bec1a9a6e85cb.opus",
+    "/audio/ui-layouts/step-10-e5d5f37dfd378e9a.opus"
+  ],
   "ui-menus": [
     "/audio/ui-menus/step-1-99cdae01aaed749f.opus",
     "/audio/ui-menus/step-2-b748e82cbad63a25.opus",

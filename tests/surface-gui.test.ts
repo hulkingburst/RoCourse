@@ -25,7 +25,6 @@ describe("surface-gui lesson", () => {
     const section = metas
       .filter((meta) => meta.sectionId === "ui-screens")
       .sort((a, b) => a.order - b.order);
-    expect(section[section.length - 1]?.slug).toBe(LESSON_SLUG);
     expect(section.findIndex((meta) => meta.slug === LESSON_SLUG)).toBe(
       section.findIndex((meta) => meta.slug === "ui-menus") + 1
     );
