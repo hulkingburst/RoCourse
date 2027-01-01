@@ -152,7 +152,7 @@ function extractActivity(marker: string, file: string) {
   const source = readFileSync(
     path.join(process.cwd(), "content", "lessons", file),
     "utf8"
-  );
+  ).replace(/\r\n?/g, "\n");
   const markerAt = source.indexOf(marker);
   expect(markerAt, `${file} should contain the instruction`).toBeGreaterThan(-1);
 

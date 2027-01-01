@@ -38,8 +38,13 @@ const LESSON_FILE = path.join(
   "typed-luau.mdx"
 );
 
+/** Lesson files can be checked out with CRLF line endings; compare as LF. */
+function toLf(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
+}
+
 function sourceOf(): string {
-  return readFileSync(LESSON_FILE, "utf8").replace(/^\uFEFF/, "");
+  return toLf(readFileSync(LESSON_FILE, "utf8").replace(/^\uFEFF/, ""));
 }
 
 /** Reads a JSX prop written as a backtick template, e.g. checks={`...`}. */
@@ -67,7 +72,7 @@ function blockFrom(tag: string, marker: string): string {
 
 function run(code: string, checks: string, setup = ""): string {
   if (!execute) throw new Error("The Luau sandbox did not start");
-  return execute(buildChecksScript(code, checks, setup));
+  return execute(buildChecksScript(toLf(code), toLf(checks), toLf(setup)));
 }
 
 function failed(output: string): boolean {
@@ -138,8 +143,10 @@ const STARTER_BODY = `    -- TODO: return 0 when value is not a number
     return value * 2`;
 
 function completeSafe(body: string): string {
-  expect(SAFE_STARTER).toContain(STARTER_BODY);
-  return SAFE_STARTER.replace(STARTER_BODY, body);
+  const starter = toLf(SAFE_STARTER);
+  const marker = toLf(STARTER_BODY);
+  expect(starter).toContain(marker);
+  return starter.replace(marker, toLf(body));
 }
 
 const REFERENCE_BODY = `    if typeof(value) ~= "number" then

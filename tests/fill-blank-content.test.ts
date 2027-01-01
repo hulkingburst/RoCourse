@@ -20,7 +20,7 @@ function propText(block: string, name: string): string | null {
 }
 
 function sourceOf(file: string): string {
-  return readFileSync(path.join(LESSON_DIR, file), "utf8");
+  return readFileSync(path.join(LESSON_DIR, file), "utf8").replace(/\r\n?/g, "\n");
 }
 
 function fillBlankBlocks(source: string): string[] {

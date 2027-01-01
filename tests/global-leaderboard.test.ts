@@ -53,7 +53,9 @@ function extractProp(block: string, name: string): string | null {
 }
 
 function blockFrom(tag: string, marker: string): string {
-  const source = readFileSync(LESSON_FILE, "utf8").replace(/^\uFEFF/, "");
+  const source = readFileSync(LESSON_FILE, "utf8")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n");
   const markerAt = source.indexOf(marker);
   expect(markerAt, `lesson should contain ${marker}`).toBeGreaterThan(-1);
   const start = source.lastIndexOf(`<${tag}`, markerAt);

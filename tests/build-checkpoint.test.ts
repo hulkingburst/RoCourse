@@ -39,7 +39,9 @@ const LESSON_FILE = path.join(
 );
 
 function sourceOf(): string {
-  return readFileSync(LESSON_FILE, "utf8").replace(/^\uFEFF/, "");
+  return readFileSync(LESSON_FILE, "utf8")
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n");
 }
 
 function extractProp(block: string, name: string): string | null {
