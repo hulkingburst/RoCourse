@@ -52,5 +52,5 @@ export const SITE_NAME = "RoCourse";
 
 export const CONTACT_EMAIL = "rocoursebusiness@gmail.com";
 
-export const CONTACT_X_URL = "https://x.com/Hulkingburst_";
-export const CONTACT_X_HANDLE = "@Hulkingburst_";
+export const CONTACT_X_URL = "https://x.com/RoCourse";
+export const CONTACT_X_HANDLE = "@RoCourse";

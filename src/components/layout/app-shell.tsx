@@ -7,6 +7,7 @@ import { Heart, Mail, Star } from "lucide-react";
 import { useUiStore } from "@/lib/ui-store";
 import { cn } from "@/lib/utils";
 import { FeedbackButton } from "@/components/feedback/feedback-button";
+import { FollowUsButton } from "@/components/layout/follow-us-button";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { useBottomDockGuard } from "@/lib/use-bottom-dock-guard";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -171,6 +172,7 @@ export function AppShell({
                   strip, so the footer is the one place feedback is always
                   reachable from. */}
               <FeedbackButton />
+              <FollowUsButton />
               <a
                 href="https://throne.com/hulkingburst"
                 target="_blank"
@@ -209,6 +211,7 @@ export function AppShell({
           <Star className="h-4 w-4 fill-current text-amber-400" />
           <span className="hidden sm:inline">{navT("star")}</span>
         </a>
+        <FollowUsButton variant="floating" />
         <FeedbackButton variant="floating" />
       </div>
     </div>
