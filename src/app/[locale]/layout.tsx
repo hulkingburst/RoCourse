@@ -7,10 +7,7 @@ import { CloudflareAnalytics } from "@/components/analytics/cloudflare-analytics
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { HolidayThemeProvider } from "@/components/providers/holiday-theme-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { NewYearFireworks } from "@/components/layout/new-year-fireworks";
-import { HOLIDAY_THEME_BOOT_SCRIPT } from "@/lib/holiday-theme";
 import { SyncHost } from "@/components/auth/sync-host";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { routing } from "@/i18n/routing";
@@ -87,14 +84,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} h-full`}
     >
-      <head>
-        {/* Applies the saved holiday visuals choice before first paint so the
-            New Year fireworks never flash on for a learner who turned them
-            off. */}
-        <script dangerouslySetInnerHTML={{ __html: HOLIDAY_THEME_BOOT_SCRIPT }} />
-      </head>
       <body className="min-h-full">
-        <NewYearFireworks />
         <NextIntlClientProvider locale={locale} messages={undefined}>
           <ThemeProvider
             attribute="class"
@@ -102,12 +92,10 @@ export default async function LocaleLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <HolidayThemeProvider>
-              <AuthProvider>
-                {children}
-                <SyncHost />
-              </AuthProvider>
-            </HolidayThemeProvider>
+            <AuthProvider>
+              {children}
+              <SyncHost />
+            </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
         {process.env.NEXT_PUBLIC_ANALYTICS === "cloudflare" ? (

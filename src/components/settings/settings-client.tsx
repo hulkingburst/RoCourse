@@ -19,7 +19,6 @@ import {
 
 import { useRouter } from "@/i18n/navigation";
 import { ThemePicker } from "@/components/settings/theme-picker";
-import { HolidayThemeToggle } from "@/components/settings/holiday-theme-toggle";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -393,8 +392,6 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
           <ThemePicker />
         </CardContent>
       </Card>
-
-      <HolidayThemeToggle />
 
       <Card>
         <CardHeader>

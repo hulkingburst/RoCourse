@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FeedbackBanner } from "@/components/layout/feedback-banner";
 import { HandoffClient } from "@/components/handoff/handoff-client";
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function HandoffPage() {
-  return <HandoffClient />;
+  return (
+    <>
+      <FeedbackBanner />
+      <HandoffClient />
+    </>
+  );
 }

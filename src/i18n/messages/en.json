@@ -617,6 +617,11 @@
     "shareCertificate": "Share certificate",
     "copied": "Copied!"
   },
+  "feedbackBanner": {
+    "title": "Feedback is back up",
+    "description": "The feedback button works again — use it to report a bug or share an idea.",
+    "dismiss": "Dismiss feedback banner"
+  },
   "feedback": {
     "button": "Feedback",
     "title": "Send feedback",
@@ -2226,11 +2231,6 @@
     "appearanceTitle": "Appearance",
     "appearanceHint": "Choose how RoCourse looks on this device.",
     "themeLabel": "Theme",
-    "holidayTitle": "Holiday effects",
-    "holidayHint": "Show New Year fireworks in the background across the site on this device.",
-    "holidayToggleLabel": "Holiday effects",
-    "holidayOn": "On",
-    "holidayOff": "Off",
     "languageLabel": "Language",
     "languageHint": "Choose the language used across the site.",
     "dataTitle": "Data & progress",

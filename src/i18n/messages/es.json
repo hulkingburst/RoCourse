@@ -617,6 +617,11 @@
     "shareCertificate": "Compartir certificado",
     "copied": "¡Copiado!"
   },
+  "feedbackBanner": {
+    "title": "Los comentarios funcionan de nuevo",
+    "description": "El botón de comentarios vuelve a funcionar — úsalo para informar de un error o compartir una idea.",
+    "dismiss": "Cerrar aviso de comentarios"
+  },
   "feedback": {
     "button": "Comentarios",
     "title": "Enviar comentarios",
@@ -2226,11 +2231,6 @@
     "appearanceTitle": "Apariencia",
     "appearanceHint": "Elige cómo se ve RoCourse en este dispositivo.",
     "themeLabel": "Tema",
-    "holidayTitle": "Efectos navideños",
-    "holidayHint": "Muestra fuegos artificiales de Año Nuevo en el fondo del sitio en este dispositivo.",
-    "holidayToggleLabel": "Efectos navideños",
-    "holidayOn": "Activado",
-    "holidayOff": "Desactivado",
     "languageLabel": "Idioma",
     "languageHint": "Elige el idioma usado en todo el sitio.",
     "dataTitle": "Datos y progreso",
