@@ -8300,7 +8300,7 @@
       "Each load creates a new track and wastes memory.",
       "Not stopping old animations.",
       "If a walk animation loops and you start a jump, stop the walk first or they'll fight over the character's joints.",
-      "Next: NPCs — spawning and navigating the world."
+      "Next: NPCs and PathfindingService — making the world walk, with NPCs that spawn and navigate the world."
     ],
     "arrange-code-basics": [
       "Reading code and writing code are different skills — and this lesson drills the one in between: ordering.",
@@ -8531,7 +8531,7 @@
       "Never giving control back.",
       "A Scriptable camera stays locked until you say otherwise.",
       "Next lesson shows how to hand the mouse back.",
-      "Next: chaining scripted moves into a full cutscene."
+      "Next: Cutscenes — directing the camera, chaining scripted moves into a full cutscene."
     ],
     "camera-cutscenes": [
       "A cutscene is just a camera with a plan.",
@@ -8748,7 +8748,7 @@
       "Cache references — never search the data model inside a per-frame loop.",
       "Skip unchanged work — don't rebuild strings or relayout UI when the value didn't move.",
       "Measure first — let the FPS meter and profiler point at the real bottleneck before spending an hour on a micro-optimization.",
-      "Next: the flip side of performance — why things you thought were gone can stick around, and the three habits that keep dead code dead."
+      "Next: Memory leaks — why dead things stick around, and the three habits that keep dead code dead."
     ],
     "collection-service": [
       "A hardcoded list of objects goes stale as soon as the game changes.",
@@ -8856,7 +8856,7 @@
       "A client error and a server error are different worlds.",
       "Fixing one error, missing the next.",
       "Errors often come in waves — fix the first, Play, and the next may surface.",
-      "Next: the map of everything you've learned — and what comes after."
+      "Next: Optimization — speed without guessing, and measuring before you fix what slows your game down."
     ],
     "conditionals": [
       "Your scripts can count coins now.",
@@ -8931,7 +8931,7 @@
       "Bind once at the top of the script, then unbind when the context ends.",
       "Reaching for UserInputService when you want a named action.",
       "If you want the action to work on every device and you don't need raw input details, ContextActionService is the cleaner tool.",
-      "Next: ProximityPrompt — the modern walk-up-and-interact system."
+      "Next: The shop panel — a frame full of buttons, building the upgrade shop's interface in code."
     ],
     "controller-support": [
       "Keyboards have a Space bar.",
@@ -8968,7 +8968,7 @@
       "Sticks are continuous axes — poll them every frame rather than listening for a one-shot press.",
       "Forgetting the gamepad is per-player.",
       "Gamepads attach to whoever holds them; Gamepad1 is the first controller, and multiple players each have their own number.",
-      "Next: shaping your sessions with PlayerAdded and the full lifecycle."
+      "Next: Quest Systems — design reusable objectives, progress tracking, and rewards, with one engine that pays rewards on the server."
     ],
     "cs-identity-proof": [
       "There is one trust boundary where the claim itself is the value.",
@@ -9420,7 +9420,7 @@
       "Ignoring which side the error came from.",
       "A client error and a server error are different worlds.",
       "The path tells you which.",
-      "Next: the print-debugging habit that senior developers actually use."
+      "Next: Print debugging — narrating your code, the habit senior developers actually use."
     ],
     "events": [
       "So far your scripts run top to bottom and finish.",
@@ -9465,7 +9465,7 @@
       "Connect inside while true stacks a new callback every tick, and the event fires all of them at once.",
       "Connect once, at the top of your script.",
       "That's the whole Luau basics box: scripts, variables, types, numbers, strings, booleans, functions, conditionals, loops, tables, timing, and events.",
-      "Next section: data — how a player's progress is stored and trusted."
+      "Next: Bug hunt — the language core, where you fix real bugs in variables, conditionals, loops, and functions."
     ],
     "final-project": [
       "This is it: the whole course in one build.",
@@ -9681,7 +9681,7 @@
       "A function can do one, the other, both, or neither.",
       "Putting work after return.",
       "It never runs.",
-      "Next: making decisions with if."
+      "Next: Conditionals — if this, then that, and making decisions in code with if."
     ],
     "functions": [
       "Here's a script that gives a player coins twice:",
@@ -9875,7 +9875,7 @@
       "A board that looks fine in a quiet test server can break on a busy one.",
       "Each refresh spends one DataStore read per player, the minute budget runs out, and the board stops updating.",
       "Fetch the top ten once, cache the page on the server, then draw the cached list for everyone.",
-      "Next section: UI & Screens — building the player's interface from scratch."
+      "Next: GUIs — building interfaces in code, the start of UI & Screens."
     ],
     "gui-styling": [
       "A plain gray box isn't an interface.",
@@ -9923,7 +9923,7 @@
       "Hitting the wrong click event.",
       "MouseButton1Click ignores touch.",
       "Activated covers mouse and touch — use it.",
-      "Next: the numbers that place every element on screen."
+      "Next: UDim2 — sizing and placing GUI, and the numbers that place every element on screen."
     ],
     "health-damage": [
       "The characters lesson taught you how to read and change health.",
@@ -10037,7 +10037,7 @@
       "(patterns for shapes, gsub for control characters)",
       "Every value from a client is text you must verify, not a fact: shape, size, and content checked on the server before it stores, relays, or rewards anything.",
       "That is what keeps the economy — and the chat box — holding up under attack.",
-      "Next up: the data bug hunt — put the whole save-and-remote stack under attack."
+      "Next up: Bug hunt — player data, putting the whole save-and-remote stack under attack."
     ],
     "installing-studio": [
       "Before anything else, you need the tool you'll use for the whole course.",
@@ -10169,7 +10169,7 @@
       "That's why it lives in PlayerAdded — at that moment you have the player object.",
       "Expecting a normal Folder to show up.",
       "Only the folder named leaderstats is special.",
-      "Next: getting to know the player themselves — the Players service."
+      "Next: Players — who is in your game, getting to know the player themselves and the Players service."
     ],
     "lighting-atmosphere": [
       "A flat white workspace feels like a test room.",
@@ -10232,7 +10232,7 @@
       "You need the player object to exist first, so the load belongs inside the join handler.",
       "Forgetting you still need the save.",
       "Loading is only half the loop — the data must be written back on leave, or next join loads nothing.",
-      "Next: keeping saves safe with the full save loop and autosave."
+      "Next: The save loop and autosave, and keeping saves safe by writing loaded data back before the player leaves."
     ],
     "loading-screen": [
       "A published game starts with Roblox's plain grey loading screen while the place and its assets download.",
@@ -10302,7 +10302,7 @@
       "Loops end in two ways: a condition goes false (while and repeat), or you force an exit with break (rarely needed in this course).",
       "An infinite loop with no task.wait will freeze Studio, and you'll have to stop the game manually.",
       "When you're testing a loop and the game hangs, the first thing to check is: is there a wait, and does my condition ever turn false?",
-      "Next: a loop that counts a fixed number of times — for."
+      "Next: Counting with for loops — a loop that counts a fixed number of times with for."
     ],
     "melee-combat": [
       "The health-damage lesson gave you the system to track and apply damage.",
@@ -10346,7 +10346,7 @@
       "Walk up the parent chain to find the Humanoid.",
       "Leaving dead characters hittable.",
       "Check targetHumanoid.Health > 0 before applying damage — don't let players beat a corpse.",
-      "Next: inventory — collecting, storing, and equipping items."
+      "Next: Inventory and hotbar — collect, store, equip, and carry the items your game gives you."
     ],
     "memory-leaks": [
       "Optimization taught you to measure, then to clean up — parts destroyed, loops throttled, listeners disconnected.",
@@ -10452,7 +10452,7 @@
       "Copy-pasting constants everywhere instead of a module.",
       "That's how two halves of your game drift apart.",
       "That closes the core Game Systems section.",
-      "Next: OOP and metatables — organizing code with inheritance and tables."
+      "Next: OOP with metatables — building classes in Luau, and organizing code with inheritance and tables."
     ],
     "monetization": [
       "Your game is live and its saves are proven.",
@@ -10511,7 +10511,7 @@
       "It's a milestone, not a switch.",
       "Selling before the game is fun.",
       "A pass nobody wants is a bug in the design, not the code.",
-      "Next: leveling up — reading errors like a pro and growing beyond this course."
+      "Next: Loading screens — preload assets before the game starts, with a progress bar that hides the screen when everything is ready."
     ],
     "next-steps": [
       "Stop.",
@@ -10550,7 +10550,7 @@
       "(money, level, progress)",
       "Three sentences.",
       "If you can write them, you can build them.",
-      "Next and final lesson: the project — putting everything together into one complete game."
+      "Next: Recap — everything you've built, one lap around the whole journey before the big build."
     ],
     "npcs": [
       "A game with only players feels empty.",
@@ -10708,7 +10708,7 @@
       "Rewriting everything.",
       "First pass: fix the three costs — parts, loops, events.",
       "Only then touch deeper scripts.",
-      "Next: performance is measured on the player's machine — the frame budget, the per-frame work that eats it, and how to measure before you optimize."
+      "Next: Client performance — running smooth on the player's machine, measuring the frame budget before you optimize."
     ],
     "output-errors": [
       "When your code has a problem, the Output window gets red lines.",
@@ -10971,7 +10971,7 @@
       "Forgetting which side prints come from.",
       "Client prints and server prints are separate Output streams in a live game.",
       "Watch the right one.",
-      "Next: the classic bugs — and how to smell them coming."
+      "Next: The classic errors — and their smell, so you can spot the classic bugs coming."
     ],
     "proximity-prompt": [
       "ClickDetector only works with a mouse.",
@@ -11011,7 +11011,7 @@
       "ClickDetector doesn't.",
       "Not checking Enabled.",
       "If you want to conditionally show/hide the prompt (locked door), toggle Enabled, don't reparent it.",
-      "Next: teams — assigning players to teams."
+      "Next: Bug hunt — game systems, where you find the security slips, runaway loops, and silent failures in your clicker and shop."
     ],
     "publishing": [
       "Everything so far ran in Studio's little sandbox.",
@@ -11107,7 +11107,7 @@
       "Use UserId, like every other save — player objects disappear on reconnect.",
       "Forgetting to save.",
       "The worst bug, because everything looks fine until the player rejoins and their quests are gone.",
-      "Next: the game-systems recap — then out into the world itself."
+      "Next: Recap — your first game systems, then out into the world itself."
     ],
     "rate-limiting": [
       "The client can now ask via RemoteEvents — and that means it can also keep asking forever.",
@@ -11211,7 +11211,7 @@
       "Reusing the same params forever.",
       "One RaycastParams is fine for one cast.",
       "If different casts need different filters, make a new one — or rebuild the list.",
-      "Next: a bug hunt across the whole world — raycast bugs included."
+      "Next: Bug hunt — the world around you, raycast bugs included."
     ],
     "recap-basics": [
       "You've now got the whole Luau toolbox: variables that remember, functions that repeat jobs, conditionals that decide, loops that repeat, tables that hold many things, timing, and events that answer the world.",
@@ -11229,7 +11229,7 @@
       "part.Touched:Connect(function(hit)... end) signs up a callback that the engine runs whenever the event fires.",
       ":Connect runs nothing now — it registers the function for later.",
       "Variables, functions, conditionals, loops, tables, timing, events — that's the whole language core.",
-      "The next section plugs it into the real world: the player, their data, and the trust rules around it."
+      "Next: leaderstats — the player leaderboard, the first step into saving and trusting player data."
     ],
     "recap-course": [
       "This is the last review before the big build.",
@@ -11267,7 +11267,7 @@
       "RemoteEvents are the phone line: the client reports with:FireServer(), the server decides in OnServerEvent, and sends updates back with:FireClient(player,...).",
       "The client never hands itself rewards — it reports, and the server decides what the action was worth.",
       "Data, memory, and trust are in place.",
-      "Next section, you build your first actual game on top of them — the clicker, the shop, and the systems that tie it together."
+      "Next: The clicker game — clicks become coins, the start of Game Systems."
     ],
     "recap-gameplay": [
       "You built a real game — a clicker with a GUI, idle income, an upgrades shop, and organized modules.",
@@ -11285,7 +11285,7 @@
       "ModuleScripts split it up: a file that ends in return, loaded anywhere with require.",
       "Every script that requires a module shares the same copy — so config and math live in one obvious place.",
       "Interfaces, economies, and organization are built.",
-      "Next section, you'll fill the world around them — players, characters, parts, sounds, and smooth movement."
+      "Next: Vector3 and CFrame — points in 3D space, the start of World & Players."
     ],
     "recap-objects": [
       "The game now has a world and people in it: Player objects, characters that spawn and heal, parts built in code, attributes that tag them, sounds that give them voice, and tweens that make it all feel good.",
@@ -11301,7 +11301,7 @@
       "Feel-effects — a coin pop, a click — play on the client, where the player can hear them.",
       "And tweens animate values smoothly: TweenInfo.new(0.5) says how long, a goals table says where, TweenService:Create builds it, and:Play() runs it.",
       "The world is built, the systems run, and the data is safe.",
-      "Next: Vector3 and CFrame — the types that put anything anywhere in 3D space."
+      "Next: Publishing — getting your game online, and handling the settings that take your clicker from a Studio test to a live experience."
     ],
     "recap-publishing": [
       "Your game went from a Studio sandbox to a live experience — with settings, permissions, and proof that the saves actually survive.",
@@ -11315,7 +11315,7 @@
       "Studio refuses to touch real data stores until you tick \"Enable Studio Access to API Services\" in Game Settings → Security.",
       "With it on, the full loop runs: earn, Stop (which fires PlayerRemoving → SetAsync), Play again, and the leaderboard shows the exact coins you left with.",
       "Your game is published, shareable, its saves are proven, and it can make money — game passes and developer products turn it from a hobby into a business.",
-      "Next section: turning the debugging habits you've been using all course into an actual skill set."
+      "Next: Debugging — reading errors like a pro, the start of Leveling Up."
     ],
     "recap-studio": [
       "You made it through the whole warm-up: Studio installed, your first parts placed, your first script run, and your first error read like a sentence.",
@@ -11474,7 +11474,7 @@
       "On the client, the returned value is for display and flow, not permission.",
       "Real changes already happened on the server.",
       "Use a RemoteFunction when the client needs a value back; use a RemoteEvent when it only needs to report.",
-      "Next section: UI & Screens — building the player's interface from scratch."
+      "Next: Global leaderboard — a top ten across all servers, saved with an OrderedDataStore and shown in a SurfaceGui."
     ],
     "remotes": [
       "Two computers are running your game: the player's and the server's. They need to talk.",
@@ -11515,7 +11515,7 @@
       "\"Give me 999 coins\" as an argument is a request, not a fact.",
       "Firing without a handler.",
       "Nothing listening on the other end means nothing happens.",
-      "Next section: putting all of this to work in a real game — Game Systems."
+      "Next: Input validation — never trust a string, and checking the shape and length of everything a player sends before the server acts on it."
     ],
     "rojo-git": [
       "Up to now, your scripts have lived inside Roblox Studio.",
@@ -11591,7 +11591,7 @@
       "Branch for each change, open a pull request, and review the diff before merging.",
       "Mismatched versions.",
       "If the Studio plugin cannot connect, confirm its major version matches the Rojo CLI (both Rojo 7, for example).",
-      "Next: the map of everything you've learned — one full-system picture before the final project."
+      "Next: Next steps — the map of what you've learned, one full-system picture that ties the whole course together."
     ],
     "save-data-hardening": [
       "The save loop from the earlier lessons works for one player on one server: load on join, save on leave, and autosave every minute.",
@@ -11767,7 +11767,7 @@
       "Starting the autosave loop without task.spawn.",
       "A plain while loop at the top of the script would block everything after it.",
       "Wrap it.",
-      "Next: hardening the save loop — locks, retries, and backups."
+      "Next: Hardening save data — locks, retries, and idempotent receipts, so the save loop survives failures."
     ],
     "scripts": [
       "In the last lesson you made a script print a message.",
@@ -11959,7 +11959,7 @@
       "Dev/Test servers — professional developers run these to test changes without touching the live game.",
       "When your game has a real audience, this becomes your safety net.",
       "For now, Friends permissions + a link is the whole testing loop.",
-      "Next: proving your saves actually survive — testing the persistence loop."
+      "Next: Testing saves — the live persistence loop, proving your saves actually survive."
     ],
     "shop-checkpoint": [
       "A purchase flow is four pieces working as one: a shop table, the player's wallet, a buy function that checks the bill, and the result sent back to the player.",
@@ -12020,7 +12020,7 @@
       "The label must be fed by OnClientEvent, or it lies after the first purchase.",
       "Building the shop on the server.",
       "GUI is client-side — build it in a LocalScript into PlayerGui.",
-      "Next: your scripts are getting big — time to organize with ModuleScripts."
+      "Next: UI menus — toggling panels open and closed, with a close button, Escape key, and click-outside backdrop."
     ],
     "sounds": [
       "A game with no sound feels like a movie with the volume off.",
@@ -12109,7 +12109,7 @@
       "This is the pattern you'll use constantly — glue fixed text together with changing values:",
       "The message stays the same shape, but the number inside changes as the game changes.",
       "That's how every score popup and kill feed in Roblox works.",
-      "Next: find and replace text inside strings — pattern matching."
+      "Next: String patterns — finding and replacing text, so you can find and replace words inside any string."
     ],
     "studio-features": [
       "You've built a lot from scratch.",
@@ -12209,7 +12209,7 @@
       "Everything findable from the menus",
       "If you can't find a tool, hover the buttons — every tool shows a tooltip with its name and its shortcut.",
       "Read the tool, not the spot.",
-      "Next lesson: you'll put the toolbar to work — inserting parts and moving them around your Baseplate."
+      "Next lesson: The Workspace and parts, where you put the toolbar to work inserting parts and moving them around your Baseplate."
     ],
     "surface-gui": [
       "A ScreenGui lives on the player's screen.",
@@ -12299,7 +12299,7 @@
       "Trying to read a slot that isn't there.",
       "powerups[99] gives nil, not an error.",
       "Check with # first.",
-      "Next: pausing and scheduling with task."
+      "Next: Timing — task.wait and friends, and pausing and scheduling code with task."
     ],
     "task-wait": [
       "Games are full of timing: \"open the door in 3 seconds\", \"shake the screen, then stop\", \"play the sound, then reset\".",
@@ -12357,7 +12357,7 @@
       "Not handling team-switching mid-round.",
       "Players can sometimes switch teams via the player list.",
       "Lock team assignment or check player.Team before awarding round rewards.",
-      "Next: bug hunt — game systems."
+      "Next: ProximityPrompt — walk up and interact, with a floating E prompt that works on every device."
     ],
     "teleporting": [
       "Vehicles got your player around a map under their own power.",
@@ -12404,7 +12404,7 @@
       "Using a fake Place ID.",
       "If the destination doesn't exist or isn't in your experience, TeleportAsync returns an error.",
       "Always check the return.",
-      "Next: ViewportFrames — a 3D preview of a model inside a GUI."
+      "Next: Tools — equip, activate, and validate on the server, so every hit is checked for cooldown, distance, and ownership."
     ],
     "testing-fundamentals": [
       "The refactoring lesson promised you could change code and keep behavior identical.",
@@ -12556,7 +12556,7 @@
       "A Tool that deals damage inside Activated works in Play mode, so it looks fine.",
       "But every player runs that script on their own machine, which means they can change the damage, the range, or the cooldown.",
       "Treat Activated as a doorbell: it rings on the server, and the server decides what happens next.",
-      "Next: recap-objects — refresh the world and the players before you publish."
+      "Next: Recap — the world and the players in it, refreshing players, characters, instances, attributes, sounds, and tweens before you publish."
     ],
     "tweens": [
       "Teleporting a part with part.Position = newPos snaps it — instant, harsh, and cheap-feeling.",
@@ -12707,7 +12707,7 @@
       "Using offsets for everything.",
       "A 200-pixel-wide bar looks tiny on a 4K screen.",
       "Use scale for screen-relative sizing.",
-      "Next: making those GUIs look good."
+      "Next: Making GUIs look good, so those GUIs stop looking plain."
     ],
     "ui-menus": [
       "A shop that's glued to the screen is a billboard, not a menu.",
@@ -12850,7 +12850,7 @@
       "Hard-coding keyboard keys and forgetting mobile.",
       "A phone has no Space bar.",
       "In the next lesson you'll bind actions by name so the same code works on every device.",
-      "Next: naming your actions instead of your keys."
+      "Next: ContextActionService — one action, every device, so you name actions instead of keys."
     ],
     "variable-naming": [
       "Variables can hold anything — but their names have rules.",
@@ -12936,7 +12936,7 @@
       "CFrame.new(pos, lookAt) — first is where, second is what to face.",
       "Expecting Position and CFrame to stay in sync.",
       "Always set CFrame when you need both position and rotation — setting Position separately overwrites the CFrame rotation.",
-      "Next: let's put it to work — meeting the players in your game."
+      "Next: Players — the people in your game, and putting Vector3 and CFrame to work meeting them."
     ],
     "vehicles": [
       "A car, a boat, or a moving platform is really just a group of parts.",
@@ -13035,7 +13035,7 @@
       "Show a few, or only the visible ones.",
       "Building the preview on the server.",
       "GUI lives on the client — write this in a LocalScript inside player.PlayerGui.",
-      "Next: turning repetitive Studio tasks into one-button tools with plugins."
+      "Next: Plugin Basics — tools that build for you, turning repetitive Studio tasks into one-click buttons."
     ],
     "welcome": [
       "This course takes you from never having opened Roblox Studio to writing your own game scripts in Luau — the language every Roblox game is written in.",
