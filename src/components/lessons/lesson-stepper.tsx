@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { ArrowLeft, ArrowRight, Bookmark } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StepperContext } from "@/components/activities/activity-context";
 import { useLesson } from "@/components/lessons/lesson-context";
@@ -20,6 +20,8 @@ import { extractProseText, ReadAloudButton, cancelSpeech } from "@/components/le
 import { isStepSolved } from "@/components/lessons/stepper-solved";
 import { showSkipStep } from "@/components/lessons/stepper-skip";
 import { StepNote } from "@/components/lessons/step-note";
+import { copyText } from "@/lib/clipboard";
+import { parseStepParam, resolveStepLink } from "@/lib/lesson-step-link";
 
 interface StepMeta {
   hasActivity: boolean;
@@ -73,6 +75,7 @@ export function LessonStepper({
   const markLessonComplete = useProgressStore((state) => state.markLessonComplete);
   const toggleBookmark = useProgressStore((state) => state.toggleBookmark);
   const finishedPath = useProgressStore((state) => state.finishedPath);
+  const hydrated = useProgressStore((state) => state.hydrated);
 
   const mounted = React.useSyncExternalStore(
     () => () => {},
@@ -85,6 +88,9 @@ export function LessonStepper({
   const [replaying, setReplaying] = React.useState(false);
   const [confirmingSkip, setConfirmingSkip] = React.useState(false);
   const [phase, setPhase] = React.useState<"steps" | "done">("steps");
+  const [linkGateStep, setLinkGateStep] = React.useState<number | null>(null);
+  const [copiedLink, setCopiedLink] = React.useState(false);
+  const stepLinkApplied = React.useRef(false);
   const topRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const continueRef = React.useRef<HTMLButtonElement>(null);
@@ -118,6 +124,40 @@ export function LessonStepper({
   const isLast = active === total - 1;
   // On the last step Skip would record the step and go nowhere, so it is gone.
   const canSkipStep = showSkipStep(currentMeta.hasActivity, stepSolved, isLast);
+
+  /** Opens the step named by `?step=N`, subject to the lesson gate. */
+  const applySharedStep = React.useCallback(
+    (search: string) => {
+      const requested = parseStepParam(
+        new URLSearchParams(search).get("step"),
+        total
+      );
+      if (requested === null) return;
+      const resolved = resolveStepLink(requested, stepMetas, complete);
+      if (resolved.blocked) setLinkGateStep(resolved.step);
+      if (resolved.step !== 0) {
+        setActive(resolved.step);
+        setMaxActive((current) => Math.max(current, resolved.step));
+      }
+    },
+    [complete, stepMetas, total]
+  );
+
+  // A shared `?step=N` link opens that step on load, but only when the lesson
+  // gate allows it. The check runs once after hydration so stored completion
+  // is known; a later step in an unfinished lesson falls back to the first
+  // step the learner must solve and explains why.
+  React.useEffect(() => {
+    if (!mounted || !hydrated || stepLinkApplied.current) return;
+    stepLinkApplied.current = true;
+    applySharedStep(window.location.search);
+  }, [mounted, hydrated, applySharedStep]);
+
+  React.useEffect(() => {
+    if (!copiedLink) return;
+    const timer = window.setTimeout(() => setCopiedLink(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedLink]);
 
   const requestContinueFocus = React.useCallback(() => {
     pendingContinueFocus.current = true;
@@ -158,6 +198,7 @@ export function LessonStepper({
 
   const goTo = (index: number) => {
     if (index < 0 || index >= total) return;
+    setLinkGateStep(null);
     setActive(index);
     setMaxActive((current) => Math.max(current, index));
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -230,6 +271,7 @@ export function LessonStepper({
   };
 
   const replay = React.useCallback(() => {
+    setLinkGateStep(null);
     setActive(0);
     setMaxActive(0);
     setSolvedSteps({});
@@ -268,6 +310,15 @@ export function LessonStepper({
       })),
     [total, complete, replaying, solvedSteps, onResult, requestContinueFocus]
   );
+
+  /** Copies the full lesson URL with the visible step number. */
+  const copyStepLink = async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("step", String(active + 1));
+    url.hash = "";
+    const ok = await copyText(url.toString());
+    if (ok) setCopiedLink(true);
+  };
 
   if (locked) {
     return <LockedLesson prevSlug={prevSlug} prevTitle={prevTitle} title={title} />;
@@ -319,19 +370,30 @@ export function LessonStepper({
           <div className="flex shrink-0 items-center gap-2">
             <LessonMedalBadge slug={slug} activitySteps={activitySteps} className="h-5 w-5" />
             {mounted && (
-              <button
-                type="button"
-                onClick={() => toggleBookmark(slug)}
-                aria-label={bookmarked ? t("removeBookmark") : t("bookmarkLesson")}
-                className={cn(
-                  "shrink-0 rounded-lg border p-2 transition-all duration-200 motion-reduce:transition-none active:scale-90 hover:scale-105",
-                  bookmarked
-                    ? "border-primary/40 bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-accent"
-                )}
-              >
-                <Bookmark className={cn("h-4 w-4", bookmarked && "fill-current")} />
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={copyStepLink}
+                  aria-label={t(copiedLink ? "stepLinkCopied" : "copyStepLink")}
+                  title={t(copiedLink ? "stepLinkCopied" : "copyStepLink")}
+                  className="shrink-0 rounded-lg border p-2 text-muted-foreground transition-all duration-200 motion-reduce:transition-none active:scale-90 hover:scale-105 hover:bg-accent"
+                >
+                  {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(slug)}
+                  aria-label={bookmarked ? t("removeBookmark") : t("bookmarkLesson")}
+                  className={cn(
+                    "shrink-0 rounded-lg border p-2 transition-all duration-200 motion-reduce:transition-none active:scale-90 hover:scale-105",
+                    bookmarked
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:bg-accent"
+                  )}
+                >
+                  <Bookmark className={cn("h-4 w-4", bookmarked && "fill-current")} />
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -380,6 +442,11 @@ export function LessonStepper({
               );
             })}
           </div>
+        )}
+        {phase === "steps" && linkGateStep !== null && (
+          <p role="status" className="mb-2 text-xs font-medium text-muted-foreground">
+            {t("stepLinkGate", { step: linkGateStep + 1 })}
+          </p>
         )}
         <div className="mb-5 text-xs font-medium text-muted-foreground">
           {t("stepOf", { current: active + 1, total })}

@@ -222,6 +222,9 @@
   "lesson": {
     "removeBookmark": "Remove bookmark",
     "bookmarkLesson": "Bookmark lesson",
+    "copyStepLink": "Copy link to this step",
+    "stepLinkCopied": "Link copied",
+    "stepLinkGate": "Solve step {step} first — later steps unlock after it.",
     "listen": "Listen",
     "pauseNarration": "Pause narration",
     "goToStep": "Go to step {step}",

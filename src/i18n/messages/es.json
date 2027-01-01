@@ -222,6 +222,9 @@
   "lesson": {
     "removeBookmark": "Quitar marcador",
     "bookmarkLesson": "Marcar lección",
+    "copyStepLink": "Copiar enlace de este paso",
+    "stepLinkCopied": "Enlace copiado",
+    "stepLinkGate": "Resuelve el paso {step} primero — los pasos siguientes se desbloquean después.",
     "listen": "Escuchar",
     "pauseNarration": "Pausar la narración",
     "goToStep": "Ir al paso {step}",
