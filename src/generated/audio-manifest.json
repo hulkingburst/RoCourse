@@ -46,6 +46,18 @@
     "/audio/attributes/step-4-12467e7d7c303adc.opus",
     "/audio/attributes/step-5-968ab9bcdb9ae5d0.opus"
   ],
+  "badge-service": [
+    "/audio/badge-service/step-1-81e3417eafc7f01f.opus",
+    "/audio/badge-service/step-2-b5bc54309c2c52b3.opus",
+    "/audio/badge-service/step-3-6a002cc6c8ca52d2.opus",
+    "/audio/badge-service/step-4-4c9daaa2f2b48455.opus",
+    "/audio/badge-service/step-5-3a853e4fbd15c2ea.opus",
+    "/audio/badge-service/step-6-c5562d1411b191ba.opus",
+    "/audio/badge-service/step-7-f3e9d7f3d1aef48c.opus",
+    "/audio/badge-service/step-8-ca1760619d6fde89.opus",
+    "/audio/badge-service/step-9-169ec97c88074a0f.opus",
+    "/audio/badge-service/step-10-f08d341a4b86be65.opus"
+  ],
   "booleans": [
     "/audio/booleans/step-1-cda16c13039986ed.opus",
     "/audio/booleans/step-2-05d8252c7d525e46.opus",
@@ -566,7 +578,7 @@
     "/audio/quest-systems/step-5-ff742f18f4f8a18f.opus",
     "/audio/quest-systems/step-6-309ff8e93dd1fc8f.opus",
     "/audio/quest-systems/step-7-ffd48780ab74c0ad.opus",
-    "/audio/quest-systems/step-8-487842067fd51db3.opus"
+    "/audio/quest-systems/step-8-f2bab74570fd0227.opus"
   ],
   "rate-limiting": [
     "/audio/rate-limiting/step-1-7ec7ab09fb3cc40e.opus",

@@ -1,0 +1,299 @@
+---
+slug: badge-service
+title: BadgeService — award achievements once and show a toast
+description: Award a Roblox badge the first time a player meets a goal with BadgeService:AwardBadgeAsync, check ownership with UserHasBadgeAsync, keep badge awards on the server, and show a small toast on screen.
+sectionId: gameplay
+order: 13
+difficulty: intermediate
+estimatedMinutes: 10
+tags: [badges, badgeservice, achievements, award, server, toast]
+objectives:
+  - Create a badge on the Creator Dashboard and paste its ID into a server Script
+  - Check ownership with UserHasBadgeAsync before awarding the badge
+  - Award a badge from a server Script with AwardBadgeAsync
+  - Show a small client toast after the server awards a badge
+  - Explain why a LocalScript cannot hand out badges
+prerequisites: [remotes, guis, clicker]
+keywords: [badgeservice, awardbadgeasync, awardbadge, userhasbadgeasync, badge id, achievements, toast, server, creator dashboard]
+---
+
+A badge is an achievement that stays on a player's Roblox profile after they earn it. `BadgeService` lets your game award badges, and one rule comes first: badges are awarded on the server, never on the client. This lesson creates a badge, checks whether the player already owns it, awards it once when a goal is met, and shows a small toast when it lands.
+
+<Step>
+
+## What BadgeService does
+
+`BadgeService` is the Roblox service for badges. The two methods you use most are:
+
+- `UserHasBadgeAsync(userId, badgeId)` — returns `true` if that player owns the badge right now.
+- `AwardBadgeAsync(userId, badgeId)` — gives the badge to the player. It returns `true` when Roblox awards it.
+
+Both are web calls. They yield (pause the script while Roblox answers), can fail, and belong inside `pcall` so a network error cannot break your game logic. Roblox awards a badge at most once per player; a player who deletes the badge from their profile can earn it again, so `UserHasBadgeAsync` is the check that tells you whether to award it now.
+
+<Note>
+A badge here is a Roblox achievement on the player's profile, not the XP medals on this site. Older tutorials call `BadgeService:AwardBadge`; Roblox marks `AwardBadge` as deprecated and recommends `AwardBadgeAsync` for new code.
+</Note>
+
+</Step>
+
+<Step>
+
+## Make the badge and paste its ID
+
+Badges belong to one experience, so publish your game first. Roblox creates badges on the Creator Dashboard rather than inside Studio; make the badge on the website, then paste its ID into a Script in Studio:
+
+1. Publish your experience, then open the Creator Dashboard at `create.roblox.com/dashboard/creations`.
+2. Find your experience, hover over its thumbnail, click the **⋯** button, and choose **Create Badge**. You can also open the experience and go to **Engagement** > **Badges** > **Create Badge**.
+3. Upload a badge icon if you want a custom picture: a square 512 × 512 image works best, Roblox crops it to a circle, and the badge uses a default icon if you skip this step. Then enter a **Name** and a **Description** that tells players how to earn it, such as "Reach 100 coins".
+4. Leave **Badge is Enabled** turned on and click **Create Badge**.
+5. In **Engagement** > **Badges**, hover over the new badge, click **⋯**, and choose **Copy Asset ID**. That number is the badge ID. It is not the icon's image ID and not your game's place ID.
+6. In Studio, insert a **Script** in `ServerScriptService`. Paste the number into the constant with no quotes:
+
+```luau
+local BadgeService = game:GetService("BadgeService")
+local BADGE_ID = 123456789  -- paste your badge's ID here
+```
+
+Each experience can create 5 badges for free in 24 hours; extra badges in that period cost 100 Robux. A disabled badge cannot be awarded, so keep **Badge is Enabled** on.
+
+</Step>
+
+<Step>
+
+## Check ownership, then award on the server
+
+Open **ReplicatedStorage** and add a `RemoteEvent` named `BadgeEvent`. The server uses it to tell one player's client to show the toast. With `BadgeService` and `BADGE_ID` from the last step, add this helper below them in the same server Script:
+
+```luau
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local badgeEvent = ReplicatedStorage:WaitForChild("BadgeEvent")
+
+local handled = {}  -- [userId] = true once the badge is owned or awarded
+
+local function awardBadgeOnce(player)
+    if handled[player.UserId] then
+        return
+    end
+    handled[player.UserId] = true  -- stop duplicate calls while the web call runs
+
+    local checked, owns = pcall(function()
+        return BadgeService:UserHasBadgeAsync(player.UserId, BADGE_ID)
+    end)
+    if not checked then
+        handled[player.UserId] = nil  -- let a later check retry
+        warn("Badge check failed:", owns)
+        return
+    end
+    if owns then
+        return  -- already earned on an earlier visit: no second award
+    end
+
+    local awarded, success = pcall(function()
+        return BadgeService:AwardBadgeAsync(player.UserId, BADGE_ID)
+    end)
+    if not awarded then
+        handled[player.UserId] = nil
+        warn("Badge award failed:", success)
+        return
+    end
+    if not success then
+        warn("Roblox did not award the badge. Is it enabled for this experience?")
+        return
+    end
+
+    badgeEvent:FireClient(player)  -- only fires after the badge was really awarded
+end
+```
+
+`handled` is the memory for this server session. It stops repeated checks from spending web calls, and it stops two requests in the same frame from both trying to award. The helper resets it only when a `pcall` fails, so a network error can retry on a later change. When Roblox confirms the award, `FireClient` tells that one player's client to show the toast.
+
+</Step>
+
+<Step>
+
+## Award it the first time the player meets the goal
+
+A badge is an achievement, so something in your game has to notice the condition. Here the goal is 100 coins. Add this watcher to the same server Script:
+
+```luau
+local COINS_GOAL = 100
+
+local function watchPlayer(player)
+    local stats = player:WaitForChild("leaderstats")
+    local coins = stats:WaitForChild("Coins")
+
+    local function checkGoal()
+        if coins.Value >= COINS_GOAL then
+            awardBadgeOnce(player)
+        end
+    end
+
+    coins:GetPropertyChangedSignal("Value"):Connect(checkGoal)
+    checkGoal()  -- in case the player already has enough
+end
+
+Players.PlayerAdded:Connect(watchPlayer)
+for _, player in ipairs(Players:GetPlayers()) do
+    watchPlayer(player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+    handled[player.UserId] = nil
+end)
+```
+
+The watcher runs on the server, where `leaderstats.Coins` is real data. Every time the coin value changes, the server checks the goal. When the value reaches 100, it calls `awardBadgeOnce`. That function checks `UserHasBadgeAsync` first, so the badge is awarded only the first time. On later visits the check returns `owns == true` and the helper stops without awarding again. Calling `checkGoal` once before connecting also covers players who join with enough coins, and the loop over `GetPlayers()` covers players who joined before this script ran.
+
+</Step>
+
+<Step>
+
+## Why the client cannot award badges
+
+`AwardBadgeAsync` must run on the server. Roblox only allows it from a server `Script` (RunContext `Server` or `Legacy`) or a `ModuleScript` that a server script requires. If a `LocalScript` calls it, the call fails and Roblox does not award the badge. Roblox's badge observability logs call this error `NotRunningOnServer`: a server-only method was called from a client. A client can only ask the server; it can never hand out badges to itself or to anyone else.
+
+The ownership check belongs on the server for the same reason. `UserHasBadgeAsync` can be called from a client script for the local player only, but that answer lives on the player's machine and must not decide an award. The server checks ownership, checks the condition, and calls `AwardBadgeAsync`. The only RemoteEvent message in this lesson goes from server to client (`FireClient`) after the award succeeds.
+
+```luau
+-- LocalScript: this fails — Roblox never awards a badge from a client
+BadgeService:AwardBadgeAsync(player.UserId, BADGE_ID)
+
+-- Server Script: this works — the server owns the award
+BadgeService:AwardBadgeAsync(player.UserId, BADGE_ID)
+```
+
+Roblox also refuses an award when the badge is disabled, belongs to another experience, or the player has left the server. The `pcall` and the `success` check in `awardBadgeOnce` catch those refusals without crashing the script.
+
+<Note>
+Badge calls are web calls with a rate limit. Call `UserHasBadgeAsync` when the goal is reached and remember the answer in `handled` — never call it every frame. Keep both calls in `pcall`.
+</Note>
+
+</Step>
+
+<Step>
+
+## Show a small toast on the client
+
+The server fires `BadgeEvent` only after `AwardBadgeAsync` returns `true`. On the client, a `LocalScript` in `StarterPlayerScripts` listens for that event and builds a small `ScreenGui` toast. This one sits in the top-right corner for three seconds:
+
+```luau
+-- LocalScript in StarterPlayerScripts
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local badgeEvent = ReplicatedStorage:WaitForChild("BadgeEvent")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local function showToast()
+    local old = playerGui:FindFirstChild("BadgeToast")
+    if old then
+        old:Destroy()
+    end
+
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "BadgeToast"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = playerGui
+
+    local toast = Instance.new("TextLabel")
+    toast.AnchorPoint = Vector2.new(1, 0)
+    toast.Position = UDim2.new(1, -16, 0, 16)
+    toast.Size = UDim2.new(0, 200, 0, 40)
+    toast.BackgroundColor3 = Color3.fromRGB(30, 34, 48)
+    toast.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toast.TextSize = 16
+    toast.Text = "Badge awarded!"
+    toast.Parent = screenGui
+
+    task.delay(3, function()
+        if screenGui.Parent then
+            screenGui:Destroy()
+        end
+    end)
+end
+
+badgeEvent.OnClientEvent:Connect(showToast)
+```
+
+`OnClientEvent` runs on the player's computer when the server calls `FireClient(player)`. The toast is only feedback: the badge is already on the player's profile before this code runs, and the client script never calls `BadgeService` itself. `ResetOnSpawn = false` keeps the toast on screen if the character respawns during the three seconds. If a second badge arrives, the old toast is destroyed first so two labels never stack.
+
+</Step>
+
+<Step>
+
+## The full flow
+
+1. A player in your game earns 100 coins on the server.
+2. `coins:GetPropertyChangedSignal("Value")` runs `checkGoal` on the server.
+3. `awardBadgeOnce` calls `BadgeService:UserHasBadgeAsync(player.UserId, BADGE_ID)`.
+4. If the player does not own it, `BadgeService:AwardBadgeAsync(player.UserId, BADGE_ID)` awards the badge.
+5. `badgeEvent:FireClient(player)` tells that player's client, and `showToast()` shows the small "Badge awarded!" label.
+6. Later coin changes hit `handled[player.UserId]` and stop before any more web calls.
+
+What lives where:
+
+- **Badge name, icon, and enabled switch:** Creator Dashboard > **Engagement** > **Badges**.
+- **Badge ID and `BadgeService` calls:** the server `Script` in `ServerScriptService`.
+- **`BadgeEvent`:** a `RemoteEvent` in `ReplicatedStorage`.
+- **Toast and `OnClientEvent`:** the `LocalScript` in `StarterPlayerScripts`.
+
+If the toast never appears, check the Output window for the `warn` messages from `awardBadgeOnce`. The usual causes are a missing `BadgeEvent`, a disabled badge, or a badge ID copied from another experience.
+
+</Step>
+
+<Step>
+
+## Fix an award call that runs on the client
+
+The LocalScript below is meant to react when the server says a badge was awarded. Instead it tries to award the badge itself, and the call fails. The server has already awarded the badge before it fires `BadgeEvent`. Assume `showToast()` is defined above this handler, as in the last step. Find the bad line and type the fixed line that should run in the client handler.
+
+<FixBug
+  instruction="Type the fixed line so the client shows the toast instead of trying to award the badge."
+  fix={["showToast()"]}
+  placeholder="...()"
+  explanation="BadgeService:AwardBadgeAsync is a server-only call, so the LocalScript fails and never awards anything. The server already awarded the badge before firing BadgeEvent. The client's only job in this handler is to call showToast()."
+  label="Fix the client award call"
+>
+
+```luau
+-- LocalScript in StarterPlayerScripts
+local BadgeService = game:GetService("BadgeService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local badgeEvent = ReplicatedStorage:WaitForChild("BadgeEvent")
+local BADGE_ID = 123456789
+
+badgeEvent.OnClientEvent:Connect(function()
+    BadgeService:AwardBadgeAsync(player.UserId, BADGE_ID)
+end)
+```
+
+</FixBug>
+
+</Step>
+
+<Step>
+
+## Common mistakes
+
+- **Calling `AwardBadgeAsync` in a LocalScript.** Roblox awards badges on the server only. A LocalScript call fails and never gives the player a badge. Let the server call `BadgeService` and send a RemoteEvent to the client for the toast.
+- **Awarding without `UserHasBadgeAsync`.** Roblox awards a badge once per player, but checking ownership first avoids wasted calls and lets you show the toast only when the badge is new.
+- **Skipping `pcall`.** Badge calls are web calls that yield and can fail. An unprotected error can stop your coin handler or join loop.
+- **A disabled badge or an ID from another experience.** Copy the badge ID from the same experience's **Engagement** > **Badges** page and keep **Badge is Enabled** on. A badge from another game, a disabled badge, or a player who already left the server cannot be awarded.
+- **Showing the toast before the award succeeds.** Call `FireClient` only after `AwardBadgeAsync` returns `true`; otherwise players see "Badge awarded!" for a badge they did not get.
+- **Checking ownership every frame.** Web calls have a rate limit. Check when the condition is met and remember `handled[userId]`.
+
+<Mistake
+  title="A badge award is a server-side web call"
+>
+`UserHasBadgeAsync` and `AwardBadgeAsync` both yield while Roblox answers. Wrap them in `pcall`, guard repeated calls, and call `FireClient` only after Roblox confirms the award.
+</Mistake>
+
+Next: Recap — your first game systems, then out into the world itself.
+
+</Step>
