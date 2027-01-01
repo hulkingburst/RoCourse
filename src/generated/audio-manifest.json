@@ -326,6 +326,16 @@
     "/audio/funnel-analysis/step-7-a6bd9b4faae7430c.opus",
     "/audio/funnel-analysis/step-8-fcf499dd75fe7959.opus"
   ],
+  "global-leaderboard": [
+    "/audio/global-leaderboard/step-1-b71d28106e313f14.opus",
+    "/audio/global-leaderboard/step-2-4a91bcb8980ebaed.opus",
+    "/audio/global-leaderboard/step-3-07799fbf9846984b.opus",
+    "/audio/global-leaderboard/step-4-2172ca4aec82d10e.opus",
+    "/audio/global-leaderboard/step-5-9c2bcbfea7e8a07d.opus",
+    "/audio/global-leaderboard/step-6-60f113de45724d49.opus",
+    "/audio/global-leaderboard/step-7-586f6e9a98c6bd31.opus",
+    "/audio/global-leaderboard/step-8-13c15f378db197f1.opus"
+  ],
   "gui-styling": [
     "/audio/gui-styling/step-1-4da7dfe13b299031.opus",
     "/audio/gui-styling/step-2-7642e091be62e521.opus",
@@ -840,6 +850,16 @@
     "/audio/testing-fundamentals/step-5-ea77cac1ac3a9681.opus",
     "/audio/testing-fundamentals/step-6-1cde8353815ff9c7.opus",
     "/audio/testing-fundamentals/step-7-389cf8dc64b225f0.opus"
+  ],
+  "tools": [
+    "/audio/tools/step-1-8ec9cd9d4f79f38d.opus",
+    "/audio/tools/step-2-a4c6f5828fcc2cf2.opus",
+    "/audio/tools/step-3-7f1b3e668084c322.opus",
+    "/audio/tools/step-4-8bce1dc434fc6a25.opus",
+    "/audio/tools/step-5-5c0fcfd130a43537.opus",
+    "/audio/tools/step-6-04ae326aff4daa8a.opus",
+    "/audio/tools/step-7-bc9314501d5fcc0e.opus",
+    "/audio/tools/step-8-0f994f74352d6a00.opus"
   ],
   "tweens": [
     "/audio/tweens/step-1-769e69cf8027bde4.opus",
