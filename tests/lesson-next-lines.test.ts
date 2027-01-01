@@ -4,33 +4,79 @@ import { readLesson, readLessonMetas } from "@/lib/lesson-content";
 
 /**
  * The closing "Next" line in a lesson body is prose, so nothing at runtime
- * compares it with the lesson graph. These tests do: every lesson that has a
+ * compares it with the lesson graph. This test does: every lesson that has a
  * closing Next line must name its immediate next lesson in course order (the
- * same order the Next button uses) and must not point at another lesson or
- * section.
+ * same order the Next button uses) by the lesson name — the frontmatter title
+ * before " — " — and must not name another lesson or section.
+ *
+ * Tests run with LF and CRLF checkouts (core.autocrlf=true), so every helper
+ * normalizes line endings before it splits paragraphs or compares text.
  */
 
 /** Matches the pointer clauses used by closing lines ("Next:", "Next up:", etc.). */
-const NEXT_POINTER = /\bNext(?:\s+(?:up|lesson|section|and final lesson))?\s*[:\-—,]/gi;
+const NEXT_POINTER = /\bNext(?:\s+(?:up|lesson|section|and final lesson))?\s*[:—,-]/gi;
+const NEXT_POINTER_PREFIX = /^\s*Next(?:\s+(?:up|lesson|section|and final lesson))?\s*[:—,-]\s*/i;
+const TITLE_SEPARATOR = /\s+—\s+/;
 
-function normalize(value: string): string {
+function stripFormatting(value: string): string {
   return value
+    .replace(/\r\n?/g, "\n")
     .replace(/\*\*|__|\*|`/g, "")
     .replace(/[’‘]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
-/** Every searchable form of a lesson title: full title and both halves of "Name — why". */
-function titleParts(title: string): string[] {
-  const full = normalize(title);
-  const parts = full
-    .split(/\s+—\s+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  return Array.from(new Set([full, ...parts]));
+function normalize(value: string): string {
+  return stripFormatting(value).toLowerCase();
+}
+
+/** The name part of a lesson title: the text before " — ". */
+function lessonName(title: string): string {
+  return normalize(title.split(TITLE_SEPARATOR)[0] ?? title);
+}
+
+function lessonNameRaw(title: string): string {
+  return stripFormatting(title.split(TITLE_SEPARATOR)[0] ?? title);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Whole-word phrase match on normalized text: "tools" does not match "toolset". */
+function hasPhrase(haystack: string, phrase: string): boolean {
+  if (!phrase) return false;
+  return new RegExp(`(^|[^a-z0-9])${escapeRegExp(phrase)}(?![a-z0-9])`).test(haystack);
+}
+
+/** Case-sensitive match used to notice a title-cased lesson name in rationale prose. */
+function hasExactPhrase(haystack: string, phrase: string): boolean {
+  if (!phrase) return false;
+  return new RegExp(`(^|[^A-Za-z0-9])${escapeRegExp(phrase)}(?![A-Za-z0-9])`).test(haystack);
+}
+
+function firstClause(value: string): string {
+  return value.split(/[,;.]/)[0].trim();
+}
+
+/**
+ * The part of the pointer clause that names the lesson: the first clause on
+ * the side of " — " that carries the next lesson's name. Older one-sentence
+ * lines put the name after the dash ("... — typed Luau."), while most lines
+ * put it first ("Next: Tools — ...").
+ */
+function namedClause(pointer: string, nextName: string): string {
+  const body = pointer.replace(NEXT_POINTER_PREFIX, "");
+  const [before, ...rest] = body.split(TITLE_SEPARATOR);
+  if (rest.length > 0) {
+    const after = rest.join(" — ");
+    if (hasPhrase(normalize(before), nextName)) return firstClause(before);
+    if (hasPhrase(normalize(after), nextName)) return firstClause(after);
+    return firstClause(before);
+  }
+  return firstClause(body);
 }
 
 /**
@@ -40,6 +86,7 @@ function titleParts(title: string): string[] {
  */
 function closingPointer(content: string): string | null {
   const text = content
+    .replace(/\r\n?/g, "\n")
     .replace(/```[\s\S]*?```/g, "")
     .replace(/<\/?Step[^>]*>/g, "");
   const paragraphs = text
@@ -60,11 +107,16 @@ function closingPointer(content: string): string | null {
 
 describe("lesson closing Next lines", () => {
   const metas = readLessonMetas();
-  const partCounts = new Map<string, number>();
-  for (const meta of metas) {
-    for (const part of titleParts(meta.title)) {
-      partCounts.set(part, (partCounts.get(part) ?? 0) + 1);
-    }
+  const lessons = metas.map((meta) => ({
+    slug: meta.slug,
+    title: meta.title,
+    name: lessonName(meta.title),
+    rawName: lessonNameRaw(meta.title),
+    full: normalize(meta.title),
+  }));
+  const nameCounts = new Map<string, number>();
+  for (const lesson of lessons) {
+    nameCounts.set(lesson.name, (nameCounts.get(lesson.name) ?? 0) + 1);
   }
   const sectionTitles = courseSections.map((section) => ({
     title: section.title,
@@ -88,59 +140,58 @@ describe("lesson closing Next lines", () => {
       if (!pointer) continue;
 
       const line = normalize(pointer);
+      const rawLine = stripFormatting(pointer);
+      const nextName = lessonName(next.title);
       const nextFull = normalize(next.title);
       const nextSection = normalize(next.sectionTitle);
 
-      // A title half ("Recap" or "Bug hunt") only identifies a lesson when it
-      // is unique; for shared halves the full frontmatter title is required.
-      const namesNext = titleParts(next.title).some((part) => {
-        if (part.length < 3) return false;
-        if (part !== nextFull && partCounts.get(part) !== 1) return false;
-        return line.includes(part);
-      });
-
-      if (!namesNext) {
+      // 1. The pointer must contain the next lesson's name (the text before
+      // " — "). Matching only the description half is not enough.
+      if (!hasPhrase(line, nextName)) {
         failures.push(
-          `${meta.slug}: closing line must name "${next.title}" (next: ${next.slug}), got: ${pointer}`
+          `${meta.slug}: closing line must name "${nextName}" from "${next.title}" (next: ${next.slug}), got: ${pointer}`
         );
         continue;
+      }
+
+      // Shared names ("Recap", "Bug hunt", "Drag and drop", "Players") need
+      // the full title so the line names this lesson, not a namesake.
+      if ((nameCounts.get(nextName) ?? 0) > 1 && !hasPhrase(line, nextFull)) {
+        failures.push(
+          `${meta.slug}: closing line must use the full title "${next.title}" (next: ${next.slug}), got: ${pointer}`
+        );
+        continue;
+      }
+
+      const titleClause = normalize(namedClause(pointer, nextName));
+
+      // 2. No other lesson may be named. Every other lesson's name part is
+      // included, single-word names too. Title-position names are compared
+      // without case; elsewhere only the title's own casing counts, so words
+      // like "tools" or "loops" in the rationale are not mistaken for lessons.
+      for (const other of lessons) {
+        if (other.slug === next.slug || other.slug === meta.slug) continue;
+        if (!other.name) continue;
+        if (nextFull.includes(other.name) || nextSection.includes(other.name)) continue;
+
+        const namedInTitle = hasPhrase(titleClause, other.name);
+        const titleCasedInProse = hasExactPhrase(rawLine, other.rawName);
+        const fullTitle = other.full !== other.name && hasPhrase(line, other.full);
+        if (namedInTitle || titleCasedInProse || fullTitle) {
+          failures.push(
+            `${meta.slug}: closing line names "${other.title}" (${other.slug}) instead of next lesson "${next.title}" (${next.slug}): ${pointer}`
+          );
+          break;
+        }
       }
 
       for (const section of sectionTitles) {
         if (section.normalized === nextSection) continue;
         if (nextFull.includes(section.normalized)) continue;
-        if (section.normalized.length >= 5 && line.includes(section.normalized)) {
+        if (section.normalized.length >= 5 && hasPhrase(line, section.normalized)) {
           failures.push(
             `${meta.slug}: closing line names section "${section.title}" but the next lesson is "${next.slug}" in "${next.sectionTitle}": ${pointer}`
           );
-        }
-      }
-
-      for (const other of metas) {
-        // Mentioning the lesson just finished is fine; only a different lesson
-        // is a wrong pointer.
-        if (other.slug === next.slug || other.slug === meta.slug) continue;
-        const otherFull = normalize(other.title);
-        const references = [
-          otherFull,
-          ...titleParts(other.title).filter(
-            (part) =>
-              part !== otherFull &&
-              part.length >= 5 &&
-              part.includes(" ") &&
-              !/^(?:the|a|an) /.test(part) &&
-              partCounts.get(part) === 1
-          ),
-        ];
-        for (const part of references) {
-          if (part.length < 5) continue;
-          if (nextFull.includes(part) || nextSection.includes(part)) continue;
-          if (line.includes(part)) {
-            failures.push(
-              `${meta.slug}: closing line names "${other.title}" (${other.slug}) instead of next lesson "${next.title}" (${next.slug}): ${pointer}`
-            );
-            break;
-          }
         }
       }
     }

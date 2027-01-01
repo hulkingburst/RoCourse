@@ -8683,7 +8683,7 @@
       "Mismatched RemoteEvent names.",
       "ClickCoin vs CoinClick — a silent, frustrating bug.",
       "Name once, use the exact same name both sides.",
-      "Next: coins without clicking — the idle bonus loop."
+      "Next: Idle income — coins without clicking, the idle bonus loop."
     ],
     "client-performance": [
       "Your server code might be perfect, but if the player's own machine drops frames, your game feels broken to them.",
@@ -9789,7 +9789,7 @@
       "None of this needs a new system.",
       "Every mark() call is a line inside code you already wrote, the counters ride in the same DataStore habit as your saves, and the report is a twenty-line module.",
       "Measuring a game well is a by-product of a game that is already easy to read.",
-      "Next up: the save loop, assembled end to end from shuffled lines — because a funnel counts a session that only lasts if the save is right."
+      "Next up: Drag and drop — the save loop, assembled end to end from shuffled lines, because a funnel counts a session that only lasts if the save is right."
     ],
     "global-leaderboard": [
       "The leaderstats lesson puts a score list in the corner of one server.",
@@ -11474,7 +11474,7 @@
       "On the client, the returned value is for display and flow, not permission.",
       "Real changes already happened on the server.",
       "Use a RemoteFunction when the client needs a value back; use a RemoteEvent when it only needs to report.",
-      "Next: Global leaderboard — a top ten across all servers, saved with an OrderedDataStore and shown in a SurfaceGui."
+      "Next: Global leaderboard — a top ten across all servers, saved with an OrderedDataStore and shown on a board."
     ],
     "remotes": [
       "Two computers are running your game: the player's and the server's. They need to talk.",
@@ -12594,7 +12594,7 @@
       "Tweening parts on the server that players need to see.",
       "Tween CFrame is fine server-side — it replicates.",
       "But fancy per-player feel belongs client-side.",
-      "Next: taking control of the camera — where the view sits and where it points."
+      "Next: Custom cameras — taking control, where the view sits and where it points."
     ],
     "typed-luau": [
       "You already met the four basic types.",
