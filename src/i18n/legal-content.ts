@@ -146,6 +146,13 @@ function buildPrivacy(locale: LegalLocale): LegalDoc {
         ),
       },
       {
+        kind: "p",
+        text: s(
+          "A private note is text you write for a lesson step. When you are signed in, it is saved to your account with your progress. Only you can see your notes; they are never shown on your profile, the leaderboard or certificates. You can delete a note at any time with the Clear note button.",
+          "Una nota privada es el texto que escribes para un paso de una lección. Cuando tienes la sesión iniciada, se guarda en tu cuenta junto con tu progreso. Solo tú puedes ver tus notas; nunca se muestran en tu perfil, la clasificación ni tus certificados. Puedes borrar una nota cuando quieras con el botón Borrar nota."
+        ),
+      },
+      {
         kind: "h3",
         text: s(
           "Public content and the leaderboard",
