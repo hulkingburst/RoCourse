@@ -198,4 +198,30 @@ describe("lesson closing Next lines", () => {
 
     expect(failures, failures.join("\n")).toEqual([]);
   });
+
+  it("keeps each of the six older fixed closing lines naming its real next lesson", () => {
+    const fixed = [
+      { slug: "teams", nextSlug: "proximity-prompt" },
+      { slug: "proximity-prompt", nextSlug: "bug-hunt-systems" },
+      { slug: "shop-ui", nextSlug: "ui-menus" },
+      { slug: "controller-support", nextSlug: "quest-systems" },
+      { slug: "common-errors", nextSlug: "optimization" },
+      { slug: "recap-objects", nextSlug: "publishing" },
+    ];
+
+    for (const { slug, nextSlug } of fixed) {
+      const index = metas.findIndex((meta) => meta.slug === slug);
+      expect(index, `${slug} is a lesson`).toBeGreaterThanOrEqual(0);
+      const next = metas[index + 1];
+      expect(next?.slug, `${slug} is followed by ${nextSlug}`).toBe(nextSlug);
+
+      const pointer = closingPointer(readLesson(slug)?.content ?? "");
+      expect(pointer, `${slug} has a closing Next line`).not.toBeNull();
+      const line = normalize(pointer ?? "");
+      expect(hasPhrase(line, normalize(next!.title)), `${slug} names ${next!.title}`).toBe(true);
+      expect(hasPhrase(line, lessonName(next!.title)), `${slug} names the next lesson name`).toBe(
+        true
+      );
+    }
+  });
 });

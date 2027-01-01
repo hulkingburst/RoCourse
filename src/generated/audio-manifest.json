@@ -180,7 +180,7 @@
     "/audio/common-errors/step-3-5977f7a1bf964c92.opus",
     "/audio/common-errors/step-4-35b3104a82bf2a3a.opus",
     "/audio/common-errors/step-5-c453cf7b9a0275d3.opus",
-    "/audio/common-errors/step-6-b1126d73056da8da.opus"
+    "/audio/common-errors/step-6-440717f384f3c886.opus"
   ],
   "conditionals": [
     "/audio/conditionals/step-1-0dce2828cd557330.opus",
@@ -204,7 +204,7 @@
     "/audio/controller-support/step-4-b830eda2fe30717c.opus",
     "/audio/controller-support/step-5-c45107a8c9076981.opus",
     "/audio/controller-support/step-6-e8de6d859590c37b.opus",
-    "/audio/controller-support/step-7-ab492be2bddd90f2.opus"
+    "/audio/controller-support/step-7-0f62a7df28ebfa79.opus"
   ],
   "cs-identity-proof": [
     "/audio/cs-identity-proof/step-1-0e2ce226537051e1.opus",
@@ -561,7 +561,7 @@
     "/audio/proximity-prompt/step-3-7dab6e36887def5f.opus",
     "/audio/proximity-prompt/step-4-91b0d07bc3433b7a.opus",
     "/audio/proximity-prompt/step-5-ad806182f3ce8b3d.opus",
-    "/audio/proximity-prompt/step-6-49ec1cb2308c1264.opus"
+    "/audio/proximity-prompt/step-6-b9bc24ac2242d66a.opus"
   ],
   "publishing": [
     "/audio/publishing/step-1-b691b0eb488d34cb.opus",
@@ -634,7 +634,7 @@
     "/audio/recap-objects/step-3-86441988752dd1d2.opus",
     "/audio/recap-objects/step-4-172c161d404d71d5.opus",
     "/audio/recap-objects/step-5-c799ed9183e0f8b4.opus",
-    "/audio/recap-objects/step-6-3e5b55e54887947c.opus"
+    "/audio/recap-objects/step-6-f7982e565570f15b.opus"
   ],
   "recap-publishing": [
     "/audio/recap-publishing/step-1-6f88287206065c2f.opus",
@@ -746,7 +746,7 @@
     "/audio/shop-ui/step-2-974b7f28c37c7f10.opus",
     "/audio/shop-ui/step-3-45abb0645d0fadbd.opus",
     "/audio/shop-ui/step-4-01b908047ee9af3a.opus",
-    "/audio/shop-ui/step-5-b1c97da00987031b.opus"
+    "/audio/shop-ui/step-5-bed34c2842ca5ae2.opus"
   ],
   "sounds": [
     "/audio/sounds/step-1-c5d4fe15db64ba54.opus",
@@ -821,7 +821,7 @@
     "/audio/teams/step-3-8bf181809aabb97d.opus",
     "/audio/teams/step-4-6c70b08b77be7b68.opus",
     "/audio/teams/step-5-9fa305fbe8aca8a3.opus",
-    "/audio/teams/step-6-2dbdb769bfe2f66c.opus"
+    "/audio/teams/step-6-fdc22f5387c4bebb.opus"
   ],
   "teleporting": [
     "/audio/teleporting/step-1-7bee9f0ab295dd94.opus",
