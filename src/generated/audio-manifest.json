@@ -5,7 +5,7 @@
     "/audio/animations/step-3-a14e7885170111ea.opus",
     "/audio/animations/step-4-54de680a72fa2e1a.opus",
     "/audio/animations/step-5-2f8327adee6ffb37.opus",
-    "/audio/animations/step-6-a60a85545d15228d.opus"
+    "/audio/animations/step-6-53ce2bd89b5ab772.opus"
   ],
   "arrange-code-basics": [
     "/audio/arrange-code-basics/step-1-eb3501918e071d45.opus",
@@ -114,7 +114,7 @@
     "/audio/camera-control/step-3-1dd9369bb8cb5c42.opus",
     "/audio/camera-control/step-4-93a5d1b4506d9e64.opus",
     "/audio/camera-control/step-5-daee247dd870e883.opus",
-    "/audio/camera-control/step-6-c5db8da46bc62100.opus"
+    "/audio/camera-control/step-6-7a8a2b19bd54a505.opus"
   ],
   "camera-cutscenes": [
     "/audio/camera-cutscenes/step-1-6adaa3864c17b638.opus",
@@ -147,7 +147,7 @@
     "/audio/clicker/step-3-5c8c3338230e1442.opus",
     "/audio/clicker/step-4-147ecccf6beb852b.opus",
     "/audio/clicker/step-5-0d57e11eb3284a74.opus",
-    "/audio/clicker/step-6-bdde9e9d0db97bee.opus"
+    "/audio/clicker/step-6-de795e73a933ce9e.opus"
   ],
   "client-performance": [
     "/audio/client-performance/step-1-9aead307e162d221.opus",
@@ -158,7 +158,7 @@
     "/audio/client-performance/step-6-3aa71f1fd965b575.opus",
     "/audio/client-performance/step-7-4bba477a27df68d2.opus",
     "/audio/client-performance/step-8-3fa1e5caf78f8565.opus",
-    "/audio/client-performance/step-9-ddebca4bdccf2741.opus"
+    "/audio/client-performance/step-9-fc7d9e1458271172.opus"
   ],
   "collection-service": [
     "/audio/collection-service/step-1-3e5975287a818a00.opus",
@@ -195,7 +195,7 @@
     "/audio/context-action-service/step-3-2ef4f7b21556b416.opus",
     "/audio/context-action-service/step-4-c51e7578a58e50f6.opus",
     "/audio/context-action-service/step-5-831f6b8baf61e9e6.opus",
-    "/audio/context-action-service/step-6-d8505f28144cb164.opus"
+    "/audio/context-action-service/step-6-ea88cbb6f1bb5e31.opus"
   ],
   "controller-support": [
     "/audio/controller-support/step-1-594562674aee0808.opus",
@@ -271,7 +271,7 @@
     "/audio/debugging/step-2-830cde505ef86092.opus",
     "/audio/debugging/step-3-1c8d291c6dbb382d.opus",
     "/audio/debugging/step-4-af8b47a6d1b3a3a6.opus",
-    "/audio/debugging/step-5-f9212f025a7e06ff.opus"
+    "/audio/debugging/step-5-59829f486a54b94a.opus"
   ],
   "events": [
     "/audio/events/step-1-41acd480dcda5492.opus",
@@ -279,7 +279,7 @@
     "/audio/events/step-3-dfd944c6b0bc667f.opus",
     "/audio/events/step-4-c6e0beea9269f2f7.opus",
     "/audio/events/step-5-e582bfb888ff1297.opus",
-    "/audio/events/step-6-ee04ffd07f92f7f0.opus"
+    "/audio/events/step-6-e334026ae6e054a4.opus"
   ],
   "final-project": [
     "/audio/final-project/step-1-c683f529b1532275.opus",
@@ -307,7 +307,7 @@
     "/audio/function-returns/step-2-3a18c160cc772581.opus",
     "/audio/function-returns/step-3-5e81969eb5c28044.opus",
     "/audio/function-returns/step-4-966f9a58bb3dc536.opus",
-    "/audio/function-returns/step-5-25f50e7cdf4dc3f7.opus"
+    "/audio/function-returns/step-5-7f0b736bbfa64874.opus"
   ],
   "functions": [
     "/audio/functions/step-1-a4c6d8b7a2d9bb72.opus",
@@ -324,7 +324,7 @@
     "/audio/funnel-analysis/step-5-24966cca942d69bc.opus",
     "/audio/funnel-analysis/step-6-f7f1f26c6fe715c3.opus",
     "/audio/funnel-analysis/step-7-a6bd9b4faae7430c.opus",
-    "/audio/funnel-analysis/step-8-fcf499dd75fe7959.opus"
+    "/audio/funnel-analysis/step-8-0620f4760852b579.opus"
   ],
   "global-leaderboard": [
     "/audio/global-leaderboard/step-1-b71d28106e313f14.opus",
@@ -347,7 +347,7 @@
     "/audio/guis/step-2-7995bc75372e849f.opus",
     "/audio/guis/step-3-8d2d79403f3f4304.opus",
     "/audio/guis/step-4-2ff8d037c84c3ae4.opus",
-    "/audio/guis/step-5-b293c366fc371799.opus"
+    "/audio/guis/step-5-688303ffc4fa8e03.opus"
   ],
   "health-damage": [
     "/audio/health-damage/step-1-fcd19b4449dd4a4b.opus",
@@ -372,7 +372,7 @@
     "/audio/input-validation/step-4-485eb75af5616e2f.opus",
     "/audio/input-validation/step-5-557ad29a111abfc1.opus",
     "/audio/input-validation/step-6-1a231c035235195b.opus",
-    "/audio/input-validation/step-7-bc1f864fc10d897f.opus"
+    "/audio/input-validation/step-7-d9d1c2e0ae6b7f8d.opus"
   ],
   "installing-studio": [
     "/audio/installing-studio/step-1-d3d732703e41b0a0.opus",
@@ -401,7 +401,7 @@
     "/audio/leaderstats/step-2-4f721e4de042bead.opus",
     "/audio/leaderstats/step-3-39137d54b8154b84.opus",
     "/audio/leaderstats/step-4-c97bcc6a85c69542.opus",
-    "/audio/leaderstats/step-5-c8583a27718bc6a6.opus"
+    "/audio/leaderstats/step-5-8a3792b7bf959c0b.opus"
   ],
   "lighting-atmosphere": [
     "/audio/lighting-atmosphere/step-1-140d715ae7edf8c6.opus",
@@ -417,7 +417,7 @@
     "/audio/loading-data/step-2-3aa2e6e580b21ac7.opus",
     "/audio/loading-data/step-3-885c507381ed1da4.opus",
     "/audio/loading-data/step-4-525d7be86ae936bb.opus",
-    "/audio/loading-data/step-5-84ceac27d5c9595b.opus"
+    "/audio/loading-data/step-5-2ce38bc16c15d17a.opus"
   ],
   "loading-screen": [
     "/audio/loading-screen/step-1-73c5fe302f56e3cf.opus",
@@ -433,7 +433,7 @@
     "/audio/loops/step-2-d295156ed09ba28f.opus",
     "/audio/loops/step-3-0e34694780d8c441.opus",
     "/audio/loops/step-4-c86ff2ed46e22e6c.opus",
-    "/audio/loops/step-5-a7e00bd158dcc7a5.opus"
+    "/audio/loops/step-5-eef1a7d14baa22ec.opus"
   ],
   "melee-combat": [
     "/audio/melee-combat/step-1-63f049a99bed146e.opus",
@@ -442,7 +442,7 @@
     "/audio/melee-combat/step-4-66e86a71303f442c.opus",
     "/audio/melee-combat/step-5-80c01029258a2a74.opus",
     "/audio/melee-combat/step-6-4639e1cd4cc44f1b.opus",
-    "/audio/melee-combat/step-7-d4a9e1df8c97b2f5.opus"
+    "/audio/melee-combat/step-7-9807ca07b7ed07a9.opus"
   ],
   "memory-leaks": [
     "/audio/memory-leaks/step-1-047445ec40740d41.opus",
@@ -459,7 +459,7 @@
     "/audio/modules/step-3-cd95fe33313fe448.opus",
     "/audio/modules/step-4-3e34f9f93ff396dd.opus",
     "/audio/modules/step-5-f15bb97e848449f2.opus",
-    "/audio/modules/step-6-1fb57e9a89a5e312.opus"
+    "/audio/modules/step-6-ddab1b78a3d26b13.opus"
   ],
   "monetization": [
     "/audio/monetization/step-1-e873b30e6582a760.opus",
@@ -474,7 +474,7 @@
     "/audio/next-steps/step-2-9a0d577621e9b43a.opus",
     "/audio/next-steps/step-3-8947766e9e691385.opus",
     "/audio/next-steps/step-4-68f53d1513f01b67.opus",
-    "/audio/next-steps/step-5-90cfe31d764af0f7.opus"
+    "/audio/next-steps/step-5-9afcbe106ead2449.opus"
   ],
   "npcs": [
     "/audio/npcs/step-1-9b222816e10804ca.opus",
@@ -505,7 +505,7 @@
     "/audio/optimization/step-4-e0b823f95464a4af.opus",
     "/audio/optimization/step-5-c053dfbc07bdee8d.opus",
     "/audio/optimization/step-6-2b14fe59f9df24c0.opus",
-    "/audio/optimization/step-7-d172c8a80fdb694b.opus"
+    "/audio/optimization/step-7-2724f7a4e11e2363.opus"
   ],
   "output-errors": [
     "/audio/output-errors/step-1-aa3836066718e7c6.opus",
@@ -563,7 +563,7 @@
     "/audio/print-debugging/step-2-e0e85ca691d0d54a.opus",
     "/audio/print-debugging/step-3-860d6bca462e38aa.opus",
     "/audio/print-debugging/step-4-62d53052ab8f5f15.opus",
-    "/audio/print-debugging/step-5-badb11081fd03b43.opus"
+    "/audio/print-debugging/step-5-d2a65cfc8793f04e.opus"
   ],
   "proximity-prompt": [
     "/audio/proximity-prompt/step-1-7419fd8fdd72c146.opus",
@@ -605,7 +605,7 @@
     "/audio/raycasting/step-3-692c0e14e2b854f1.opus",
     "/audio/raycasting/step-4-3c789cb8291b95d0.opus",
     "/audio/raycasting/step-5-2889af7466d8057c.opus",
-    "/audio/raycasting/step-6-498f3ca2e5249f8c.opus"
+    "/audio/raycasting/step-6-337a966f7a037459.opus"
   ],
   "recap-basics": [
     "/audio/recap-basics/step-1-25ad32b23b285840.opus",
@@ -613,7 +613,7 @@
     "/audio/recap-basics/step-3-331a4a92b4fe539b.opus",
     "/audio/recap-basics/step-4-790770be2b956191.opus",
     "/audio/recap-basics/step-5-23617b72a91ee63d.opus",
-    "/audio/recap-basics/step-6-f5143d893b751a07.opus"
+    "/audio/recap-basics/step-6-4206edab933c5e37.opus"
   ],
   "recap-course": [
     "/audio/recap-course/step-1-0f5215732b3ba0fa.opus",
@@ -628,7 +628,7 @@
     "/audio/recap-data/step-3-2aba11922dc3476d.opus",
     "/audio/recap-data/step-4-406c0ca37460e43c.opus",
     "/audio/recap-data/step-5-6f82356cbadb1e95.opus",
-    "/audio/recap-data/step-6-70f78c7bae487255.opus"
+    "/audio/recap-data/step-6-e040f4a7a4b6d824.opus"
   ],
   "recap-gameplay": [
     "/audio/recap-gameplay/step-1-a82c262cd5dd69b9.opus",
@@ -636,7 +636,7 @@
     "/audio/recap-gameplay/step-3-7fdedb6540594e53.opus",
     "/audio/recap-gameplay/step-4-53b0a378cd097bd5.opus",
     "/audio/recap-gameplay/step-5-e099d12eed654224.opus",
-    "/audio/recap-gameplay/step-6-b1fd181fe4bfb226.opus"
+    "/audio/recap-gameplay/step-6-6ad85fec2b0dec2a.opus"
   ],
   "recap-objects": [
     "/audio/recap-objects/step-1-9841bac8fb0f7e83.opus",
@@ -651,7 +651,7 @@
     "/audio/recap-publishing/step-2-dce54a4460d3b52d.opus",
     "/audio/recap-publishing/step-3-453e06026ad99f87.opus",
     "/audio/recap-publishing/step-4-1479c99a02cfe525.opus",
-    "/audio/recap-publishing/step-5-2fc39b9cd39e8363.opus"
+    "/audio/recap-publishing/step-5-23f3fa1f26754455.opus"
   ],
   "recap-studio": [
     "/audio/recap-studio/step-1-31b76975c0d6bca6.opus",
@@ -683,7 +683,7 @@
     "/audio/remotes/step-3-61a27ae46c2abe3c.opus",
     "/audio/remotes/step-4-964bfb2305579c4a.opus",
     "/audio/remotes/step-5-e714b9abda4aab2b.opus",
-    "/audio/remotes/step-6-641b70fa238f321d.opus"
+    "/audio/remotes/step-6-831d55f4514e73a9.opus"
   ],
   "rojo-git": [
     "/audio/rojo-git/step-1-c30193bfb6ef4375.opus",
@@ -693,7 +693,7 @@
     "/audio/rojo-git/step-5-74119af62c437e62.opus",
     "/audio/rojo-git/step-6-2aee5d4258b0b079.opus",
     "/audio/rojo-git/step-7-de886fc543e2c8fc.opus",
-    "/audio/rojo-git/step-8-a5d0ad897b71e433.opus"
+    "/audio/rojo-git/step-8-8a9d9be34e1971e8.opus"
   ],
   "save-data-hardening": [
     "/audio/save-data-hardening/step-1-9b69b88fad05b84a.opus",
@@ -710,7 +710,7 @@
     "/audio/save-loop/step-2-20daaf447284490c.opus",
     "/audio/save-loop/step-3-fb83a02da951b8a6.opus",
     "/audio/save-loop/step-4-357e38d3316d5bdd.opus",
-    "/audio/save-loop/step-5-f4473cf1b7aae21d.opus"
+    "/audio/save-loop/step-5-8703d2bb72681a3b.opus"
   ],
   "scripts": [
     "/audio/scripts/step-1-ab38f0d0302bf7c4.opus",
@@ -742,7 +742,7 @@
     "/audio/sharing-permissions/step-1-85c7d4ead0bdb225.opus",
     "/audio/sharing-permissions/step-2-8fa46986be96d62a.opus",
     "/audio/sharing-permissions/step-3-199eaef2ff08c1a6.opus",
-    "/audio/sharing-permissions/step-4-363de39e3b8e748f.opus"
+    "/audio/sharing-permissions/step-4-3f5e0b231a666c4e.opus"
   ],
   "shop-checkpoint": [
     "/audio/shop-checkpoint/step-1-b3aca09d256d5cda.opus",
@@ -777,7 +777,7 @@
     "/audio/strings/step-1-1dd313535e7e0548.opus",
     "/audio/strings/step-2-3add593bc5cca681.opus",
     "/audio/strings/step-3-7cd1b8c3d5ce2eef.opus",
-    "/audio/strings/step-4-2f1d4459310a4e20.opus"
+    "/audio/strings/step-4-cd6de78d4682aaa5.opus"
   ],
   "studio-features": [
     "/audio/studio-features/step-1-68e770731b5c7faf.opus",
@@ -799,7 +799,7 @@
     "/audio/studio-window/step-2-1279c3cb0408f705.opus",
     "/audio/studio-window/step-3-850233c0334e371a.opus",
     "/audio/studio-window/step-4-f090c71a0022b2d7.opus",
-    "/audio/studio-window/step-5-e8dbaa8cccca1e73.opus"
+    "/audio/studio-window/step-5-9d2f16ad18f704f9.opus"
   ],
   "surface-gui": [
     "/audio/surface-gui/step-1-cb9b023ae4c13e9a.opus",
@@ -816,7 +816,7 @@
     "/audio/tables/step-2-b31a89f94bc39d69.opus",
     "/audio/tables/step-3-1b3757d5f94611b6.opus",
     "/audio/tables/step-4-f953cb42cf93a8b7.opus",
-    "/audio/tables/step-5-633641c53bc0cde6.opus"
+    "/audio/tables/step-5-e49648a5d2b9e1a8.opus"
   ],
   "task-wait": [
     "/audio/task-wait/step-1-d0406de460fdeb58.opus",
@@ -867,7 +867,7 @@
     "/audio/tweens/step-3-d6fa9dd95715efc6.opus",
     "/audio/tweens/step-4-063ff55236f00341.opus",
     "/audio/tweens/step-5-d3e9e4187b520ade.opus",
-    "/audio/tweens/step-6-1d2db1e00afca044.opus"
+    "/audio/tweens/step-6-1527c701db09b70c.opus"
   ],
   "typed-luau": [
     "/audio/typed-luau/step-1-7aa1c383a8f334ab.opus",
@@ -889,7 +889,7 @@
     "/audio/udim2/step-2-8f97cf6c53ab23db.opus",
     "/audio/udim2/step-3-c2e1851b4fa22cf8.opus",
     "/audio/udim2/step-4-f21b268b2bd8ab5e.opus",
-    "/audio/udim2/step-5-20859aade1522d2a.opus"
+    "/audio/udim2/step-5-fc876adf0b493f26.opus"
   ],
   "ui-layouts": [
     "/audio/ui-layouts/step-1-649d0d6e7f34a34d.opus",
@@ -933,7 +933,7 @@
     "/audio/user-input-service/step-3-94fee2143c6d8e7b.opus",
     "/audio/user-input-service/step-4-409e0b04a36f3b7d.opus",
     "/audio/user-input-service/step-5-de45eefdcbb58cae.opus",
-    "/audio/user-input-service/step-6-0590de09e7c28eab.opus"
+    "/audio/user-input-service/step-6-4914926ee416e759.opus"
   ],
   "variable-naming": [
     "/audio/variable-naming/step-1-7b19b349ade371d9.opus",
@@ -955,7 +955,7 @@
     "/audio/vector3-cframe/step-3-9485449e2b76c778.opus",
     "/audio/vector3-cframe/step-4-0fa6309932ccceac.opus",
     "/audio/vector3-cframe/step-5-e7f951df053375de.opus",
-    "/audio/vector3-cframe/step-6-831c703b2224e9a8.opus"
+    "/audio/vector3-cframe/step-6-96de7b4ca59faec1.opus"
   ],
   "vehicles": [
     "/audio/vehicles/step-1-0081ee2fff2225d2.opus",
@@ -975,7 +975,7 @@
     "/audio/viewport-frames/step-6-40fabe04ae68123c.opus",
     "/audio/viewport-frames/step-7-4cd4a1ac0524a2af.opus",
     "/audio/viewport-frames/step-8-f1108111baed6551.opus",
-    "/audio/viewport-frames/step-9-9e8482667357018b.opus"
+    "/audio/viewport-frames/step-9-39ca25b2fa5494b1.opus"
   ],
   "welcome": [
     "/audio/welcome/step-1-c75d9fafd9d998f9.opus",
