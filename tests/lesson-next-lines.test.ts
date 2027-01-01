@@ -199,7 +199,7 @@ describe("lesson closing Next lines", () => {
     expect(failures, failures.join("\n")).toEqual([]);
   });
 
-  it("keeps each of the six older fixed closing lines naming its real next lesson", () => {
+  it("keeps each pinned closing line naming its real next lesson", () => {
     const fixed = [
       { slug: "teams", nextSlug: "proximity-prompt" },
       { slug: "proximity-prompt", nextSlug: "bug-hunt-systems" },
@@ -207,6 +207,9 @@ describe("lesson closing Next lines", () => {
       { slug: "controller-support", nextSlug: "quest-systems" },
       { slug: "common-errors", nextSlug: "optimization" },
       { slug: "recap-objects", nextSlug: "publishing" },
+      { slug: "teleporting", nextSlug: "tools" },
+      { slug: "remotefunctions", nextSlug: "global-leaderboard" },
+      { slug: "monetization", nextSlug: "loading-screen" },
     ];
 
     for (const { slug, nextSlug } of fixed) {
