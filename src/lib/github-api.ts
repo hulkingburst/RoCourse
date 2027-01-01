@@ -12,11 +12,16 @@
 
 export const GITHUB_API = "https://api.github.com";
 
+/** GitHub refuses requests with no User-Agent header. Cloudflare Workers
+ *  fetch sends none, while Node fetch sent a default one. */
+export const GITHUB_USER_AGENT = "RoCourse-Feedback";
+
 export function githubHeaders(token: string): Record<string, string> {
   return {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": GITHUB_USER_AGENT,
   };
 }
 

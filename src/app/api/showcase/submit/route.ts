@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { GITHUB_USER_AGENT } from "@/lib/github-api";
 import { prisma } from "@/lib/prisma";
 import { ensureHandle } from "@/lib/users";
 import { ensureShowcaseLabels } from "@/lib/showcase";
@@ -140,6 +141,7 @@ export async function POST(request: Request) {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": GITHUB_USER_AGENT,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

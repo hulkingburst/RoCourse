@@ -1,3 +1,4 @@
+import { GITHUB_USER_AGENT } from "@/lib/github-api";
 import type { Resource, ResourceKind } from "@/lib/resources-shared";
 import { isAllowedFileHost } from "@/lib/resources-shared";
 
@@ -24,6 +25,7 @@ const headers = (token: string) => ({
   Authorization: `Bearer ${token}`,
   Accept: "application/vnd.github+json",
   "X-GitHub-Api-Version": "2022-11-28",
+  "User-Agent": GITHUB_USER_AGENT,
   "Content-Type": "application/json",
 });
 
@@ -176,6 +178,7 @@ export async function getAcceptedResources(): Promise<Resource[]> {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": GITHUB_USER_AGENT,
       },
       cache: "no-store",
     });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { GITHUB_USER_AGENT } from "@/lib/github-api";
 import { recordFeedbackTicket } from "@/lib/db/atomic-writes";
 import { trustedIp } from "@/lib/auth-limiter";
 import { isRateLimited, pruneRateLimits, recordRateLimit } from "@/lib/rate-limit";
@@ -93,6 +94,7 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": GITHUB_USER_AGENT,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ title, body: lines.join("\n") }),

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { trustedIp } from "@/lib/auth-limiter";
+import { GITHUB_USER_AGENT } from "@/lib/github-api";
 import { isRateLimited, pruneRateLimits, recordRateLimit } from "@/lib/rate-limit";
 import { ensureResourceLabels } from "@/lib/resources";
 import {
@@ -173,6 +174,7 @@ export async function POST(request: Request) {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": GITHUB_USER_AGENT,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
