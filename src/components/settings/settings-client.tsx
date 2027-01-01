@@ -19,6 +19,7 @@ import {
 
 import { useRouter } from "@/i18n/navigation";
 import { ThemePicker } from "@/components/settings/theme-picker";
+import { ReadingComfortCard } from "@/components/settings/reading-comfort-card";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -406,6 +407,8 @@ export function SettingsClient({ account }: { account: UsernameChangeInfo | null
           <LanguageSwitcher />
         </CardContent>
       </Card>
+
+      <ReadingComfortCard />
 
       <Card>
         <CardHeader>

@@ -7,6 +7,8 @@ import { CloudflareAnalytics } from "@/components/analytics/cloudflare-analytics
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { ReadingComfortProvider } from "@/components/providers/reading-comfort-provider";
+import { READING_COMFORT_BOOT_SCRIPT } from "@/lib/reading-comfort";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { SyncHost } from "@/components/auth/sync-host";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
@@ -84,6 +86,11 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} h-full`}
     >
+      <head>
+        {/* Applies the saved reading comfort choice before first paint so a
+            lesson never flashes at the wrong size or column width on reload. */}
+        <script dangerouslySetInnerHTML={{ __html: READING_COMFORT_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <NextIntlClientProvider locale={locale} messages={undefined}>
           <ThemeProvider
@@ -92,10 +99,12 @@ export default async function LocaleLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <AuthProvider>
-              {children}
-              <SyncHost />
-            </AuthProvider>
+            <ReadingComfortProvider>
+              <AuthProvider>
+                {children}
+                <SyncHost />
+              </AuthProvider>
+            </ReadingComfortProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
         {process.env.NEXT_PUBLIC_ANALYTICS === "cloudflare" ? (

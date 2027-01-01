@@ -60,7 +60,7 @@ export default async function ReviewLessonPage({
       safeSteps.map(async (step) => (await compileLesson(step.source)).content)
     )
   ).map((content, index) => (
-    <div key={index} className="prose max-w-none">
+    <div key={index} className="prose lesson-prose max-w-none">
       {content}
     </div>
   ));

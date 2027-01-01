@@ -127,7 +127,7 @@ export default async function LessonPage({
           nextTitle={next?.title ?? null}
         >
           {compiledSteps.map((step, index) => (
-            <div key={index} className="prose max-w-none">
+            <div key={index} className="prose lesson-prose max-w-none">
               {step.content}
             </div>
           ))}

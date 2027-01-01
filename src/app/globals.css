@@ -46,6 +46,10 @@
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
+
+  /* Reading comfort (device preference). Defaults keep today's lesson look. */
+  --reading-text-scale: 1;
+  --reading-column-width: none;
 }
 
 .dark {
@@ -198,6 +202,68 @@
   }
 }
 
+/* Reading comfort: CSS variables only, scoped to lesson prose, activity text
+   and code blocks. The device store mirrors the chosen text size and column
+   width onto <html>; page layout, header, nav and 100% zoom are untouched. */
+html[data-reading-text-size="small"] {
+  --reading-text-scale: 0.9;
+}
+
+html[data-reading-text-size="large"] {
+  --reading-text-scale: 1.125;
+}
+
+html[data-reading-column-width="narrow"] {
+  --reading-column-width: 36rem;
+}
+
+.lesson-prose {
+  /* Override Tailwind's text-size variables locally so text utilities inside
+     activities, callouts and code blocks scale with the chosen text size. */
+  --text-xs: calc(0.75rem * var(--reading-text-scale));
+  --text-xs--line-height: calc(1rem * var(--reading-text-scale));
+  --text-sm: calc(0.875rem * var(--reading-text-scale));
+  --text-sm--line-height: calc(1.25rem * var(--reading-text-scale));
+  --text-base: calc(1rem * var(--reading-text-scale));
+  --text-base--line-height: calc(1.5rem * var(--reading-text-scale));
+  --text-lg: calc(1.125rem * var(--reading-text-scale));
+  --text-lg--line-height: calc(1.75rem * var(--reading-text-scale));
+
+  max-width: var(--reading-column-width);
+  margin-inline: auto;
+  font-size: calc(1rem * var(--reading-text-scale));
+}
+
+.lesson-prose table {
+  font-size: calc(0.875rem * var(--reading-text-scale));
+}
+
+.lesson-prose .text-\[11px\] {
+  font-size: calc(11px * var(--reading-text-scale));
+}
+
+.lesson-prose .text-\[13px\] {
+  font-size: calc(13px * var(--reading-text-scale));
+}
+
+.lesson-prose .text-\[13\.5px\] {
+  font-size: calc(13.5px * var(--reading-text-scale));
+}
+
+.lesson-prose .text-\[14px\] {
+  font-size: calc(14px * var(--reading-text-scale));
+}
+
+.lesson-prose .text-\[15px\] {
+  font-size: calc(15px * var(--reading-text-scale));
+}
+
+.lesson-prose .codeblock,
+.lesson-prose .codeblock pre,
+.lesson-prose .codeblock code {
+  font-size: calc(13.5px * var(--reading-text-scale));
+}
+
 /* Typography (prose) mapped onto design tokens so it follows the theme */
 .prose {
   --tw-prose-body: var(--foreground);
@@ -216,6 +282,12 @@
   --tw-prose-pre-bg: transparent;
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
+}
+
+/* The lesson wrapper is also a .prose element; keep its nested callouts on the
+   scaled body size when they carry prose-sm + text-[15px]. */
+.lesson-prose .prose-sm.text-\[15px\] {
+  font-size: calc(15px * var(--reading-text-scale));
 }
 
 .prose code:not(pre code) {
